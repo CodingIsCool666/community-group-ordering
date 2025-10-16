@@ -1,0 +1,90 @@
+categories:
+  - name: Bowls
+    sort_order: 1
+    items:
+      - id: teriyaki-chicken
+        name: Teriyaki Chicken
+        description: Classic teriyaki glaze
+        price: 9.5
+        sku: BOWL-TERI-CH
+        sort_order: 1
+        options:
+          - name: Rice
+            type: SINGLE
+            required: true
+            values:
+              - label: White Rice
+                price_delta: 0
+              - label: Brown Rice
+                price_delta: 0.5
+          - name: Spice
+            type: SINGLE
+            required: false
+            values:
+              - label: Mild
+              - label: Medium
+              - label: Hot
+      - id: miso-tofu
+        name: Miso Maple Tofu
+        description: Charred tofu, sesame crunch
+        price: 9.25
+        sku: BOWL-MISO-TF
+        sort_order: 2
+        options:
+          - name: Greens
+            type: SINGLE
+            required: false
+            values:
+              - label: Baby Kale
+              - label: Cabbage Slaw
+          - name: Crunch Toppers
+            type: MULTI
+            required: false
+            values:
+              - label: Fried Garlic
+              - label: Crispy Shallots
+  - name: Salads
+    sort_order: 2
+    items:
+      - id: citrus-crunch
+        name: Citrus Crunch Salad
+        description: Shaved fennel, grapefruit, spiced pepitas
+        price: 11
+        sku: SAL-CTR-CR
+        sort_order: 1
+        options:
+          - name: Protein
+            type: SINGLE
+            required: false
+            values:
+              - label: Roasted Chicken
+                price_delta: 2.5
+              - label: Chili Tofu
+                price_delta: 2
+      - id: supergreens
+        name: Supergreens
+        description: Farro, roasted broccolini, lemon miso
+        price: 10.25
+        sku: SAL-SUP-GRN
+        sort_order: 2
+  - name: Drinks
+    sort_order: 3
+    items:
+      - id: basil-limeade
+        name: Basil Limeade
+        description: Fresh basil syrup, lime
+        price: 4.25
+        sku: DRK-BSL-LIM
+        sort_order: 1
+      - id: yuzu-sparkle
+        name: Yuzu Sparkler
+        description: Citrus soda, thyme
+        price: 4.5
+        sku: DRK-YUZ-SPK
+        sort_order: 2
+      - id: coconut-matcha
+        name: Coconut Matcha Cooler
+        description: Toasted coconut milk, matcha
+        price: 5
+        sku: DRK-COCO-MTC
+        sort_order: 3

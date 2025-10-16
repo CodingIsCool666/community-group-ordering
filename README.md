@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Group Ordering App
 
-## Getting Started
+A production-ready Next.js 15 + TypeScript application for restaurant group ordering. Staff can import menus, configure ordering events, collect customer orders, and monitor the kitchen dashboard with Supabase Realtime updates.
 
-First, run the development server:
+## Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 18+
+- npm (or pnpm/yarn)
+- Supabase project (Postgres + Realtime enabled)
+- Optional: Resend account for transactional email
+
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy environment variables:
+   ```bash
+   cp .env.example .env.local
+   ```
+3. Populate `.env.local`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   SUPABASE_SERVICE_ROLE_KEY=
+   ADMIN_PASSCODE=
+   RESEND_API_KEY=
+   EMAIL_FROM=orders@example.com
+   RESTAURANT_NOTIFICATION_EMAIL=team@example.com
+   RESTAURANT_NAME="Example Kitchen"
+   RESTAURANT_TZ="America/Chicago"
+   ```
+   `RESEND_API_KEY`, `EMAIL_FROM`, and `RESTAURANT_NOTIFICATION_EMAIL` are optional; the app logs stubbed emails when they are not supplied.
+4. Create the database schema in Supabase:
+   ```bash
+   psql "$SUPABASE_CONNECTION_STRING" -f supabase/migrations/0001_initial.sql
+   ```
+   or paste the migration into the Supabase SQL editor.
+5. Seed the sample menu (optional but useful for local testing):
+   ```bash
+   npm run seed
+   ```
+6. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+   Visit `http://localhost:3000` for the customer flow, `/admin/login` for staff, and `/kitchen` after authenticating.
+
+## Menu Imports
+
+Sample data lives in `/data/menu.yaml` and `/data/menu.csv`. Upload either file from `/admin/menu-import` to load categories, items, options, and option values. Imports compute a diff (created / updated / removed) and upsert records so incremental edits are safe. Re-run imports any time you tweak prices or modifiers.
+
+CSV headers expected by the importer:
+```
+category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group,opt_type,opt_required,opt_label,opt_price_delta
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Workflows
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `/events`: Public calendar showing OPEN and UPCOMING events.
+- `/menu`: Customer menu with modifier dialogs, cart drawer, and checkout redirect when an event is open.
+- `/checkout`: Validates customer details and places the order via Supabase service role pricing.
+- `/success`: Lightweight confirmation page with pickup code.
+- `/admin` + `/admin/events` + `/admin/menu`: Staff tools for events and item visibility.
+- `/admin/menu-import`: YAML/CSV importer with diff summary.
+- `/kitchen`: Tablet-friendly dashboard with realtime updates and aggregate counts.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Testing
 
-## Learn More
+- Lint: `npm run lint`
+- Type check + build: `npm run build`
+- Playwright end-to-end smoke tests: `npm run test:e2e`
+  - Requires the dev server running (`npm run dev`), seeded data, and `PLAYWRIGHT_E2E=true` in the environment to opt-in.
+  - Tests live in `tests/playwright`; manual acceptance steps are documented in `tests/ACCEPTANCE.md`.
 
-To learn more about Next.js, take a look at the following resources:
+## Emails
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Order confirmations are sent to the customer and mirrored to `RESTAURANT_NOTIFICATION_EMAIL` when Resend credentials are available. Without credentials the app logs stub messages to the server console.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+1. Push to GitHub and connect the repository to Vercel.
+2. Set the following environment variables in Vercel (all “Production” and “Preview” scopes):
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `ADMIN_PASSCODE`
+   - `RESEND_API_KEY` (optional)
+   - `EMAIL_FROM` (optional)
+   - `RESTAURANT_NOTIFICATION_EMAIL` (optional)
+   - `RESTAURANT_NAME`
+   - `RESTAURANT_TZ`
+3. Run `npm run build` during the Vercel build step.
+4. In Supabase, enable Realtime for `orders` and `order_items` (already in the migration).
+5. After deploying, run the menu seed once (via `npm run seed` locally or the admin importer) to populate baseline data.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Repository Highlights
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/lib/menu-import.ts` – CSV/YAML parsing, diffing, and Supabase upserts.
+- `src/lib/orders-service.ts` – Server-side pricing, order creation, summary utilities, and realtime broadcasting.
+- `src/components/menu/menu-client.tsx` – Customer menu composer and cart drawer.
+- `src/app/(staff)/kitchen` – Realtime kitchen dashboard with status controls and aggregates.
+- `scripts/seed-menu.ts` – Optional CLI seed that imports `data/menu.yaml`.
+
+## Acceptance Checklist
+
+Manual smoke testing steps are captured in `tests/ACCEPTANCE.md` and cover menu imports, event creation, customer orders, kitchen updates, item visibility toggles, and menu refreshes.

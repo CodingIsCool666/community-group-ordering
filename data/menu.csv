@@ -1,0 +1,16 @@
+category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group,opt_type,opt_required,opt_label,opt_price_delta
+Bowls,1,teriyaki-chicken,Teriyaki Chicken,Classic teriyaki glaze,9.5,BOWL-TERI-CH,1,Rice,SINGLE,true,White Rice,0
+Bowls,1,teriyaki-chicken,Teriyaki Chicken,Classic teriyaki glaze,9.5,BOWL-TERI-CH,1,Rice,SINGLE,true,Brown Rice,0.5
+Bowls,1,teriyaki-chicken,Teriyaki Chicken,Classic teriyaki glaze,9.5,BOWL-TERI-CH,1,Spice,SINGLE,false,Mild,0
+Bowls,1,teriyaki-chicken,Teriyaki Chicken,Classic teriyaki glaze,9.5,BOWL-TERI-CH,1,Spice,SINGLE,false,Medium,0
+Bowls,1,teriyaki-chicken,Teriyaki Chicken,Classic teriyaki glaze,9.5,BOWL-TERI-CH,1,Spice,SINGLE,false,Hot,0
+Bowls,1,miso-tofu,Miso Maple Tofu,Charred tofu; sesame crunch,9.25,BOWL-MISO-TF,2,Greens,SINGLE,false,Baby Kale,0
+Bowls,1,miso-tofu,Miso Maple Tofu,Charred tofu; sesame crunch,9.25,BOWL-MISO-TF,2,Greens,SINGLE,false,Cabbage Slaw,0
+Bowls,1,miso-tofu,Miso Maple Tofu,Charred tofu; sesame crunch,9.25,BOWL-MISO-TF,2,Crunch Toppers,MULTI,false,Fried Garlic,0
+Bowls,1,miso-tofu,Miso Maple Tofu,Charred tofu; sesame crunch,9.25,BOWL-MISO-TF,2,Crunch Toppers,MULTI,false,Crispy Shallots,0
+Salads,2,citrus-crunch,Citrus Crunch Salad,Shaved fennel; grapefruit; spiced pepitas,11,SAL-CTR-CR,1,Protein,SINGLE,false,Roasted Chicken,2.5
+Salads,2,citrus-crunch,Citrus Crunch Salad,Shaved fennel; grapefruit; spiced pepitas,11,SAL-CTR-CR,1,Protein,SINGLE,false,Chili Tofu,2
+Salads,2,supergreens,Supergreens,Farro; roasted broccolini; lemon miso,10.25,SAL-SUP-GRN,2,,,,
+Drinks,3,basil-limeade,Basil Limeade,Fresh basil syrup; lime,4.25,DRK-BSL-LIM,1,,,,
+Drinks,3,yuzu-sparkle,Yuzu Sparkler,Citrus soda; thyme,4.5,DRK-YUZ-SPK,2,,,,
+Drinks,3,coconut-matcha,Coconut Matcha Cooler,Toasted coconut milk; matcha,5,DRK-COCO-MTC,3,,,,
