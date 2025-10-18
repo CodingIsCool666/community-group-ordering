@@ -28,7 +28,7 @@ type KitchenClientProps = {
 type OrderStatus = OrderWithItems['status'];
 type Translator = (key: string, params?: Record<string, string | number>) => string;
 
-const WORKFLOW_STATUSES: OrderStatus[] = ['PENDING', 'READY', 'PICKED_UP'];
+const WORKFLOW_STATUSES: OrderStatus[] = ['PENDING', 'PREPARING', 'READY', 'PICKED_UP'];
 const ARCHIVE_STATUSES: OrderStatus[] = ['CANCELLED'];
 
 const statusStyles: Record<
@@ -39,6 +39,11 @@ const statusStyles: Record<
     panel: 'border-amber-200 bg-amber-50/70',
     badge: 'bg-amber-600 text-white',
     highlight: 'ring-amber-300',
+  },
+  PREPARING: {
+    panel: 'border-sky-200 bg-sky-50/70',
+    badge: 'bg-sky-600 text-white',
+    highlight: 'ring-sky-300',
   },
   READY: {
     panel: 'border-emerald-200 bg-emerald-50/70',
@@ -624,7 +629,7 @@ const OrderCard = ({
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <p className="font-semibold text-slate-900">
-                  {t('{{quantity}} Ã— {{item}}', {
+                  {t('{{quantity}} \u00d7 {{item}}', {
                     quantity: item.qty,
                     item: item.item_name_snapshot,
                   })}

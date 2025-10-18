@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { fetchOpenEvents, fetchUpcomingEvents } from '@/lib/events';
 import { formatTz, formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
-import { createTranslator } from '@/lib/i18n';
+import { createTranslator, type Locale as AppLocale } from '@/lib/i18n';
 import { buttonClasses } from '@/components/ui';
 
 type Translator = (key: string, params?: Record<string, string | number>) => string;

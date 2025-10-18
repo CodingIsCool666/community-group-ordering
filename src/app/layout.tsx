@@ -1,22 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
-import { Geist, Geist_Mono } from 'next/font/google';
 import Providers from '@/components/providers';
 import LanguageSelector from '@/components/language-selector';
 import { RESTAURANT_NAME } from '@/lib/config';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 import './globals.css';
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
 
 export const metadata: Metadata = {
   title: 'Gather Kitchen | Group Ordering',
@@ -48,7 +37,7 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-[100dvh] bg-[var(--bg)] text-slate-900 antialiased`}
+        className="min-h-[100dvh] bg-[var(--bg)] text-slate-900 antialiased"
       >
         <Providers initialLocale={locale}>
           <a href="#main" className="skip-link">

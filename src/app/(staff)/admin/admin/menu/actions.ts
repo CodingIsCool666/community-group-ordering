@@ -158,8 +158,9 @@ export const createMenuCategoryAction = async (
     .order('sort_order', { ascending: false })
     .limit(1);
 
-  const sort_order =
-    (existing && existing[0]?.sort_order ? existing[0].sort_order : 0) + 100;
+  const existingCategories = (existing ?? []) as Array<{ sort_order: number | null }>;
+  const lastSortOrder = existingCategories[0]?.sort_order ?? 0;
+  const sort_order = lastSortOrder + 100;
 
   const { error } = await client
     .from('menu_categories')
@@ -273,8 +274,8 @@ export const createMenuItemAction = async (
     .order('sort_order', { ascending: false })
     .limit(1);
 
-  const sort_order =
-    (existing && existing[0]?.sort_order ? existing[0].sort_order : 0) + 100;
+  const existingItems = (existing ?? []) as Array<{ sort_order: number | null }>;
+  const sort_order = (existingItems[0]?.sort_order ?? 0) + 100;
 
   const image_url =
     uploadedUrl || (payload.data.image_url ? payload.data.image_url : null);

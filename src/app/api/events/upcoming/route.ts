@@ -5,7 +5,9 @@ export const revalidate = 120;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const limit = Number(searchParams.get('limit') ?? 6);
+  const limitParam = searchParams.get('limit');
+  const parsed = Number.parseInt(limitParam ?? '', 10);
+  const limit = Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, 50) : 6;
   try {
     const events = await fetchUpcomingEvents(limit);
     return NextResponse.json({ data: events });

@@ -52,7 +52,8 @@ const syncOrderEventStatuses = async () => {
         .eq('status', 'UPCOMING')
         .select('id');
       if (!openError || isSchemaCacheError(openError)) {
-        const openedIds = newlyOpened?.map((row) => row.id).filter(Boolean) ?? [];
+        const openedRows = (newlyOpened ?? []) as Array<{ id: string | null }>;
+        const openedIds = openedRows.map((row) => row.id).filter(Boolean) as string[];
         if (openedIds.length) {
           const idFilter = `(${openedIds.map((id) => `"${id}"`).join(',')})`;
           const { error: closeOthersError } = await client

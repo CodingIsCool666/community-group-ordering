@@ -35,14 +35,8 @@ const trimOptional = <T extends z.ZodTypeAny>(schema: T) =>
 const createOrderSchema = z.object({
   event_id: z.string().uuid(),
   items: z.array(orderItemSchema).min(1, 'Add at least one item to your order.'),
-  customer_name: z
-    .string({ required_error: 'Enter your name.' })
-    .trim()
-    .min(1, 'Enter your name.'),
-  customer_email: z
-    .string({ required_error: 'Enter a valid email address.' })
-    .trim()
-    .email('Enter a valid email address.'),
+  customer_name: z.string().trim().min(1, 'Enter your name.'),
+  customer_email: z.string().trim().email('Enter a valid email address.'),
   customer_phone: trimOptional(
     z.string().min(7, 'Enter a phone number with at least 7 digits.'),
   ),
@@ -281,10 +275,27 @@ export const createOrder = async (input: CreateOrderInput) => {
     order_id: orderId,
   }));
 
+  const cleanupOrder = async () => {
+    try {
+      const orderItemIds = orderItemsWithId.map((item) => item.id);
+      if (orderItemIds.length) {
+        await supabase
+          .from('order_item_options')
+          .delete()
+          .in('order_item_id', orderItemIds);
+      }
+      await supabase.from('order_items').delete().eq('order_id', orderId);
+      await supabase.from('orders').delete().eq('id', orderId);
+    } catch (cleanupError) {
+      console.error('Failed to rollback order after partial insert', cleanupError);
+    }
+  };
+
   const { error: orderItemError } = await supabase
     .from('order_items')
     .insert(orderItemsWithId);
   if (orderItemError) {
+    await cleanupOrder();
     raiseSupabaseError(orderItemError, 'Unable to save your order items.');
   }
 
@@ -299,6 +310,7 @@ export const createOrder = async (input: CreateOrderInput) => {
       .from('order_item_options')
       .insert(optionsPayload);
     if (optionsError) {
+      await cleanupOrder();
       raiseSupabaseError(optionsError, 'Unable to save your order modifiers.');
     }
   }

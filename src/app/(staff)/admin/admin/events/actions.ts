@@ -223,6 +223,10 @@ export const deleteEventAction = async (formData: FormData) => {
   return { success: true };
 };
 
+export const deleteEventFormAction = async (formData: FormData) => {
+  await deleteEventAction(formData);
+};
+
 export const setEventStatusAction = async (formData: FormData) => {
   await assertAdminSession();
   const eventId = String(formData.get('event_id') ?? '');

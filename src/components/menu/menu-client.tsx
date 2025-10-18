@@ -382,14 +382,9 @@ const MenuComposer = ({
                   )}
                 >
                   <div className="flex flex-col">
-                    <span className="font-semibold text-slate-900">
-                      {value.label}
-                    </span>
-                    {value.description ? (
-                      <span className="text-sm text-slate-500">
-                        {value.description}
-                      </span>
-                    ) : null}
+                   <span className="font-semibold text-slate-900">
+                     {value.label}
+                   </span>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
@@ -557,7 +552,7 @@ const CartContent = ({
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-2">
                     <p className="text-base font-semibold text-slate-900">
-                      {line.quantity} Ãƒâ€” {item.name}
+                      {line.quantity} {'×'} {item.name}
                     </p>
                     {selectionLabels.length > 0 && (
                       <ul className="space-y-1 text-sm text-slate-500">
@@ -829,9 +824,6 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
                   >
                     {category.name}
                   </p>
-                  {category.description && (
-                    <p className="text-sm text-slate-500">{category.description}</p>
-                  )}
                 </header>
                 {category.items.length ? (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

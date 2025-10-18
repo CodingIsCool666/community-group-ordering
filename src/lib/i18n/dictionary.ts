@@ -1,4 +1,4 @@
-﻿export type TranslationEntry = Partial<Record<'en' | 'zh-Hant' | 'zh-Hans', string>>;
+export type TranslationEntry = Partial<Record<'en' | 'zh-Hant' | 'zh-Hans', string>>;
 
 export const dictionary: Record<string, TranslationEntry> = {
   "1. Pick a window": {
@@ -98,8 +98,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Add categories, upload appetising photos, and edit dishes any time. You can still import a CSV menu if you prefer - both paths feed into the same beautiful customer experience.": {
     en: "Add categories, upload appetising photos, and edit dishes any time. You can still import a CSV menu if you prefer - both paths feed into the same beautiful customer experience.",
-    "zh-Hant": "新增分類、上傳美味照片並隨時編輯餐點。若你偏好，也可匯入 CSV 菜單——兩種方式都能帶來一致且出色的體驗。",
-    "zh-Hans": "新增分类、上传诱人照片并随时编辑菜品。若你偏好，也可导入 CSV 菜单——两种方式都能带来一致且出色的体验。",
+    "zh-Hant": "???????????????????????,???? CSV ???????????????????",
+    "zh-Hans": "???????????????????????,???? CSV ???????????????????",
   },
   "Add category": {
     en: "Add category",
@@ -1037,10 +1037,10 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "即將舉行的活動行事曆",
     "zh-Hans": "即将举行的活动日历",
   },
-  "{{quantity}} Ã— {{item}}": {
-    en: "{{quantity}} × {{item}}",
-    "zh-Hant": "{{quantity}} × {{item}}",
-    "zh-Hans": "{{quantity}} × {{item}}",
+  "{{quantity}} \u00d7 {{item}}": {
+    en: "{{quantity}} \u00d7 {{item}}",
+    "zh-Hant": "{{quantity}} \u00d7 {{item}}",
+    "zh-Hans": "{{quantity}} \u00d7 {{item}}",
   },
 
   "Add": { en: "Add", "zh-Hant": "加入", "zh-Hans": "加入" },

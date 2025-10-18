@@ -218,7 +218,7 @@ const SuccessDetails = ({
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
                       <p className="text-base font-semibold text-slate-900">
-                        {line.quantity} Ã— {line.name}
+                        {line.quantity} × {line.name}
                       </p>
                       {line.selections.length > 0 && (
                         <ul className="space-y-1 text-sm text-slate-500">

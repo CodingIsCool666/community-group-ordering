@@ -11,7 +11,7 @@ import { useFormStatus } from 'react-dom';
 import type { OrderEvent } from '@/lib/events';
 import { formatForDateTimeInput, formatWindowRange } from '@/lib/time';
 import {
-  deleteEventAction,
+  deleteEventFormAction,
   setEventStatusAction,
   updateEventAction,
   type EventUpdateState,
@@ -205,7 +205,7 @@ export default function EventRow({ event }: EventRowProps) {
           </button>
 
           <form
-            action={deleteEventAction}
+            action={deleteEventFormAction}
             onSubmit={onDelete}
             className="inline-flex"
           >
