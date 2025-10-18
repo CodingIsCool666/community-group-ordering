@@ -1,4 +1,4 @@
-# Group Ordering App
+Ôªø# Group Ordering App
 
 A production-ready Next.js 15 + TypeScript application for restaurant group ordering. Staff can import menus, configure ordering events, collect customer orders, and monitor the kitchen dashboard with Supabase Realtime updates.
 
@@ -66,6 +66,23 @@ category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group
 - `/admin/menu-import`: YAML/CSV importer with diff summary.
 - `/kitchen`: Tablet-friendly dashboard with realtime updates and aggregate counts.
 
+## Mobile UX Patterns Used
+
+- Safe-area aware bottom bars for the menu cart and checkout submission flows.
+- Responsive customer pages (`mx-auto max-w-screen-sm px-4`) with single-column layouts that scale gracefully.
+- Bottom sheet + desktop modal pairing for menu customization, plus collapsible mobile cart drawer.
+- Sticky segmented control on the kitchen dashboard (`Pending ‚Üí Preparing ‚Üí Ready ‚Üí Picked up`) with realtime highlights and audible chimes for new orders.
+- Inline Sonner toasts for add-to-cart, status changes, and checkout success/failure feedback.
+- Skeleton `loading.tsx` files for events, menu, and kitchen to eliminate perceived loading jank.
+
+## Extending the Design System
+
+- Global design tokens live in `src/app/globals.css` (`--bg`, `--card`, `--primary`, `--ring`, `--radius`, `--shadow-*`). Tweak these variables to restyle the app without editing components.
+- Utility classes (`.btn*`, `.input`, `.card`, `.safe-top`, `.safe-bottom`, etc.) are also defined in `globals.css` under `@layer utilities` for reuse across pages.
+- UI primitives (Button, Card, Input, Dialog) live in `src/components/ui/`‚Äîextend these components to add new variants or sizes instead of sprinkling bespoke Tailwind classes.
+- Customer flows should stay within `mx-auto max-w-screen-sm px-4` containers; staff/kitchen views use `mx-auto max-w-screen-lg px-4`.
+- The responsive `Dialog` component supports `variant="center"` (modal), `variant="bottom"` (sheet), and `variant="sidebar"` (drawer) for consistent overlay behavior.
+
 ## Testing
 
 - Lint: `npm run lint`
@@ -81,7 +98,7 @@ Order confirmations are sent to the customer and mirrored to `RESTAURANT_NOTIFIC
 ## Deployment
 
 1. Push to GitHub and connect the repository to Vercel.
-2. Set the following environment variables in Vercel (all ìProductionî and ìPreviewî scopes):
+2. Set the following environment variables in Vercel (all ‚ÄúProduction‚Äù and ‚ÄúPreview‚Äù scopes):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
@@ -97,11 +114,11 @@ Order confirmations are sent to the customer and mirrored to `RESTAURANT_NOTIFIC
 
 ## Repository Highlights
 
-- `src/lib/menu-import.ts` ñ CSV/YAML parsing, diffing, and Supabase upserts.
-- `src/lib/orders-service.ts` ñ Server-side pricing, order creation, summary utilities, and realtime broadcasting.
-- `src/components/menu/menu-client.tsx` ñ Customer menu composer and cart drawer.
-- `src/app/(staff)/kitchen` ñ Realtime kitchen dashboard with status controls and aggregates.
-- `scripts/seed-menu.ts` ñ Optional CLI seed that imports `data/menu.yaml`.
+- `src/lib/menu-import.ts` ‚Äì CSV/YAML parsing, diffing, and Supabase upserts.
+- `src/lib/orders-service.ts` ‚Äì Server-side pricing, order creation, summary utilities, and realtime broadcasting.
+- `src/components/menu/menu-client.tsx` ‚Äì Customer menu composer and cart drawer.
+- `src/app/(staff)/kitchen` ‚Äì Realtime kitchen dashboard with status controls and aggregates.
+- `scripts/seed-menu.ts` ‚Äì Optional CLI seed that imports `data/menu.yaml`.
 
 ## Acceptance Checklist
 

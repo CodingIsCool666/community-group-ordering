@@ -108,8 +108,8 @@ export default async function AdminHomePage() {
             <h2 className="text-xl font-semibold text-slate-900">{eventForSummary.name}</h2>
             <p className="text-xs uppercase tracking-wide text-slate-500">
               {t('Order {{start}} – {{end}}', {
-                start: formatTz(eventForSummary.start_at, 'MMM d h:mma'),
-                end: formatTz(eventForSummary.end_at, 'h:mma'),
+                start: formatTz(eventForSummary.start_at, 'MMM d h:mma', locale),
+                end: formatTz(eventForSummary.end_at, 'h:mma', locale),
               })}
             </p>
           </div>

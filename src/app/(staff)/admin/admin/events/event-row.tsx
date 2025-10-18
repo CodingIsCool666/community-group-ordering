@@ -16,7 +16,7 @@ import {
   updateEventAction,
   type EventUpdateState,
 } from './actions';
-import { useTranslations } from '@/components/language-provider';
+import { useLanguage, useTranslations } from '@/components/language-provider';
 
 type EventRowProps = {
   event: OrderEvent;
@@ -94,6 +94,7 @@ const DeleteButton = ({
 };
 
 export default function EventRow({ event }: EventRowProps) {
+  const { locale } = useLanguage();
   const t = useTranslations();
   const [rawState, dispatch] = useActionState(
     updateEventAction,
@@ -222,13 +223,13 @@ export default function EventRow({ event }: EventRowProps) {
         <div>
           <span className="font-semibold">{t('Order')}</span>{' '}
           <span className="text-slate-700">
-            {formatWindowRange(event.start_at, event.end_at)}
+            {formatWindowRange(event.start_at, event.end_at, locale)}
           </span>
         </div>
         <div>
           <span className="font-semibold">{t('Pickup')}</span>{' '}
           <span className="text-slate-700">
-            {formatWindowRange(event.pickup_start, event.pickup_end)}
+            {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
           </span>
         </div>
       </div>

@@ -25,14 +25,14 @@ const priceToCents = (price: string | number) => {
 };
 
 const menuCategorySchema = z.object({
-  name: z.string().min(1, 'Provide a category name.'),
+  name: z.string().min(1),
 });
 
 const menuItemSchema = z.object({
   category_id: z.string().uuid(),
-  name: z.string().min(1, 'Provide a dish name.'),
+  name: z.string().min(1),
   description: z.string().max(500).optional().nullable(),
-  price: z.string().min(1, 'Provide a price.'),
+  price: z.string().min(1),
   sku: z.string().max(50).optional().nullable(),
   image_url: z.string().url().optional().or(z.literal('')).or(z.null()),
 });
@@ -94,7 +94,10 @@ const uploadImage = async (file: File | null) => {
   if (uploadError) {
     if (uploadError.message?.includes('bucket')) {
       throw new Error(
-        `Unable to upload image. Ensure the "${MENU_IMAGE_BUCKET}" storage bucket exists in Supabase.`,
+        await translateServer(
+          'Unable to upload image. Ensure the "{{bucket}}" storage bucket exists in Supabase.',
+          { bucket: MENU_IMAGE_BUCKET },
+        ),
       );
     }
     throw uploadError;
@@ -118,7 +121,7 @@ export const toggleMenuItemAction = async (formData: FormData) => {
   const active = formData.get('active') === 'true';
 
   if (!itemId) {
-    throw new Error('Missing menu item id.');
+    throw new Error(await translateServer('Missing menu item id.'));
   }
 
   const client = getSupabaseServiceClient();
@@ -145,7 +148,7 @@ export const createMenuCategoryAction = async (
   });
 
   if (!payload.success) {
-    return { error: payload.error.errors[0]?.message ?? 'Invalid input.' };
+    return { error: await translateServer('Provide a category name.') };
   }
 
   const client = getSupabaseServiceClient();
@@ -163,7 +166,7 @@ export const createMenuCategoryAction = async (
     .insert({ name: payload.data.name.trim(), sort_order } as never);
 
   if (error) {
-    return { error: error.message };
+    return { error: error.message ?? (await translateServer('Unable to save category.')) };
   }
 
   revalidateMenu();
@@ -181,11 +184,11 @@ export const updateMenuCategoryAction = async (
   });
 
   if (!categoryId) {
-    return { error: 'Missing category ID.' };
+    return { error: await translateServer('Missing category ID.') };
   }
 
   if (!payload.success) {
-    return { error: payload.error.errors[0]?.message ?? 'Invalid input.' };
+    return { error: await translateServer('Provide a category name.') };
   }
 
   const client = getSupabaseServiceClient();
@@ -195,7 +198,7 @@ export const updateMenuCategoryAction = async (
     .eq('id', categoryId);
 
   if (error) {
-    return { error: error.message };
+    return { error: error.message ?? (await translateServer('Unable to update category.')) };
   }
 
   revalidateMenu();
@@ -206,7 +209,7 @@ export const deleteMenuCategoryAction = async (formData: FormData) => {
   await assertAdminSession();
   const categoryId = String(formData.get('category_id') ?? '');
   if (!categoryId) {
-    throw new Error('Missing category ID.');
+    throw new Error(await translateServer('Missing category ID.'));
   }
 
   const client = getSupabaseServiceClient();
@@ -242,13 +245,13 @@ export const createMenuItemAction = async (
 
   if (!payload.success) {
     return {
-      error: payload.error.errors[0]?.message ?? 'Provide all required fields.',
+      error: await translateServer('Provide all required fields.'),
     };
   }
 
   const price_cents = priceToCents(payload.data.price);
   if (!Number.isFinite(price_cents)) {
-    return { error: 'Enter a valid price (e.g. 9.99).' };
+    return { error: await translateServer('Enter a valid price (e.g. 9.99).') };
   }
 
   let uploadedUrl: string | null = null;
@@ -258,7 +261,7 @@ export const createMenuItemAction = async (
     );
   } catch (error) {
     return {
-      error: error instanceof Error ? error.message : 'Image upload failed.',
+      error: error instanceof Error ? error.message : await translateServer('Image upload failed.'),
     };
   }
 
@@ -288,7 +291,7 @@ export const createMenuItemAction = async (
   } as never);
 
   if (error) {
-    return { error: error.message };
+    return { error: error.message ?? (await translateServer('Unable to save menu item.')) };
   }
 
   revalidateMenu();
@@ -315,13 +318,13 @@ export const updateMenuItemAction = async (
 
   if (!payload.success) {
     return {
-      error: payload.error.errors[0]?.message ?? 'Provide all required fields.',
+      error: await translateServer('Provide all required fields.'),
     };
   }
 
   const price_cents = priceToCents(payload.data.price);
   if (!Number.isFinite(price_cents)) {
-    return { error: 'Enter a valid price (e.g. 9.99).' };
+    return { error: await translateServer('Enter a valid price (e.g. 9.99).') };
   }
 
   let image_url =
@@ -338,9 +341,9 @@ export const updateMenuItemAction = async (
       image_url = await uploadImage(imageFile);
     } catch (error) {
       return {
-        error: error instanceof Error ? error.message : 'Image upload failed.',
-      };
-    }
+      error: error instanceof Error ? error.message : await translateServer('Image upload failed.'),
+    };
+  }
   }
 
   const client = getSupabaseServiceClient();
@@ -356,7 +359,7 @@ export const updateMenuItemAction = async (
     .eq('id', payload.data.id);
 
   if (error) {
-    return { error: error.message };
+    return { error: error.message ?? (await translateServer('Unable to update menu item.')) };
   }
 
   revalidateMenu();
@@ -367,7 +370,7 @@ export const deleteMenuItemAction = async (formData: FormData) => {
   await assertAdminSession();
   const itemId = String(formData.get('item_id') ?? '');
   if (!itemId) {
-    throw new Error('Missing menu item id.');
+    throw new Error(await translateServer('Missing menu item id.'));
   }
 
   const client = getSupabaseServiceClient();

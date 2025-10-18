@@ -40,7 +40,7 @@ export default async function AdminEventsPage() {
               <p className="mt-1">
                 {t('Order window:')}{' '}
                 <span className="font-medium">
-                  {formatWindowRange(openEvent.start_at, openEvent.end_at)}
+                  {formatWindowRange(openEvent.start_at, openEvent.end_at, locale)}
                 </span>
               </p>
             </>

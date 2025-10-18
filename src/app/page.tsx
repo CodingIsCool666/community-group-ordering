@@ -5,6 +5,7 @@ import { fetchOpenEvents, fetchUpcomingEvents } from '@/lib/events';
 import { formatTz, formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
+import { buttonClasses } from '@/components/ui';
 
 export default async function HomePage() {
   const locale = await getRequestLocale();
@@ -15,7 +16,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-12 px-6 py-12">
+    <main className="container mx-auto flex min-h-screen max-w-5xl flex-col gap-10 px-4 py-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
       <section className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
           {t('Gather Kitchen group orders')}
@@ -28,41 +29,55 @@ export default async function HomePage() {
             "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.",
           )}
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             href="/menu"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow hover:bg-slate-100"
+            className={buttonClasses({
+              variant: 'inverse',
+              size: 'lg',
+              className: 'w-full justify-center rounded-full px-6 text-base sm:w-auto',
+            })}
           >
             {t('Start an order')}
           </Link>
           <Link
             href="/events"
-            className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+            className={buttonClasses({
+              variant: 'ghost',
+              size: 'lg',
+              className:
+                'w-full justify-center rounded-full border-white/40 bg-white/10 text-white hover:border-white/60 hover:bg-white/20 sm:w-auto',
+            })}
           >
             {t('View schedule')}
           </Link>
           <Link
             href="/admin/login"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+            className={buttonClasses({
+              variant: 'ghost',
+              size: 'lg',
+              className:
+                'w-full justify-center rounded-full border-white/20 bg-white/5 text-white hover:border-white/40 hover:bg-white/15 sm:w-auto',
+            })}
           >
             {t('Admin console')}
           </Link>
         </div>
       </section>
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-500">
               {t('Open now')}
             </p>
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
               {t('Windows accepting orders today')}
             </h2>
           </div>
           <Link
             href="/events"
-            className="text-sm font-semibold text-slate-600 hover:text-slate-900 hover:underline"
+            className="text-base font-semibold text-slate-600 hover:text-slate-900 hover:underline sm:self-end"
           >
             {t('Full event calendar')}
           </Link>
@@ -83,14 +98,14 @@ export default async function HomePage() {
                   {t('Open for orders')}
                 </span>
                 <h3 className="text-xl font-semibold text-slate-900">{event.name}</h3>
-                <div className="space-y-2 text-sm text-slate-600">
+                <div className="space-y-2 text-base text-slate-600">
                   <p>
                     <span className="font-semibold text-slate-700">{t('Order:')}</span>{' '}
-                    {formatWindowRange(event.start_at, event.end_at)}
+                    {formatWindowRange(event.start_at, event.end_at, locale)}
                   </p>
                   <p>
                     <span className="font-semibold text-slate-700">{t('Pickup:')}</span>{' '}
-                    {formatWindowRange(event.pickup_start, event.pickup_end)}
+                    {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
                   </p>
                   {event.pickup_location && (
                     <p>
@@ -102,7 +117,11 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/menu"
-                className="inline-flex w-full items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                className={buttonClasses({
+                  variant: 'primary',
+                  size: 'md',
+                  className: 'w-full justify-center rounded-full',
+                })}
               >
                 {t('Build this order')}
               </Link>
@@ -111,8 +130,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold text-slate-900">{t('Upcoming pickup windows')}</h2>
+      <section className="space-y-5">
+        <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          {t('Upcoming pickup windows')}
+        </h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {upcomingEvents.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-6 text-center text-base text-slate-600">
@@ -125,17 +146,17 @@ export default async function HomePage() {
               className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm"
             >
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">
-                {formatTz(event.start_at, 'eeee, MMM d')}
+                {formatTz(event.start_at, 'eeee, MMM d', locale)}
               </p>
               <h3 className="mt-1 text-lg font-semibold text-slate-900">{event.name}</h3>
-              <div className="mt-3 space-y-2 text-sm text-slate-600">
+              <div className="mt-3 space-y-2 text-base text-slate-600">
                 <p>
                   <span className="font-semibold text-slate-700">{t('Order:')}</span>{' '}
-                  {formatWindowRange(event.start_at, event.end_at)}
+                  {formatWindowRange(event.start_at, event.end_at, locale)}
                 </p>
                 <p>
                   <span className="font-semibold text-slate-700">{t('Pickup:')}</span>{' '}
-                  {formatWindowRange(event.pickup_start, event.pickup_end)}
+                  {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
                 </p>
                 {event.pickup_location && (
                   <p>
@@ -149,9 +170,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
-        <h2 className="text-2xl font-bold text-slate-900">{t('How group ordering works')}</h2>
-        <div className="mt-4 grid gap-4 text-sm text-slate-700 sm:grid-cols-3">
+      <section className="rounded-3xl border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-6">
+        <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          {t('How group ordering works')}
+        </h2>
+        <div className="mt-5 grid gap-4 text-base text-slate-700 sm:grid-cols-3">
           <div className="rounded-2xl bg-slate-50 px-4 py-4">
             <p className="text-lg font-semibold text-slate-900">{t('1. Pick a window')}</p>
             <p className="mt-2">

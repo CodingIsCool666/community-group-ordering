@@ -23,8 +23,8 @@ export default async function KitchenPage({ searchParams }: Props) {
   const events = await fetchAllEventsService();
   if (!events.length) {
     return (
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-10 text-center">
+      <main className="mx-auto w-full max-w-screen-lg px-4 pb-24 pt-10">
+        <div className="card border border-dashed border-slate-300 bg-white/80 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
             {t('Kitchen dashboard')}
           </p>
@@ -48,8 +48,8 @@ export default async function KitchenPage({ searchParams }: Props) {
   const event = await fetchEventByIdService(derivedEventId);
   if (!event) {
     return (
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-10 text-center">
+      <main className="mx-auto w-full max-w-screen-lg px-4 pb-24 pt-10">
+        <div className="card border border-dashed border-slate-300 bg-white/80 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
             {t('Kitchen dashboard')}
           </p>
@@ -67,7 +67,7 @@ export default async function KitchenPage({ searchParams }: Props) {
   const aggregates = summarizeOrders(orders);
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
+    <main className="mx-auto w-full max-w-screen-lg px-4 pb-24 pt-10">
       <KitchenClient
         events={events}
         initialEventId={event.id}

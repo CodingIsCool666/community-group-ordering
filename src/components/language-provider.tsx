@@ -3,6 +3,7 @@
 import {
   createContext,
   PropsWithChildren,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -51,12 +52,15 @@ export function LanguageProvider({
     }
   }, [locale]);
 
-  const setLocale = (nextLocale: Locale) => {
-    if (nextLocale === locale) return;
-    setLocaleState(nextLocale);
-    document.cookie = `lang=${nextLocale}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`;
-    router.refresh();
-  };
+  const setLocale = useCallback(
+    (nextLocale: Locale) => {
+      if (nextLocale === locale) return;
+      setLocaleState(nextLocale);
+      document.cookie = `lang=${nextLocale}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`;
+      router.refresh();
+    },
+    [locale, router],
+  );
 
   const translator = useMemo(() => createTranslator(locale), [locale]);
 
@@ -66,7 +70,7 @@ export function LanguageProvider({
       setLocale,
       t: translator,
     }),
-    [locale, translator],
+    [locale, setLocale, translator],
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
