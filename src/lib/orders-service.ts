@@ -121,7 +121,7 @@ export const createOrder = async (input: CreateOrderInput) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const supabase = getSupabaseServiceClient() as any;
 
-  await syncOrderEventStatuses();
+  await syncOrderEventStatuses(true);
 
   const { data: event, error: eventError } = await supabase
     .from('order_events')

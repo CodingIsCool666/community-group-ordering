@@ -31,12 +31,12 @@ const getServerClient = async (): Promise<SupabaseClient> =>
 
 const getServiceClient = (): SupabaseClient => getSupabaseServiceClient();
 
-export const syncOrderEventStatuses = async () => {
+export const syncOrderEventStatuses = async (force = false) => {
   const now = Date.now();
   if (statusSyncPromise) {
     return statusSyncPromise;
   }
-  if (now - lastStatusSync < EVENT_STATUS_SYNC_INTERVAL_MS) {
+  if (!force && now - lastStatusSync < EVENT_STATUS_SYNC_INTERVAL_MS) {
     return;
   }
 
