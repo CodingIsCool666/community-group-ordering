@@ -8,7 +8,6 @@ import { createTranslator } from '@/lib/i18n';
 const navLinks = [
   { href: '/admin', labelKey: 'Dashboard' },
   { href: '/admin/menu', labelKey: 'Menu' },
-  { href: '/admin/menu-import', labelKey: 'Menu Import' },
   { href: '/admin/events', labelKey: 'Events' },
   { href: '/kitchen', labelKey: 'Kitchen' },
 ];

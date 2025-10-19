@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
 import { isSchemaCacheError } from '@/lib/supabase/utils';
@@ -92,17 +91,9 @@ export default async function AdminMenuPage() {
         </h1>
         <p className="mt-1 text-sm text-slate-600">
           {t(
-            'Add categories, upload appetising photos, and edit dishes any time. You can still import a CSV menu if you prefer - both paths feed into the same beautiful customer experience.',
+            'Add categories, upload appetising photos, and edit dishes any time. Every change here flows straight to the customer ordering experience.',
           )}
         </p>
-        <div className="mt-4">
-          <Link
-            href="/admin/menu-import"
-            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-700 hover:bg-slate-100"
-          >
-            {t('Import menu from file')}
-          </Link>
-        </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl bg-slate-50 px-4 py-4">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
@@ -139,9 +130,7 @@ export default async function AdminMenuPage() {
       <div className="space-y-6">
         {categories.length === 0 && (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center text-sm text-slate-500">
-            {t(
-              'No categories yet. Start by adding a category above, or import a menu file if you already have one prepared.',
-            )}
+            {t('No categories yet. Start by adding a category above to build your menu.')}
           </div>
         )}
         {categories.map((category) => (

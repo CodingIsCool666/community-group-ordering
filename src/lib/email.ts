@@ -38,69 +38,115 @@ type OrderEmailPayload = {
   taxCents: number;
   totalCents: number;
   pickupCode: string;
+  cancelToken: string;
   lines: OrderEmailLine[];
 };
 
-const renderHtml = (payload: OrderEmailPayload) => {
-  const linesHtml = payload.lines
-    .map(
-      (line) => `
-        <tr>
-          <td style="padding:8px 0;">
-            <strong>${line.quantity}× ${line.name}</strong><br/>
-            ${
-              line.modifiers.length
-                ? `<span style="color:#475569;font-size:14px;">${line.modifiers.join(', ')}</span>`
-                : ''
-            }
-          </td>
-          <td style="text-align:right;padding:8px 0;">${formatCurrency(line.totalCents)}</td>
-        </tr>
-      `,
-    )
+const resolveSiteBaseUrl = () => {
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.SITE_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    let value = candidate.trim();
+    if (!value) continue;
+    if (!/^https?:\/\//i.test(value)) {
+      value = `https://${value}`;
+    }
+    try {
+      const url = new URL(value);
+      return url.origin.replace(/\/+$/, '');
+    } catch {
+      continue;
+    }
+  }
+
+  return 'http://localhost:3000';
+};
+
+const buildCancelUrl = (token: string) => `${resolveSiteBaseUrl()}/cancel/${token}`;
+
+const renderHtml = (payload: OrderEmailPayload & { cancelUrl: string | null }) => {
+  const preheader =
+    'Your order is confirmed. Pickup code, summary, and cancel link inside.';
+
+  const rows = payload.lines
+    .map((line) => {
+      const modifiers =
+        line.modifiers.length > 0
+          ? `<div style="margin-top:4px;color:#475569;font-size:13px;">${line.modifiers.join(', ')}</div>`
+          : '';
+      return `<tr><td style="padding:8px 0;"><strong style="display:block;margin-bottom:2px;">${line.quantity} x ${line.name}</strong>${modifiers}</td><td style="padding:8px 0;text-align:right;font-weight:600;">${formatCurrency(
+        line.totalCents,
+      )}</td></tr>`;
+    })
     .join('');
 
-  return `
-    <div style="font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:24px;background:#f8fafc;">
-      <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:24px;border:1px solid #e2e8f0;">
-        <p style="font-size:14px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.08em;">Gather Kitchen</p>
-        <h1 style="font-size:22px;margin:8px 0 4px;color:#0f172a;">Order confirmed</h1>
-        <p style="margin:0;color:#0f172a;font-size:16px;font-weight:700;letter-spacing:.08em;">Pickup code: <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#0f172a;color:#ffffff;">${payload.pickupCode}</span></p>
-        <p style="margin:12px 0;color:#475569;font-size:15px;">Pickup during <strong>${payload.eventPickupWindow}</strong></p>
-        ${
-          payload.pickupLocation
-            ? `<p style="margin:0 0 20px;color:#475569;font-size:15px;">Pickup location: <strong>${payload.pickupLocation}</strong></p>`
-            : ''
-        }
-        <table style="width:100%;border-collapse:collapse;">
-          <tbody>
-            ${linesHtml}
-          </tbody>
-        </table>
-        <hr style="margin:24px 0;border:0;border-top:1px solid #e2e8f0;" />
-        <table style="width:100%;font-size:15px;">
-          <tr>
-            <td style="color:#475569;">Subtotal</td>
-            <td style="text-align:right;font-weight:600;">${formatCurrency(payload.subtotalCents)}</td>
-          </tr>
-          <tr>
-            <td style="color:#475569;">Tax</td>
-            <td style="text-align:right;font-weight:600;">${formatCurrency(payload.taxCents)}</td>
-          </tr>
-          <tr>
-            <td style="color:#0f172a;font-weight:700;">Total due at pickup</td>
-            <td style="text-align:right;font-weight:700;">${formatCurrency(payload.totalCents)}</td>
-          </tr>
-        </table>
-        ${
-          payload.pickupNote
-            ? `<div style="margin-top:16px;padding:12px;border-radius:8px;background:#f1f5f9;"><strong>Pickup note:</strong><br/>${payload.pickupNote}</div>`
-            : ''
-        }
-        <p style="margin-top:24px;color:#94a3b8;font-size:13px;">Need to adjust your order? Reply to this email at least 2 hours before pickup.</p>
-      </div>
-    </div>
-  `;
+  const pickupLocation = payload.pickupLocation
+    ? `<p style="margin:0 0 16px;color:#475569;font-size:15px;">Pickup location: <strong>${payload.pickupLocation}</strong></p>`
+    : '';
+  const pickupNote = payload.pickupNote
+    ? `<div style="margin-top:16px;padding:12px;border-radius:8px;background:#f1f5f9;"><strong>Pickup note:</strong><br/>${payload.pickupNote}</div>`
+    : '';
+  const cancelLink = payload.cancelUrl
+    ? `<p style="margin-top:20px;color:#1f2937;font-size:15px;">Need to cancel? <a href="${payload.cancelUrl}" style="color:#0f172a;font-weight:600;">Tap here</a>.</p>`
+    : '';
+
+  return [
+    '<!doctype html><html lang="en"><head><meta charset="utf-8" />',
+    '<meta name="viewport" content="width=device-width,initial-scale=1" />',
+    '<title>Order confirmed</title></head>',
+    "<body style=\"margin:0;padding:0;background:#f8fafc;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">",
+    `<span style="display:none!important;visibility:hidden;opacity:0;color:transparent;height:0;width:0;overflow:hidden;">${preheader}</span>`,
+    '<div style="padding:24px;">',
+    '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:24px;border:1px solid #e2e8f0;">',
+    "<p style=\"margin:0 0 4px;font-size:14px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.08em;\">Gather Kitchen</p>",
+    '<h1 style="margin:0 0 16px;font-size:22px;color:#0f172a;">Order confirmed</h1>',
+    `<p style="margin:0 0 12px;color:#0f172a;font-size:16px;font-weight:700;">Pickup code: <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#0f172a;color:#ffffff;">${payload.pickupCode}</span></p>`,
+    `<p style="margin:0 0 12px;color:#475569;font-size:15px;">Pickup during <strong>${payload.eventPickupWindow}</strong></p>`,
+    pickupLocation,
+    `<table role="presentation" style="width:100%;border-collapse:collapse;">${rows}</table>`,
+    '<hr style="margin:20px 0;border:0;border-top:1px solid #e2e8f0;" />',
+    '<table role="presentation" style="width:100%;font-size:15px;border-collapse:collapse;">',
+    `<tr><td style="color:#475569;">Subtotal</td><td style="text-align:right;font-weight:600;">${formatCurrency(payload.subtotalCents)}</td></tr>`,
+    `<tr><td style="color:#475569;">Tax</td><td style="text-align:right;font-weight:600;">${formatCurrency(payload.taxCents)}</td></tr>`,
+    `<tr><td style="color:#0f172a;font-weight:700;">Total due at pickup</td><td style="text-align:right;font-weight:700;">${formatCurrency(payload.totalCents)}</td></tr>`,
+    '</table>',
+    pickupNote,
+    cancelLink,
+    '</div></div></body></html>',
+  ]
+    .filter(Boolean)
+    .join('');
+};
+
+const renderText = (payload: OrderEmailPayload, cancelUrl: string | null) => {
+  const lines = payload.lines.map((line) => {
+    const modifiers = line.modifiers.length ? ` (${line.modifiers.join(', ')})` : '';
+    return `- ${line.quantity} x ${line.name}${modifiers} - ${formatCurrency(line.totalCents)}`;
+  });
+
+  return [
+    `Order confirmed for ${payload.eventTitle}`,
+    `Pickup code: ${payload.pickupCode}`,
+    `Pickup window: ${payload.eventPickupWindow}`,
+    payload.pickupLocation ? `Pickup location: ${payload.pickupLocation}` : null,
+    '',
+    'Order summary:',
+    ...lines,
+    '',
+    `Subtotal: ${formatCurrency(payload.subtotalCents)}`,
+    `Tax: ${formatCurrency(payload.taxCents)}`,
+    `Total due at pickup: ${formatCurrency(payload.totalCents)}`,
+    payload.pickupNote ? `Pickup note: ${payload.pickupNote}` : null,
+    cancelUrl ? `Need to cancel? ${cancelUrl}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
 };
 
 export const sendOrderConfirmationEmail = async (
@@ -110,6 +156,7 @@ export const sendOrderConfirmationEmail = async (
   const from = getFromAddress();
   const restaurantRecipient =
     process.env.RESTAURANT_NOTIFICATION_EMAIL ?? from ?? null;
+  const cancelUrl = buildCancelUrl(payload.cancelToken);
 
   if (!resend || !from) {
     console.log('[email] confirmation (stub)', {
@@ -117,11 +164,13 @@ export const sendOrderConfirmationEmail = async (
       subject: `Order confirmed for ${payload.eventTitle}`,
       pickupCode: payload.pickupCode,
       pickupLocation: payload.pickupLocation,
+      cancelUrl,
     });
     if (restaurantRecipient) {
       console.log('[email] restaurant summary (stub)', {
         to: restaurantRecipient,
         subject: `New order from ${payload.customerName}`,
+        cancelUrl,
       });
     }
     return;
@@ -132,7 +181,8 @@ export const sendOrderConfirmationEmail = async (
       from,
       to: payload.customerEmail,
       subject: `Order confirmed for ${payload.eventTitle}`,
-      html: renderHtml(payload),
+      html: renderHtml({ ...payload, cancelUrl }),
+      text: renderText(payload, cancelUrl),
     });
   } catch (error) {
     console.error('[email] failed to send confirmation', error);
@@ -152,11 +202,12 @@ export const sendOrderConfirmationEmail = async (
         to: restaurantRecipient,
         subject: `New order from ${payload.customerName}`,
         text: [
-        `Pickup code: ${payload.pickupCode}`,
-        payload.pickupLocation ? `Pickup location: ${payload.pickupLocation}` : null,
-        `Order total: ${formatCurrency(payload.totalCents)}`,
+          `Pickup code: ${payload.pickupCode}`,
+          payload.pickupLocation ? `Pickup location: ${payload.pickupLocation}` : null,
+          `Order total: ${formatCurrency(payload.totalCents)}`,
           `Customer: ${payload.customerName} (${payload.customerEmail})`,
           payload.pickupNote ? `Note: ${payload.pickupNote}` : null,
+          cancelUrl ? `Customer cancel link: ${cancelUrl}` : null,
           '',
           plainSummary,
         ]

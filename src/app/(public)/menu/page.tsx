@@ -1,7 +1,9 @@
+export const revalidate = 10;
+
 import Link from 'next/link';
 import { MenuClient } from '@/components/menu/menu-client';
-import { fetchMenu, getActiveMenu } from '@/lib/menu';
-import { fetchOpenEventOrNull } from '@/lib/events';
+import { fetchMenuCached, getActiveMenu } from '@/lib/menu';
+import { fetchOpenEventOrNullCached } from '@/lib/events';
 import { formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
@@ -10,7 +12,7 @@ import { buttonClasses } from '@/components/ui';
 export default async function MenuPage() {
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
-  const [menu, event] = await Promise.all([fetchMenu(), fetchOpenEventOrNull()]);
+  const [menu, event] = await Promise.all([fetchMenuCached(), fetchOpenEventOrNullCached()]);
   const activeMenu = getActiveMenu(menu);
 
   return (

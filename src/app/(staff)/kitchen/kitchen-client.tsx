@@ -28,9 +28,7 @@ type KitchenClientProps = {
 type OrderStatus = OrderWithItems['status'];
 type Translator = (key: string, params?: Record<string, string | number>) => string;
 
-const WORKFLOW_STATUSES: OrderStatus[] = ['PENDING', 'PREPARING', 'READY', 'PICKED_UP'];
-const ARCHIVE_STATUSES: OrderStatus[] = ['CANCELLED'];
-
+const WORKFLOW_STATUSES: OrderStatus[] = ['PENDING', 'READY', 'PICKED_UP'];
 const statusStyles: Record<
   OrderStatus,
   { panel: string; badge: string; highlight: string }
@@ -60,6 +58,36 @@ const statusStyles: Record<
     badge: 'bg-rose-600 text-white',
     highlight: 'ring-rose-300',
   },
+};
+
+const summarizeOrdersClient = (orders: OrderWithItems[]) => {
+  const itemCounts: Record<string, { name: string; count: number }> = {};
+  const optionCounts: Record<string, { label: string; count: number }> = {};
+
+  orders.forEach((order) => {
+    order.order_items.forEach((item) => {
+      const key = item.item_id ?? item.item_name_snapshot;
+      if (!itemCounts[key]) {
+        itemCounts[key] = {
+          name: item.item_name_snapshot,
+          count: 0,
+        };
+      }
+      itemCounts[key].count += item.qty;
+      item.order_item_options.forEach((option) => {
+        if (!option.option_value_id) return;
+        if (!optionCounts[option.option_value_id]) {
+          optionCounts[option.option_value_id] = {
+            label: option.label_snapshot,
+            count: 0,
+          };
+        }
+        optionCounts[option.option_value_id].count += item.qty;
+      });
+    });
+  });
+
+  return { itemCounts, optionCounts };
 };
 
 const useMediaQuery = (query: string) => {
@@ -172,6 +200,7 @@ export default function KitchenClient({
   const [loading, setLoading] = useState(false);
   const [highlightedIds, setHighlightedIds] = useState<string[]>([]);
   const [activeStatus, setActiveStatus] = useState<OrderStatus>('PENDING');
+  const [recentlyCancelled, setRecentlyCancelled] = useState<OrderWithItems[]>([]);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const prevOrderCount = useRef(initialData.orders.length);
   const dataRef = useRef(initialData);
@@ -218,13 +247,21 @@ export default function KitchenClient({
       prevOrderCount.current = summary.orders.length;
       dataRef.current = summary;
       setData(summary);
+      setRecentlyCancelled((current) =>
+        current.filter(
+          (order) => !summary.orders.some((existing) => existing.id === order.id),
+        ),
+      );
     },
     [t],
   );
 
   const fetchData = useCallback(
-    async (targetEventId: string) => {
-      setLoading(true);
+    async (targetEventId: string, options: { showSpinner?: boolean } = {}) => {
+      const { showSpinner = true } = options;
+      if (showSpinner) {
+        setLoading(true);
+      }
       try {
         const response = await fetch(`/api/orders/summary?event_id=${targetEventId}`, {
           cache: 'no-store',
@@ -240,7 +277,9 @@ export default function KitchenClient({
       } catch (error) {
         toast.error(error instanceof Error ? error.message : t('Unable to sync orders.'));
       } finally {
-        setLoading(false);
+        if (showSpinner) {
+          setLoading(false);
+        }
       }
     },
     [handleSummary, t],
@@ -254,7 +293,7 @@ export default function KitchenClient({
     const channel = supabase
       .channel(`kitchen:${eventId}`)
       .on('broadcast', { event: 'orders' }, () => {
-        fetchData(eventId);
+        fetchData(eventId, { showSpinner: false });
       });
     channel.subscribe();
     return () => {
@@ -279,8 +318,32 @@ export default function KitchenClient({
         const payload = await response.json();
         throw new Error(payload.error ?? t('Unable to update order.'));
       }
+      const previousOrder = dataRef.current.orders.find((order) => order.id === orderId);
+      setData((previous) => {
+        const updatedOrders = previous.orders.map((order) =>
+          order.id === orderId ? { ...order, status } : order,
+        );
+        const nextSummary = {
+          orders: updatedOrders,
+          aggregates: summarizeOrdersClient(updatedOrders),
+        };
+        dataRef.current = nextSummary;
+        return nextSummary;
+      });
+      if (status === 'CANCELLED' && previousOrder) {
+        const cancelledSnapshot: OrderWithItems = {
+          ...previousOrder,
+          status: 'CANCELLED',
+        };
+        setRecentlyCancelled((current) => {
+          const withoutExisting = current.filter((order) => order.id !== orderId);
+          return [...withoutExisting, cancelledSnapshot];
+        });
+      } else {
+        setRecentlyCancelled((current) => current.filter((order) => order.id !== orderId));
+      }
       toast.success(t('Marked {{status}}', { status: translateStatus(status) }));
-      fetchData(eventId);
+      void fetchData(eventId, { showSpinner: false });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('Status update failed.'));
     }
@@ -304,16 +367,22 @@ export default function KitchenClient({
   const aggregates = data.aggregates;
   const activeEvent = events.find((event) => event.id === eventId);
 
+  const archivedOrders = useMemo(() => {
+    const merged = new Map<string, OrderWithItems>();
+    (ordersByStatus.CANCELLED ?? []).forEach((order) => merged.set(order.id, order));
+    recentlyCancelled.forEach((order) => merged.set(order.id, order));
+    return Array.from(merged.values());
+  }, [ordersByStatus.CANCELLED, recentlyCancelled]);
+
   const pinnedCounts = {
     total: data.orders.length,
     pending: ordersByStatus.PENDING.length,
     ready: ordersByStatus.READY.length,
     pickedUp: ordersByStatus.PICKED_UP.length,
-    cancelled: ordersByStatus.CANCELLED.length,
+    cancelled: archivedOrders.length,
   };
 
   const displayedStatus = isDesktop ? null : activeStatus;
-  const archivedOrders = ARCHIVE_STATUSES.flatMap((status) => ordersByStatus[status]);
 
   const statusTabs = WORKFLOW_STATUSES.map((status) => ({
     value: status,
@@ -752,5 +821,3 @@ const SummaryCard = ({
     <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
   </div>
 );
-
-

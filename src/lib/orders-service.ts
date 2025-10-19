@@ -230,6 +230,7 @@ export const createOrder = async (input: CreateOrderInput) => {
 
   const orderNote = payload.notes ?? null;
   const orderId = randomUUID();
+  const cancelToken = randomUUID();
   let pickupCode = '';
   let orderInserted = false;
 
@@ -249,6 +250,7 @@ export const createOrder = async (input: CreateOrderInput) => {
       total_cents: total,
       pickup_eta: null,
       pickup_code: pickupCode,
+      cancel_token: cancelToken,
     };
 
     const { error: insertOrderError } = await supabase
@@ -315,10 +317,14 @@ export const createOrder = async (input: CreateOrderInput) => {
     }
   }
 
-  await broadcastKitchenEvent(payload.event_id, {
-    orderId,
-    status: 'PENDING',
-  });
+  try {
+    await broadcastKitchenEvent(payload.event_id, {
+      orderId,
+      status: 'PENDING',
+    });
+  } catch (error) {
+    console.error('[orders] broadcast new order failed', error);
+  }
 
   const orderPickupWindow = formatWindowRange(
     eventRecord.pickup_start,
@@ -336,6 +342,7 @@ export const createOrder = async (input: CreateOrderInput) => {
     taxCents: tax,
     totalCents: total,
     pickupCode,
+    cancelToken,
     lines: orderItemsWithId.map((line) => ({
       name: line.item_name_snapshot,
       quantity: line.qty ?? 0,
@@ -378,6 +385,7 @@ export const fetchOrdersForEvent = async (eventId: string) => {
     `,
     )
     .eq('event_id', eventId)
+    .neq('status', 'CANCELLED')
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (data ?? []) as OrderWithItems[];

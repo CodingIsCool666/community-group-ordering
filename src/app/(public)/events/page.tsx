@@ -1,7 +1,7 @@
-export const dynamic = 'force-dynamic';
+export const revalidate = 10;
 
 import Link from 'next/link';
-import { fetchOpenEvents, fetchUpcomingEvents } from '@/lib/events';
+import { fetchOpenEventsCached, fetchUpcomingEventsCached } from '@/lib/events';
 import { formatTz, formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator, type Locale as AppLocale } from '@/lib/i18n';
@@ -130,8 +130,8 @@ export default async function EventsPage() {
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
   const [openEvents, upcomingEvents] = await Promise.all([
-    fetchOpenEvents(),
-    fetchUpcomingEvents(6),
+    fetchOpenEventsCached(),
+    fetchUpcomingEventsCached(6),
   ]);
 
   return (

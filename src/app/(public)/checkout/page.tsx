@@ -1,6 +1,11 @@
+export const revalidate = 5;
+
 import Link from 'next/link';
-import { fetchOpenEventOrNull, fetchUpcomingEvents } from '@/lib/events';
-import { fetchMenu, getActiveMenu } from '@/lib/menu';
+import {
+  fetchOpenEventOrNullCached,
+  fetchUpcomingEventsCached,
+} from '@/lib/events';
+import { fetchMenuCached, getActiveMenu } from '@/lib/menu';
 import { CheckoutClient } from '@/components/checkout/checkout-client';
 import { formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
@@ -10,10 +15,13 @@ import { buttonClasses } from '@/components/ui';
 export default async function CheckoutPage() {
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
-  const [event, menu] = await Promise.all([fetchOpenEventOrNull(), fetchMenu()]);
+  const [event, menu] = await Promise.all([
+    fetchOpenEventOrNullCached(),
+    fetchMenuCached(),
+  ]);
 
   if (!event) {
-    const upcoming = await fetchUpcomingEvents(3);
+    const upcoming = await fetchUpcomingEventsCached(3);
     return (
       <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
         <section className="card border border-dashed border-slate-300 bg-white text-center">

@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import {
   getSupabaseServerClient,
   getSupabaseServiceClient,
@@ -20,6 +21,15 @@ const sortByStartDesc = (a: OrderEvent, b: OrderEvent) =>
 const mapEvents = (rows: OrderEvent[] | null) => (rows ?? []).map((row) => ({
   ...row,
 }));
+
+type SupabaseClient =
+  | Awaited<ReturnType<typeof getSupabaseServerClient>>
+  | ReturnType<typeof getSupabaseServiceClient>;
+
+const getServerClient = async (): Promise<SupabaseClient> =>
+  getSupabaseServerClient();
+
+const getServiceClient = (): SupabaseClient => getSupabaseServiceClient();
 
 const syncOrderEventStatuses = async () => {
   const now = Date.now();
@@ -83,7 +93,7 @@ const syncOrderEventStatuses = async () => {
 export const fetchOpenEvents = async () => {
   await syncOrderEventStatuses();
 
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getServerClient();
   const nowIso = new Date().toISOString();
   const { data, error } = await supabase
     .from('order_events')
@@ -104,7 +114,7 @@ export const fetchActiveEvents = fetchOpenEvents;
 export const fetchUpcomingEvents = async (limit = 6) => {
   await syncOrderEventStatuses();
 
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getServerClient();
   const nowIso = new Date().toISOString();
   const { data, error } = await supabase
     .from('order_events')
@@ -123,7 +133,7 @@ export const fetchUpcomingEvents = async (limit = 6) => {
 export const fetchEventById = async (id: string) => {
   await syncOrderEventStatuses();
 
-  const supabase = await getSupabaseServerClient();
+  const supabase = await getServerClient();
   const { data, error } = await supabase
     .from('order_events')
     .select('*')
@@ -184,6 +194,67 @@ export const fetchAllEventsService = async () => {
   }
   return mapEvents(data).sort(sortByStartDesc);
 };
+
+const fetchOpenEventsWithClient = async (client: SupabaseClient) => {
+  const nowIso = new Date().toISOString();
+  const { data, error } = await client
+    .from('order_events')
+    .select('*')
+    .eq('status', 'OPEN')
+    .gte('end_at', nowIso)
+    .order('start_at', { ascending: true });
+
+  if (error) {
+    if (isSchemaCacheError(error)) return [];
+    throw error;
+  }
+  return mapEvents(data);
+};
+
+const fetchUpcomingEventsWithClient = async (client: SupabaseClient, limit = 6) => {
+  const nowIso = new Date().toISOString();
+  const { data, error } = await client
+    .from('order_events')
+    .select('*')
+    .or(`status.eq.UPCOMING,start_at.gt.${nowIso}`)
+    .order('start_at', { ascending: true })
+    .limit(limit);
+
+  if (error) {
+    if (isSchemaCacheError(error)) return [];
+    throw error;
+  }
+  return mapEvents(data);
+};
+
+const cachedOpenEvents = unstable_cache(
+  async () => {
+    await syncOrderEventStatuses();
+    return fetchOpenEventsWithClient(getServiceClient());
+  },
+  ['public-open-events'],
+  { revalidate: 10 },
+);
+
+const cachedUpcomingEvents = unstable_cache(
+  async (limit: number) => {
+    await syncOrderEventStatuses();
+    return fetchUpcomingEventsWithClient(getServiceClient(), limit);
+  },
+  ['public-upcoming-events'],
+  { revalidate: 30 },
+);
+
+export const fetchOpenEventsCached = () => cachedOpenEvents();
+
+export const fetchOpenEventOrNullCached = async () => {
+  const events = await fetchOpenEventsCached();
+  return events.length ? events.sort(sortByStartAsc)[0] : null;
+};
+
+export const fetchUpcomingEventsCached = (limit = 6) =>
+  cachedUpcomingEvents(limit);
+
 
 export const isOrderWindowOpen = (
   event: Pick<OrderEvent, 'start_at' | 'end_at' | 'status'>,

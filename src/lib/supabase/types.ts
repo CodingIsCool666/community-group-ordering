@@ -172,6 +172,9 @@ export type Database = {
           total_cents: number;
           pickup_eta: string | null;
           pickup_code: string | null;
+          cancel_token: string | null;
+          cancel_requested_at: string | null;
+          cancelled_at: string | null;
           created_at: string;
         };
         Insert: {
@@ -188,6 +191,9 @@ export type Database = {
           total_cents?: number;
           pickup_eta?: string | null;
           pickup_code?: string | null;
+          cancel_token?: string | null;
+          cancel_requested_at?: string | null;
+          cancelled_at?: string | null;
           created_at?: string;
         };
         Update: {
@@ -204,6 +210,9 @@ export type Database = {
           total_cents?: number;
           pickup_eta?: string | null;
           pickup_code?: string | null;
+          cancel_token?: string | null;
+          cancel_requested_at?: string | null;
+          cancelled_at?: string | null;
           created_at?: string;
         };
       };

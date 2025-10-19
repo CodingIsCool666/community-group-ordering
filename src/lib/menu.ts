@@ -1,4 +1,8 @@
-import { getSupabaseServerClient } from './supabaseClient';
+import { unstable_cache } from 'next/cache';
+import {
+  getSupabaseServerClient,
+  getSupabaseServiceClient,
+} from './supabaseClient';
 import { Database } from './supabase/types';
 import { isSchemaCacheError } from './supabase/utils';
 
@@ -20,12 +24,7 @@ export type MenuCategory =
     items?: MenuItem[];
   };
 
-export const fetchMenu = async () => {
-  const supabase = await getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from('menu_categories')
-    .select(
-      `
+const MENU_SELECT = `
       id,
       name,
       sort_order,
@@ -51,8 +50,16 @@ export const fetchMenu = async () => {
           )
         )
       )
-    `,
-    )
+    `;
+
+type SupabaseClient =
+  | Awaited<ReturnType<typeof getSupabaseServerClient>>
+  | ReturnType<typeof getSupabaseServiceClient>;
+
+const fetchMenuWithClient = async (supabase: SupabaseClient) => {
+  const { data, error } = await supabase
+    .from('menu_categories')
+    .select(MENU_SELECT)
     .order('sort_order', { ascending: true })
     .order('sort_order', { ascending: true, referencedTable: 'menu_items' })
     .order('sort_order', {
@@ -68,9 +75,24 @@ export const fetchMenu = async () => {
     if (isSchemaCacheError(error)) return [];
     throw error;
   }
-
   return (data ?? []) as MenuCategory[];
 };
+
+export const fetchMenu = async () => {
+  const supabase = await getSupabaseServerClient();
+  return fetchMenuWithClient(supabase);
+};
+
+const fetchMenuWithService = async () => {
+  const supabase = getSupabaseServiceClient();
+  return fetchMenuWithClient(supabase);
+};
+
+export const fetchMenuCached = unstable_cache(
+  fetchMenuWithService,
+  ['public-menu'],
+  { revalidate: 120 },
+);
 
 export const getActiveMenu = (categories: MenuCategory[]) =>
   categories

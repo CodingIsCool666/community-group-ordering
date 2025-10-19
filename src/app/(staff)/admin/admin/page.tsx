@@ -27,7 +27,7 @@ export default async function AdminHomePage() {
         </p>
         <h1 className="mt-2 text-3xl font-bold text-slate-900">{t('Restaurant control')}</h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-600">
-          {t('Import menus, schedule pickup windows, and monitor the kitchen board from one place.')}
+          {t('Tune the menu, schedule pickup windows, and monitor the kitchen board from one place.')}
         </p>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl bg-slate-50 px-4 py-4">
@@ -61,12 +61,6 @@ export default async function AdminHomePage() {
             </p>
             <h2 className="text-xl font-semibold text-slate-900">{t('Daily workflow')}</h2>
           </div>
-          <Link
-            href="/admin/menu-import"
-            className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            {t('Import menu')}
-          </Link>
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Link
