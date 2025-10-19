@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef } from 'react';
 import Link from 'next/link';
+import { useEffect, useId, useRef, useState } from 'react';
 
 type NavLink = {
   href: string;
@@ -18,33 +18,61 @@ const HAMBURGER_BAR_CLASS =
   'block h-0.5 w-5 rounded-full bg-current transition-transform duration-150 ease-out';
 
 export default function MobileNav({ links, buttonLabel, navLabel }: MobileNavProps) {
-  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const navId = useId();
+
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('keyup', handleKeyUp);
+    return () => document.removeEventListener('keyup', handleKeyUp);
+  }, []);
 
   const handleLinkClick = () => {
-    const details = detailsRef.current;
-    if (details) {
-      details.open = false;
-    }
+    setIsOpen(false);
   };
 
   return (
-    <details ref={detailsRef} className="relative md:hidden">
-      <summary
-        className="btn btn-ghost h-10 w-10 cursor-pointer rounded-full px-0 text-slate-600"
+    <div ref={wrapperRef} className="relative md:hidden">
+      <button
+        type="button"
+        className="btn btn-ghost h-12 w-12 cursor-pointer rounded-full px-0 text-slate-600"
+        aria-expanded={isOpen}
+        aria-controls={navId}
         aria-label={buttonLabel}
+        onClick={() => setIsOpen((open) => !open)}
       >
         <span className="sr-only">{buttonLabel}</span>
         <span
           aria-hidden="true"
-          className="flex h-full w-full flex-col items-center justify-center gap-1"
+          className="flex h-full w-full flex-col items-center justify-center gap-1.5"
         >
           <span className={HAMBURGER_BAR_CLASS}></span>
           <span className={HAMBURGER_BAR_CLASS}></span>
           <span className={HAMBURGER_BAR_CLASS}></span>
         </span>
-      </summary>
+      </button>
       <nav
-        className="absolute right-0 mt-2 min-w-[200px] rounded-[var(--radius)] border border-slate-200 bg-white p-2 shadow-[var(--shadow-soft)]"
+        id={navId}
+        className={`absolute right-0 mt-3 min-w-[200px] rounded-[var(--radius)] border border-slate-200 bg-white p-2 shadow-[var(--shadow-soft)] ${
+          isOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        } transition-opacity duration-150 ease-out`}
         aria-label={navLabel}
       >
         {links.map((link) => (
@@ -58,6 +86,6 @@ export default function MobileNav({ links, buttonLabel, navLabel }: MobileNavPro
           </Link>
         ))}
       </nav>
-    </details>
+    </div>
   );
 }
