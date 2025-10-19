@@ -6,6 +6,7 @@ import { SERVICE_FEE, TAX_RATE } from './config';
 import { sendOrderConfirmationEmail } from './email';
 import { broadcastKitchenEvent } from './realtime';
 import { formatWindowRange } from './time';
+import { syncOrderEventStatuses } from './events';
 
 type MenuItemRow =
   Database['public']['Tables']['menu_items']['Row'] & {
@@ -119,6 +120,8 @@ export const createOrder = async (input: CreateOrderInput) => {
   const payload = parsed.data;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const supabase = getSupabaseServiceClient() as any;
+
+  await syncOrderEventStatuses();
 
   const { data: event, error: eventError } = await supabase
     .from('order_events')
