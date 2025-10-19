@@ -214,8 +214,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Checkout closed": { en: "Checkout closed", "zh-Hant": "結帳已關閉", "zh-Hans": "结账已关闭" },
   "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.": {
     en: "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.",
-    "zh-Hant": "選擇開放的時段下單，抵達時即可取餐。無需下載 App、沒有多餘流程，結帳快速、取餐時間清楚。",
-    "zh-Hans": "选择开放的时段下单，抵达时即可取餐。无需下载 App、没有多余流程，结账快捷、取餐时间清晰。",
+    "zh-Hant": "請選擇取餐時段並提交訂單，取餐時付款。",
+    "zh-Hans": "请选择取餐时段并提交订单，取餐时付款。",
   },
   "Choose your pickup window": {
     en: "Choose your pickup window",
@@ -382,8 +382,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "How group ordering works": {
     en: "How group ordering works",
-    "zh-Hant": "團體訂購如何運作",
-    "zh-Hans": "团体订购如何运作",
+    "zh-Hant": "備註: 訂購者只會收到自己下單的確認信",
+    "zh-Hans": "备注: 订购者只会收到自己下单的确认信",
   },
   "Image URL (optional)": {
     en: "Image URL (optional)",
@@ -493,7 +493,7 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "缺少菜單項目 ID。",
     "zh-Hans": "缺少菜单项目 ID。",
   },
-  "Name *": { en: "Name *", "zh-Hant": "姓名 *", "zh-Hans": "姓名 *" },
+  "Name *": { en: "Event Name *", "zh-Hant": "活動名稱 *", "zh-Hans": "活动名称 *" },
   "Need a reminder?": {
     en: "Need a reminder?",
     "zh-Hant": "需要提醒嗎？",
@@ -802,8 +802,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Signing in...": { en: "Signing in...", "zh-Hant": "正在登入...", "zh-Hans": "正在登录..." },
   "Simple pickup windows for every team.": {
     en: "Simple pickup windows for every team.",
-    "zh-Hant": "每個團隊都能輕鬆安排取餐時段。",
-    "zh-Hans": "每个团队都能轻松安排取餐时段。",
+    "zh-Hant": "社區廚房訂餐系統",
+    "zh-Hans": "社区厨房订餐系统",
   },
   "Something went wrong.": {
     en: "Something went wrong.",
@@ -1083,7 +1083,6 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "關閉選項視窗",
     "zh-Hans": "关闭选项视窗",
   },
-  "Closed": { en: "Closed", "zh-Hant": "已關閉", "zh-Hans": "已关闭" },
   "Decrease quantity": {
     en: "Decrease quantity",
     "zh-Hant": "減少數量",
