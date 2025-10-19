@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import Providers from '@/components/providers';
 import LanguageSelector from '@/components/language-selector';
+import MobileNav from '@/components/mobile-nav';
 import { RESTAURANT_NAME } from '@/lib/config';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
@@ -33,6 +34,10 @@ export default async function RootLayout({
 }>) {
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
+  const mobileNavLinks = navLinks.map((link) => ({
+    href: link.href,
+    label: t(link.labelKey),
+  }));
 
   return (
     <html lang={locale}>
@@ -76,25 +81,11 @@ export default async function RootLayout({
                   </nav>
                   <div className="flex items-center gap-2">
                     <LanguageSelector />
-                    <details className="relative md:hidden">
-                      <summary className="btn btn-ghost h-10 w-10 cursor-pointer rounded-full px-0 text-sm uppercase tracking-[0.18em] text-slate-600">
-                        {t('Menu')}
-                      </summary>
-                      <nav
-                        className="absolute right-0 mt-2 min-w-[200px] rounded-[var(--radius)] border border-slate-200 bg-white p-2 shadow-[var(--shadow-soft)]"
-                        aria-label={t('Primary')}
-                      >
-                        {navLinks.map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            className="block rounded-[calc(var(--radius)/1.5)] px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                          >
-                            {t(link.labelKey)}
-                          </Link>
-                        ))}
-                      </nav>
-                    </details>
+                    <MobileNav
+                      links={mobileNavLinks}
+                      buttonLabel={t('Menu')}
+                      navLabel={t('Primary')}
+                    />
                   </div>
                 </div>
               </div>
