@@ -32,15 +32,16 @@ const getServerClient = async (): Promise<SupabaseClient> =>
 const getServiceClient = (): SupabaseClient => getSupabaseServiceClient();
 
 export const syncOrderEventStatuses = async (force = false) => {
-  const now = Date.now();
   if (statusSyncPromise) {
-    return statusSyncPromise;
+    await statusSyncPromise;
   }
+
+  const now = Date.now();
   if (!force && now - lastStatusSync < EVENT_STATUS_SYNC_INTERVAL_MS) {
     return;
   }
 
-  statusSyncPromise = (async () => {
+  const run = (async () => {
     try {
       const client = getSupabaseServiceClient();
       const nowIso = new Date().toISOString();
@@ -67,12 +68,17 @@ export const syncOrderEventStatuses = async (force = false) => {
     } catch (error) {
       lastStatusSync = 0;
       throw error;
-    } finally {
-      statusSyncPromise = null;
     }
   })();
 
-  return statusSyncPromise;
+  statusSyncPromise = run;
+  try {
+    await run;
+  } finally {
+    if (statusSyncPromise === run) {
+      statusSyncPromise = null;
+    }
+  }
 };
 
 export const fetchOpenEvents = async () => {
