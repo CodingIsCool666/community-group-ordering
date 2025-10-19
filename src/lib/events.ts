@@ -54,28 +54,13 @@ const syncOrderEventStatuses = async () => {
         throw closeError;
       }
 
-      const { data: newlyOpened, error: openError } = await client
+      const { error: openError } = await client
         .from('order_events')
         .update({ status: 'OPEN' } as never)
         .lte('start_at', nowIso)
         .gt('end_at', nowIso)
-        .eq('status', 'UPCOMING')
-        .select('id');
-      if (!openError || isSchemaCacheError(openError)) {
-        const openedRows = (newlyOpened ?? []) as Array<{ id: string | null }>;
-        const openedIds = openedRows.map((row) => row.id).filter(Boolean) as string[];
-        if (openedIds.length) {
-          const idFilter = `(${openedIds.map((id) => `"${id}"`).join(',')})`;
-          const { error: closeOthersError } = await client
-            .from('order_events')
-            .update({ status: 'CLOSED' } as never)
-            .eq('status', 'OPEN')
-            .not('id', 'in', idFilter);
-          if (closeOthersError && !isSchemaCacheError(closeOthersError)) {
-            throw closeOthersError;
-          }
-        }
-      } else {
+        .eq('status', 'UPCOMING');
+      if (openError && !isSchemaCacheError(openError)) {
         throw openError;
       }
       lastStatusSync = Date.now();
@@ -236,15 +221,6 @@ const cachedOpenEvents = unstable_cache(
   { revalidate: 10 },
 );
 
-const cachedUpcomingEvents = unstable_cache(
-  async (limit: number) => {
-    await syncOrderEventStatuses();
-    return fetchUpcomingEventsWithClient(getServiceClient(), limit);
-  },
-  ['public-upcoming-events'],
-  { revalidate: 30 },
-);
-
 export const fetchOpenEventsCached = () => cachedOpenEvents();
 
 export const fetchOpenEventOrNullCached = async () => {
@@ -252,8 +228,22 @@ export const fetchOpenEventOrNullCached = async () => {
   return events.length ? events.sort(sortByStartAsc)[0] : null;
 };
 
-export const fetchUpcomingEventsCached = (limit = 6) =>
-  cachedUpcomingEvents(limit);
+const upcomingCache = new Map<number, () => Promise<OrderEvent[]>>();
+
+export const fetchUpcomingEventsCached = (limit = 6) => {
+  if (!upcomingCache.has(limit)) {
+    const cachedFn = unstable_cache(
+      async () => {
+        await syncOrderEventStatuses();
+        return fetchUpcomingEventsWithClient(getServiceClient(), limit);
+      },
+      ['public-upcoming-events', `limit-${limit}`],
+      { revalidate: 30 },
+    );
+    upcomingCache.set(limit, cachedFn);
+  }
+  return upcomingCache.get(limit)!();
+};
 
 
 export const isOrderWindowOpen = (
