@@ -173,8 +173,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Build an order": {
     en: "Build an order",
-    "zh-Hant": "建立訂單",
-    "zh-Hans": "创建订单",
+    "zh-Hant": "下單",
+    "zh-Hans": "下單",
   },
   "Build this order": {
     en: "Build this order",
