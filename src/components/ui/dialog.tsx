@@ -66,8 +66,20 @@ export function Dialog({
     if (!open) return;
     previouslyFocused.current = document.activeElement as HTMLElement;
     const { style } = document.body;
+    const rootStyle = document.documentElement.style;
+    const scrollY = window.scrollY;
     const originalOverflow = style.overflow;
+    const originalPosition = style.position;
+    const originalTop = style.top;
+    const originalWidth = style.width;
+    const originalRootOverflow = rootStyle.overflow;
+    const originalRootTouchAction = rootStyle.touchAction;
     style.overflow = 'hidden';
+    style.position = 'fixed';
+    style.top = `-${scrollY}px`;
+    style.width = '100%';
+    rootStyle.overflow = 'hidden';
+    rootStyle.touchAction = 'none';
     const keyListener = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -83,6 +95,12 @@ export function Dialog({
     }
     return () => {
       style.overflow = originalOverflow;
+       style.position = originalPosition;
+       style.top = originalTop;
+       style.width = originalWidth;
+       rootStyle.overflow = originalRootOverflow;
+       rootStyle.touchAction = originalRootTouchAction;
+       window.scrollTo(0, scrollY);
       document.removeEventListener('keydown', keyListener, true);
     };
   }, [handleClose, open]);
