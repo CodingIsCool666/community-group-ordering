@@ -139,7 +139,7 @@ const MenuItemCard = ({
   return (
     <Card
       padding="sm"
-      className="group flex h-full flex-col gap-5 border border-slate-200 transition-transform duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[var(--shadow-pop)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--ring)]"
+      className="group flex h-full flex-col gap-4 border border-slate-200 transition-transform duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[var(--shadow-pop)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--ring)] sm:gap-5"
     >
       <div className="overflow-hidden rounded-[calc(var(--radius)/1.2)]">
         {item.image_url ? (
@@ -159,27 +159,27 @@ const MenuItemCard = ({
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-3">
+      <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
               {categoryName}
             </p>
-            <h3 className="break-words text-lg font-semibold leading-snug text-slate-900">
+            <h3 className="break-words text-base font-semibold leading-snug text-slate-900 sm:text-lg">
               {item.name}
             </h3>
             {item.description ? (
-              <p className="text-base leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
                 {item.description}
               </p>
             ) : null}
           </div>
-          <span className="rounded-full bg-slate-100 px-4 py-1.5 text-base font-semibold text-slate-700">
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 sm:px-4 sm:py-1.5 sm:text-base">
             {formatCurrency(item.price_cents)}
           </span>
         </div>
         {item.options?.length ? (
-          <HelperText className="text-sm uppercase tracking-[0.2em] text-slate-500">
+          <HelperText className="text-xs uppercase tracking-[0.2em] text-slate-500 sm:text-sm">
             {item.options.length === 1
               ? t('One modifier available')
               : t('{{count}} modifiers available', { count: item.options.length })}
@@ -305,7 +305,7 @@ const MenuComposer = ({
       variant={isDesktop ? 'center' : 'bottom'}
       title={item.name}
       description={item.description ?? undefined}
-      className="space-y-5"
+      className="space-y-4 px-4 pb-5 pt-4 text-sm sm:space-y-5 sm:px-6 sm:pb-6 sm:text-base lg:text-base"
     >
       <Button
         variant="ghost"
@@ -317,7 +317,7 @@ const MenuComposer = ({
         <X className="h-4 w-4" />
       </Button>
       {item.image_url && (
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[calc(var(--radius)/1.2)]">
+        <div className="relative aspect-[4/3] w-full max-h-56 overflow-hidden rounded-[calc(var(--radius)/1.2)] sm:max-h-none">
           <Image
             src={item.image_url}
             alt={item.name}
@@ -328,12 +328,12 @@ const MenuComposer = ({
           />
         </div>
       )}
-      <div className="flex flex-col items-start gap-4 rounded-[calc(var(--radius)/1.4)] bg-[var(--muted)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-start gap-3 rounded-[calc(var(--radius)/1.4)] bg-[var(--muted)] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-4">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
             {composer.categoryName}
           </p>
-          <p className="text-base text-slate-600">
+          <p className="text-sm text-slate-600 sm:text-base">
             {t('Base price {{price}}', { price: formatCurrency(item.price_cents) })}
           </p>
         </div>
@@ -378,7 +378,7 @@ const MenuComposer = ({
                   key={value.id}
                   htmlFor={inputId}
                   className={cn(
-                    'flex cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius)/1.5)] border px-4 py-3 text-base transition',
+                    'flex cursor-pointer items-center justify-between gap-2.5 rounded-[calc(var(--radius)/1.5)] border px-3.5 py-2.5 text-sm transition sm:gap-3 sm:px-4 sm:py-3 sm:text-base',
                     selected
                       ? 'border-slate-900 bg-slate-900/5'
                       : 'border-slate-200 hover:border-slate-300',
@@ -390,7 +390,7 @@ const MenuComposer = ({
                    </span>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+                    <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 sm:text-sm">
                       {formatDelta(value.price_delta_cents, t)}
                     </span>
                     <input
@@ -414,7 +414,7 @@ const MenuComposer = ({
           {selectionSummary.map((entry) => (
             <span
               key={entry.id}
-              className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700"
+              className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 sm:px-3 sm:py-1 sm:text-sm"
             >
               {entry.label}
             </span>
@@ -451,7 +451,7 @@ const MenuComposer = ({
           'mt-4 flex flex-col gap-4 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between',
           isDesktop
             ? ''
-            : 'sticky bottom-0 left-0 right-0 -mx-5 bg-white px-5 py-4 shadow-[var(--shadow-pop)]',
+            : 'sticky bottom-0 left-0 right-0 -mx-4 bg-white px-4 py-3 shadow-[var(--shadow-pop)] sm:-mx-6 sm:px-6 sm:py-4',
         )}
       >
         <div className="flex flex-col gap-1">
@@ -834,7 +834,7 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
                   </p>
                 </header>
                 {category.items.length ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-2">
                     {category.items.map((item) => (
                       <MenuItemCard
                         key={item.id}
