@@ -451,7 +451,7 @@ const MenuComposer = ({
           'mt-4 flex flex-col gap-4 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between',
           isDesktop
             ? ''
-            : 'sticky bottom-0 left-0 right-0 -mx-5 bg-white/95 px-5 py-4 safe-bottom backdrop-blur',
+            : 'sticky bottom-0 left-0 right-0 -mx-5 bg-white px-5 py-4 shadow-[var(--shadow-pop)]',
         )}
       >
         <div className="flex flex-col gap-1">
@@ -686,7 +686,10 @@ const CartBar = ({
   if (!linesCount) return null;
   const disabled = !orderingEnabled;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur safe-bottom md:hidden">
+    <div
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pt-3 shadow-[var(--shadow-pop)] md:hidden"
+      style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
+    >
       <div className="mx-auto flex w-full max-w-screen-sm flex-col gap-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
@@ -757,6 +760,8 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
     }
   }, [isDesktop]);
 
+  const showCartBar = !isDesktop && lines.length > 0 && !cartSheetOpen && !composer;
+
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -812,7 +817,7 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
     <>
       <div aria-live="polite" aria-atomic="true" className="sr-only" ref={liveRegionRef} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-8">
+        <div className={cn('space-y-8', showCartBar && 'pb-36')}>
           {hasItems ? (
             categories.map((category) => (
               <section
@@ -905,7 +910,7 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
           />
         </Dialog>
       )}
-      {!isDesktop && !composer && (
+      {showCartBar && (
         <CartBar
           subtotal={subtotal}
           linesCount={lines.length}
