@@ -73,12 +73,14 @@ export function Dialog({
     const originalTop = style.top;
     const originalWidth = style.width;
     const originalRootOverflow = rootStyle.overflow;
+    const originalRootScrollBehavior = rootStyle.scrollBehavior;
     const originalRootTouchAction = rootStyle.touchAction;
     style.overflow = 'hidden';
     style.position = 'fixed';
     style.top = `-${scrollY}px`;
     style.width = '100%';
     rootStyle.overflow = 'hidden';
+    rootStyle.scrollBehavior = 'auto';
     rootStyle.touchAction = 'none';
     const keyListener = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -96,10 +98,11 @@ export function Dialog({
     return () => {
       style.overflow = originalOverflow;
        style.position = originalPosition;
-       style.top = originalTop;
-       style.width = originalWidth;
-       rootStyle.overflow = originalRootOverflow;
-       rootStyle.touchAction = originalRootTouchAction;
+      style.top = originalTop;
+      style.width = originalWidth;
+      rootStyle.overflow = originalRootOverflow;
+      rootStyle.scrollBehavior = originalRootScrollBehavior;
+      rootStyle.touchAction = originalRootTouchAction;
        window.scrollTo(0, scrollY);
       document.removeEventListener('keydown', keyListener, true);
     };
