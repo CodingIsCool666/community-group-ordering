@@ -3,7 +3,7 @@ import { twMerge } from 'tailwind-merge';
 export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'outline' | 'subtle' | 'inverse';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
-const baseClasses = 'btn transition-transform duration-150 ease-out';
+const baseClasses = 'btn transition-transform duration-150 ease-out touch-manipulation select-none';
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
