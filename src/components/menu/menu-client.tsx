@@ -286,12 +286,15 @@ const MenuComposer = ({
 
   const handleAdd = () => {
     if (!valid || !orderingEnabled) return;
-    onAdd({
-          item,
-          quantity,
-          note: note.trim() ? note.trim() : undefined,
-          selections: selectionsList,
-        });
+    const payload = {
+      item,
+      quantity,
+      note: note.trim() ? note.trim() : undefined,
+      selections: selectionsList,
+    };
+    Promise.resolve(onAdd(payload)).then(() => {
+      onClose();
+    });
   };
 
   return (
