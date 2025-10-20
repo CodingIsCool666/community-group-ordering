@@ -23,7 +23,7 @@ export default async function MenuPage() {
             {t('Gather Kitchen')}
           </p>
           <h1 className="mt-3 text-3xl font-semibold leading-snug sm:text-4xl">
-            {t('Build your group order in three quick steps')}
+            {t('小叮嚀')}
           </h1>
           <ol className="mt-6 space-y-4 text-base leading-relaxed text-white/85 sm:text-lg">
             <li>

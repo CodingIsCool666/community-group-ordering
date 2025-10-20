@@ -2,9 +2,9 @@ export type TranslationEntry = Partial<Record<'en' | 'zh-Hant' | 'zh-Hans', stri
 
 export const dictionary: Record<string, TranslationEntry> = {
   "1. Pick a window": {
-    en: "1. Pick a window",
-    "zh-Hant": "1. 選擇時段",
-    "zh-Hans": "1. 选择时段",
+    en: "How to order",
+    "zh-Hant": "如何下訂單",
+    "zh-Hans": "如何下订单",
   },
   "Dashboard": {
     en: "Dashboard",
@@ -42,34 +42,34 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "123 Main St，奥斯汀，德州",
   },
   "2. Choose your dishes": {
-    en: "2. Choose your dishes",
-    "zh-Hant": "\u6311\u9078\u83dc\u9eb5",
-    "zh-Hans": "\u9009\u62e9\u83dc\u54c1",
+    en: "How to order",
+    "zh-Hant": "下單後將會收到確認信",
+    "zh-Hans": "下单后将会收到确认信",
   },
   "3. Pick up on time": {
-    en: "3. Pick up on time",
-    "zh-Hant": "\u6309\u6642\u53d6\u9910",
-    "zh-Hans": "\u6309\u65f6\u53d6\u9910",
+    en: "Cancel order",
+    "zh-Hant": "取消訂單",
+    "zh-Hans": "取消订单",
   },
   "Build your group order in three quick steps": {
-    en: "Build your group order in three quick steps",
-    "zh-Hant": "\u4e09\u6b65\u5feb\u901f\u5b8c\u6210\u5718\u9ad4\u9ede\u9910",
-    "zh-Hans": "\u4e09\u6b65\u5feb\u901f\u5b8c\u6210\u56e2\u4f53\u70b9\u9910",
+    en: "Note: After ordering, you'll receive a confirmation email.",
+    "zh-Hant": "小叮嚀: 訂購者只會收到自己下單的確認信",
+    "zh-Hans": "小叮嚀: 订购者只会收到自己下单的确认信",
   },
   "Select dishes and quantities for this pickup window.": {
-    en: "Select dishes and quantities for this pickup window.",
-    "zh-Hant": "\u8acb\u70ba\u672c\u6b21\u53d6\u9910\u6642\u6bb5\u6311\u9078\u83dc\u9eb5\u8207\u6578\u91cf\u3002",
-    "zh-Hans": "\u8bf7\u4e3a\u672c\u6b21\u53d6\u9910\u65f6\u6bb5\u9009\u62e9\u83dc\u54c1\u548c\u6570\u91cf\u3002",
+    en: "Please click 'Build an order' to see all dishes and prices.",
+    "zh-Hant": "請點擊\"下單\"，即可看到所有菜品與價格。",
+    "zh-Hans": "请点下订单，即可看到所有菜品与价格。",
   },
   "Customize modifiers so every guest gets what they need.": {
-    en: "Customize modifiers so every guest gets what they need.",
-    "zh-Hant": "\u81ea\u8a02\u914d\u6599\u8b93\u6bcf\u4f4d\u8a2a\u5ba2\u90fd\u5f97\u5230\u9700\u8981\u7684\u5473\u9053\u3002",
-    "zh-Hans": "\u81ea\u5b9a\u8c03\u6599\u8ba9\u6bcf\u4f4d\u5ba2\u4eba\u90fd\u5403\u5230\u9700\u8981\u7684\u5473\u9053\u3002",
+    en: "After ordering, you'll receive a confirmation email and pickup code.",
+    "zh-Hant": "訂購後會在 email 裡面收到一封確認信與取單號碼。",
+    "zh-Hans": "下单后会在 email 里面收到一封确认信与取单号码。",
   },
   "Checkout before the window closes and we'll lock in your pickup time.": {
-    en: "Checkout before the window closes and we'll lock in your pickup time.",
-    "zh-Hant": "\u8acb\u5728\u7a97\u53e3\u95dc\u9589\u524d\u5b8c\u6210\u7d50\u5e33\uff0c\u6211\u5011\u5c07\u9396\u5b9a\u4f60\u7684\u53d6\u9910\u6642\u9593\u3002",
-    "zh-Hans": "\u8bf7\u5728\u65f6\u6bb5\u5173\u95ed\u524d\u5b8c\u6210\u7ed3\u8d26\uff0c\u6211\u4eec\u5c06\u9501\u5b9a\u4f60\u7684\u53d6\u9910\u65f6\u95f4\u3002",
+    en: "After ordering, you'll receive a confirmation email. To cancel, click the link in the confirmation email.",
+    "zh-Hant": "在確認信裡可隨時取消訂單。",
+    "zh-Hans": "在确认信里可随时取消订单。",
   },
   "Review cart": {
     en: "Review cart",
@@ -112,9 +112,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "新增菜品",
   },
   "Add everything you need to the cart, adjust quantities, and include notes so the kitchen can get it right.": {
-    en: "Add everything you need to the cart, adjust quantities, and include notes so the kitchen can get it right.",
-    "zh-Hant": "把需要的餐點加入購物車，調整數量並填寫備註，讓廚房一次到位。",
-    "zh-Hans": "把需要的菜品加入购物车，调整数量并填写备注，让厨房一次到位。",
+    en: "After ordering, you'll receive a confirmation email.",
+    "zh-Hant": "訂購後會在 email 裡面收到一封確認信。",
+    "zh-Hans": "下单后会在 email 里面收到一封确认信。",
   },
   "Admin access": {
     en: "Admin access",
@@ -213,7 +213,7 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Checkout closed": { en: "Checkout closed", "zh-Hant": "結帳已關閉", "zh-Hans": "结账已关闭" },
   "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.": {
-    en: "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.",
+    en: "Choose a pickup window and submit your order. Pay at pickup.",
     "zh-Hant": "請選擇取餐時段並提交訂單，取餐時付款。",
     "zh-Hans": "请选择取餐时段并提交订单，取餐时付款。",
   },
@@ -344,18 +344,18 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Gather Kitchen": {
     en: "Gather Kitchen",
-    "zh-Hant": "\u805a\u9910\u53a8\u623f",
-    "zh-Hans": "\u805a\u9910\u53a8\u623f",
+    "zh-Hant": "社區廚房",
+    "zh-Hans": "社区厨房",
   },
   "Gather Kitchen Admin": {
     en: "Gather Kitchen Admin",
-    "zh-Hant": "聚餐廚房管理",
-    "zh-Hans": "聚餐厨房管理",
+    "zh-Hant": "社區廚房管理",
+    "zh-Hans": "社区厨房管理",
   },
   "Gather Kitchen group orders": {
     en: "Gather Kitchen group orders",
-    "zh-Hant": "\u805a\u9910\u53a8\u623f\u5718\u9ad4\u8a02\u55ae",
-    "zh-Hans": "\u805a\u9910\u53a8\u623f\u56e2\u4f53\u8ba2\u5355",
+    "zh-Hant": "社區廚房團體訂單",
+    "zh-Hans": "社区厨房团体订单",
   },
   "Give every item a clear description and price so guests know exactly what to expect.": {
     en: "Give every item a clear description and price so guests know exactly what to expect.",
@@ -382,8 +382,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "How group ordering works": {
     en: "How group ordering works",
-    "zh-Hant": "備註: 訂購者只會收到自己下單的確認信",
-    "zh-Hans": "备注: 订购者只会收到自己下单的确认信",
+    "zh-Hant": "小叮嚀: 訂購者只會收到自己下單的確認信",
+    "zh-Hans": "小叮嚀: 订购者只会收到自己下单的确认信",
   },
   "Image URL (optional)": {
     en: "Image URL (optional)",
@@ -452,9 +452,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "地点：{{location}}",
   },
   "Look for an open ordering window above. Each one tells you exactly when orders close and when pickup begins.": {
-    en: "Look for an open ordering window above. Each one tells you exactly when orders close and when pickup begins.",
-    "zh-Hant": "在上方尋找開放中的下單時段。每個時段都清楚標示結單與開始取餐時間。",
-    "zh-Hans": "在上方寻找开放中的下单时段。每个时段都清楚标示截单与开始取餐时间。",
+    en: "Please click \"Build an order\" to see all dishes and prices.",
+    "zh-Hant": "請點擊\"下單\"，即可看到所有菜品與價格。",
+    "zh-Hans": "请点下\"下单\"，即可看到所有菜品与价格。",
   },
   "Manage group ordering windows": {
     en: "Manage group ordering windows",
@@ -546,8 +546,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "No ordering windows are open right now. Check the calendar for the next pickup.": {
     en: "No ordering windows are open right now. Check the calendar for the next pickup.",
-    "zh-Hant": "目前沒有開放的下單時段。請查看行事曆了解下一次取餐時間。",
-    "zh-Hans": "目前没有开放的下单时段。请查看日历了解下一次取餐时间。",
+    "zh-Hant": "目前還沒有開放的下單時段。每周四開放。",
+    "zh-Hans": "目前还没有开放的下单时段。每周四开放。",
   },
   "No orders in this column.": {
     en: "No orders in this column.",
@@ -802,8 +802,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Signing in...": { en: "Signing in...", "zh-Hant": "正在登入...", "zh-Hans": "正在登录..." },
   "Simple pickup windows for every team.": {
     en: "Simple pickup windows for every team.",
-    "zh-Hant": "社區廚房訂餐系統",
-    "zh-Hans": "社区厨房订餐系统",
+    "zh-Hant": "感謝您支持社區廚房",
+    "zh-Hans": "感谢您支持社区厨房",
   },
   "Something went wrong.": {
     en: "Something went wrong.",
@@ -812,8 +812,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Start an order": {
     en: "Start an order",
-    "zh-Hant": "\u958b\u59cb\u8a02\u55ae",
-    "zh-Hans": "\u5f00\u59cb\u4e0b\u5355",
+    "zh-Hant": "下單",
+    "zh-Hans": "下单",
   },
   "Status": { en: "Status", "zh-Hant": "狀態", "zh-Hans": "状态" },
   "Status changes move automatically when the order or pickup window begins and ends. Use the controls above for special cases.": {
@@ -991,9 +991,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "我们很快会发布下一个下单时段。今天稍晚再回来看看。",
   },
   "We'll send a confirmation with your pickup details. Arrive during the window and skip the line.": {
-    en: "We'll send a confirmation with your pickup details. Arrive during the window and skip the line.",
-    "zh-Hant": "我們會寄送包含取餐細節的確認信。請在時段內抵達即可快速取餐。",
-    "zh-Hans": "我们会发送包含取餐细节的确认信。请在时段内抵达即可快速取餐。",
+    en: "After ordering, you'll receive a confirmation email. To cancel, click the link in the confirmation email.",
+    "zh-Hant": "在確認 email 裡點擊取消訂單的連結即可。",
+    "zh-Hans": "在确认 email 里点击取消订单的链接即可。",
   },
   "Windows accepting orders today": {
     en: "Windows accepting orders today",

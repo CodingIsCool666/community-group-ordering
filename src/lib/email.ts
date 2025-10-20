@@ -93,7 +93,7 @@ const renderHtml = (payload: OrderEmailPayload & { cancelUrl: string | null }) =
     ? `<div style="margin-top:16px;padding:12px;border-radius:8px;background:#f1f5f9;"><strong>Pickup note:</strong><br/>${payload.pickupNote}</div>`
     : '';
   const cancelLink = payload.cancelUrl
-    ? `<p style="margin-top:20px;color:#1f2937;font-size:15px;">Need to cancel? <a href="${payload.cancelUrl}" style="color:#0f172a;font-weight:600;">Tap here</a>.</p>`
+    ? `<p style="margin-top:20px;color:#1f2937;font-size:15px;">取消訂單? <a href="${payload.cancelUrl}" style="color:#0f172a;font-weight:600;">點此取消</a>.</p>`
     : '';
 
   return [
