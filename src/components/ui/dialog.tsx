@@ -95,7 +95,6 @@ export function Dialog({
     const previousBodyLeft = body.style.left;
     const previousBodyRight = body.style.right;
     const previousBodyWidth = body.style.width;
-    const previousBodyTouchAction = body.style.touchAction;
     const scrollY = window.scrollY;
     root.style.overflow = 'hidden';
     root.style.scrollBehavior = 'auto';
@@ -107,7 +106,6 @@ export function Dialog({
     body.style.left = '0';
     body.style.right = '0';
     body.style.width = '100%';
-    body.style.touchAction = 'none';
     const keyListener = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -131,7 +129,6 @@ export function Dialog({
       body.style.left = previousBodyLeft;
       body.style.right = previousBodyRight;
       body.style.width = previousBodyWidth;
-      body.style.touchAction = previousBodyTouchAction;
       window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
       root.style.scrollBehavior = previousScrollBehavior;
       previouslyFocused.current?.focus?.();
