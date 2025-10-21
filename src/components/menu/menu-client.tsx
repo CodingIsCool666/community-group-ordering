@@ -160,12 +160,12 @@ const MenuItemCard = ({
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1.5 sm:space-y-2">
-            <p className="text-[0.75rem] font-medium text-slate-500 sm:text-xs sm:font-semibold sm:uppercase sm:tracking-[0.2em]">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          <div className="space-y-1 sm:space-y-1.5">
+            <p className="text-sm font-semibold text-slate-500 sm:text-xs sm:uppercase sm:tracking-[0.2em]">
               {categoryName}
             </p>
-            <h3 className="break-words text-lg font-semibold leading-[1.4] text-slate-900 sm:text-lg sm:leading-snug">
+            <h3 className="text-lg font-semibold leading-relaxed text-slate-900 sm:text-lg sm:leading-snug">
               {item.name}
             </h3>
             {item.description ? (
@@ -174,7 +174,7 @@ const MenuItemCard = ({
               </p>
             ) : null}
           </div>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 sm:px-4 sm:py-1.5 sm:text-base sm:leading-none">
+          <span className="self-start rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 sm:self-auto sm:px-4 sm:py-1.5 sm:text-base sm:leading-none">
             {formatCurrency(item.price_cents)}
           </span>
         </div>
