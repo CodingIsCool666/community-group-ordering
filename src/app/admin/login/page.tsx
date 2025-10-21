@@ -26,7 +26,7 @@ export default async function AdminLoginPage({ searchParams }: Props) {
     params?.next && params.next.startsWith('/') ? params.next : '/admin';
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-10 px-6 py-16">
+    <main className="mx-auto flex min-h-[100dvh] max-w-lg flex-col justify-center gap-10 px-6 py-16">
       <div className="space-y-3">
         <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">
           {t('Gather Kitchen')}

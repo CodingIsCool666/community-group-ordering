@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Providers from '@/components/providers';
 import LanguageSelector from '@/components/language-selector';
@@ -12,12 +12,6 @@ export const metadata: Metadata = {
   title: 'Gather Kitchen | Group Ordering',
   description:
     'Create and manage pickup-friendly group orders with live kitchen updates.',
-};
-
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
 };
 
 const navLinks = [

@@ -16,7 +16,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <main className="container mx-auto flex min-h-screen max-w-5xl flex-col gap-10 px-4 py-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+    <main className="container mx-auto flex min-h-[100dvh] max-w-5xl flex-col gap-10 px-4 py-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
       <section className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
           {t('Gather Kitchen group orders')}
