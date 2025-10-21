@@ -123,7 +123,6 @@ export function Dialog({
     }
     return () => {
       root.style.overflow = previousOverflow;
-      root.style.scrollBehavior = previousScrollBehavior;
       root.style.touchAction = previousTouchAction;
       root.style.overscrollBehaviorY = previousOverscrollBehavior;
       body.style.overflow = previousBodyOverflow;
@@ -134,6 +133,7 @@ export function Dialog({
       body.style.width = previousBodyWidth;
       body.style.touchAction = previousBodyTouchAction;
       window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
+      root.style.scrollBehavior = previousScrollBehavior;
       previouslyFocused.current?.focus?.();
       document.removeEventListener('keydown', keyListener, true);
     };
