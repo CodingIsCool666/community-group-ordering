@@ -53,7 +53,7 @@ const variantContent: Record<DialogVariant, string> = {
   center:
     'w-full max-w-xl overflow-y-auto rounded-[var(--radius)] bg-white px-5 py-5 shadow-[var(--shadow-pop)] sm:px-6 sm:py-6 max-h-[calc(100dvh-4rem)]',
   bottom:
-    'w-full max-w-screen-sm overflow-y-auto rounded-t-[var(--radius)] bg-white px-5 pt-4 shadow-[var(--shadow-pop)] md:rounded-[var(--radius)] md:px-6 md:pt-6 md:max-h-[calc(100dvh-6rem)]',
+    'w-full max-w-screen-sm overflow-y-auto rounded-t-[var(--radius)] bg-white px-5 pt-4 shadow-[var(--shadow-pop)] max-h-[calc(100dvh-3.5rem)] md:rounded-[var(--radius)] md:px-6 md:pt-6 md:max-h-[calc(100dvh-6rem)]',
   sidebar:
     'h-[100dvh] w-full max-w-md overflow-y-auto rounded-none bg-white px-6 py-6 shadow-[var(--shadow-pop)] md:rounded-l-[var(--radius)]',
 };
