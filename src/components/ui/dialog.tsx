@@ -97,13 +97,13 @@ export function Dialog({
     }
     return () => {
       style.overflow = originalOverflow;
-       style.position = originalPosition;
+      style.position = originalPosition;
       style.top = originalTop;
       style.width = originalWidth;
       rootStyle.overflow = originalRootOverflow;
-      rootStyle.scrollBehavior = originalRootScrollBehavior;
       rootStyle.touchAction = originalRootTouchAction;
-       window.scrollTo(0, scrollY);
+      window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
+      rootStyle.scrollBehavior = originalRootScrollBehavior;
       document.removeEventListener('keydown', keyListener, true);
     };
   }, [handleClose, open]);
