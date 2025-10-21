@@ -1468,8 +1468,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Checking...": {
     en: "Checking...",
-    "zh-Hant": "正在檢查…",
-    "zh-Hans": "正在检查…",
+    "zh-Hant": "檢查中…",
+    "zh-Hans": "检查中…",
   },
   "Continue": {
     en: "Continue",
