@@ -1508,8 +1508,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Your order is being prepared or ready for pickup. Reach out to the kitchen directly if you need help.": {
     en: "Your order is being prepared or ready for pickup. Reach out to the kitchen directly if you need help.",
-    "zh-Hant": "您的訂單正在準備或已可取餐。如需協助，請直接聯絡廚房。",
-    "zh-Hans": "您的订单正在准备或已可取餐。如需协助，请直接联系厨房。",
+    "zh-Hant": "您的訂單正在準備。如需協助，請直接聯絡廚房。",
+    "zh-Hans": "您的订单正在准备。如需协助，请直接联系厨房。",
   },
   "Something went wrong": {
     en: "Something went wrong",
