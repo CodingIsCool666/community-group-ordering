@@ -1368,8 +1368,8 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Cancelling removes the order from the kitchen queue immediately.": {
     en: "Cancelling removes the order from the kitchen queue immediately.",
-    "zh-Hant": "取消後將立即從廚房佇列移除。",
-    "zh-Hans": "取消后将立即从厨房队列移除。",
+    "zh-Hant": "取消後將立即從廚房裡移除。",
+    "zh-Hans": "取消后将立即从厨房裡移除。",
   },
   "Cancelling...": {
     en: "Cancelling...",
