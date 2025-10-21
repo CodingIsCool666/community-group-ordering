@@ -84,12 +84,30 @@ export function Dialog({
     if (!open) return;
     previouslyFocused.current = document.activeElement as HTMLElement;
     const root = document.documentElement;
+    const body = document.body;
     const previousOverflow = root.style.overflow;
     const previousScrollBehavior = root.style.scrollBehavior;
     const previousTouchAction = root.style.touchAction;
+    const previousOverscrollBehavior = root.style.overscrollBehaviorY;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyPosition = body.style.position;
+    const previousBodyTop = body.style.top;
+    const previousBodyLeft = body.style.left;
+    const previousBodyRight = body.style.right;
+    const previousBodyWidth = body.style.width;
+    const previousBodyTouchAction = body.style.touchAction;
+    const scrollY = window.scrollY;
     root.style.overflow = 'hidden';
     root.style.scrollBehavior = 'auto';
     root.style.touchAction = 'manipulation';
+    root.style.overscrollBehaviorY = 'contain';
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.touchAction = 'none';
     const keyListener = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -107,6 +125,15 @@ export function Dialog({
       root.style.overflow = previousOverflow;
       root.style.scrollBehavior = previousScrollBehavior;
       root.style.touchAction = previousTouchAction;
+      root.style.overscrollBehaviorY = previousOverscrollBehavior;
+      body.style.overflow = previousBodyOverflow;
+      body.style.position = previousBodyPosition;
+      body.style.top = previousBodyTop;
+      body.style.left = previousBodyLeft;
+      body.style.right = previousBodyRight;
+      body.style.width = previousBodyWidth;
+      body.style.touchAction = previousBodyTouchAction;
+      window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
       previouslyFocused.current?.focus?.();
       document.removeEventListener('keydown', keyListener, true);
     };
