@@ -3,7 +3,8 @@ import { twMerge } from 'tailwind-merge';
 export type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'outline' | 'subtle' | 'inverse';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
-const baseClasses = 'btn transition-transform duration-150 ease-out touch-manipulation select-none';
+const baseClasses =
+  'btn relative transition-transform duration-150 ease-out touch-manipulation select-none active:translate-y-[1px] active:scale-[0.97] data-[pressed=true]:translate-y-[1px] data-[pressed=true]:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
