@@ -4,6 +4,7 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -21,6 +22,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const RELEASE_DELAY_MS = 120;
 const TOUCH_CLICK_DELAY_MS = 320;
+const ACTION_LOCK_MS = 420;
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -48,6 +50,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const clickFallbackTimeoutRef = useRef<number | null>(null);
     const pointerTypeRef = useRef<string | null>(null);
     const clickTriggeredRef = useRef(false);
+    const lockTimeoutRef = useRef<number | null>(null);
+    const [isLocked, setIsLocked] = useState(false);
 
     const clearReleaseTimeout = useCallback(() => {
       if (releaseTimeoutRef.current !== null) {
@@ -62,6 +66,29 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         clickFallbackTimeoutRef.current = null;
       }
     }, []);
+
+    const clearLockTimeout = useCallback(() => {
+      if (lockTimeoutRef.current !== null) {
+        window.clearTimeout(lockTimeoutRef.current);
+        lockTimeoutRef.current = null;
+      }
+    }, []);
+
+    const unlock = useCallback(() => {
+      clearLockTimeout();
+      setIsLocked(false);
+      setIsPressed(false);
+    }, [clearLockTimeout]);
+
+    const scheduleTransientLock = useCallback(() => {
+      clearLockTimeout();
+      setIsLocked(true);
+      lockTimeoutRef.current = window.setTimeout(() => {
+        lockTimeoutRef.current = null;
+        setIsLocked(false);
+        setIsPressed(false);
+      }, ACTION_LOCK_MS);
+    }, [clearLockTimeout]);
 
     const startPress = useCallback(() => {
       clearReleaseTimeout();
@@ -81,11 +108,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       () => () => {
         clearReleaseTimeout();
         clearClickFallback();
+        clearLockTimeout();
       },
-      [clearClickFallback, clearReleaseTimeout],
+      [clearClickFallback, clearLockTimeout, clearReleaseTimeout],
     );
 
     const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+      if (isLocked) {
+        event.preventDefault();
+        return;
+      }
       onPointerDown?.(event);
       if (event.defaultPrevented) return;
       if (disabled || event.currentTarget.disabled) return;
@@ -144,6 +176,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+      if (isLocked) {
+        event.preventDefault();
+        return;
+      }
       onKeyDown?.(event);
       if (event.defaultPrevented) return;
       if (disabled || event.currentTarget.disabled) return;
@@ -167,25 +203,42 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       clickTriggeredRef.current = false;
       clearClickFallback();
       clearReleaseTimeout();
-      setIsPressed(false);
+      if (!isLocked) {
+        setIsPressed(false);
+      }
     };
 
     const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-      if (disabled || event.currentTarget.disabled) {
+      if (disabled || event.currentTarget.disabled || isLocked) {
         event.preventDefault();
         return;
       }
       clickTriggeredRef.current = true;
       clearClickFallback();
-      onClick?.(event);
+      setIsLocked(true);
+      const result = onClick?.(event);
+      if (result && typeof (result as Promise<unknown>).then === 'function') {
+        (result as Promise<unknown>).finally(() => {
+          unlock();
+        });
+      } else {
+        scheduleTransientLock();
+      }
     };
+
+    const dataAttributes = useMemo(
+      () => ({
+        'data-pressed': isPressed ? 'true' : undefined,
+        'data-busy': isLocked ? 'true' : undefined,
+      }),
+      [isLocked, isPressed],
+    );
 
     return (
       <button
         ref={ref}
         type={type}
         disabled={disabled}
-        data-pressed={isPressed ? 'true' : undefined}
         className={buttonClasses({ variant, size, className })}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
@@ -195,6 +248,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         onKeyUp={handleKeyUp}
         onBlur={handleBlur}
         onClick={handleClick}
+        aria-busy={isLocked || undefined}
+        {...dataAttributes}
         {...rest}
       >
         {children}
