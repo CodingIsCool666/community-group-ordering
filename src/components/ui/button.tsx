@@ -20,6 +20,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const RELEASE_DELAY_MS = 120;
+const TOUCH_CLICK_DELAY_MS = 320;
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -44,6 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const [isPressed, setIsPressed] = useState(false);
     const releaseTimeoutRef = useRef<number | null>(null);
+    const clickFallbackTimeoutRef = useRef<number | null>(null);
     const pointerTypeRef = useRef<string | null>(null);
     const clickTriggeredRef = useRef(false);
 
@@ -54,10 +56,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       }
     }, []);
 
+    const clearClickFallback = useCallback(() => {
+      if (clickFallbackTimeoutRef.current !== null) {
+        window.clearTimeout(clickFallbackTimeoutRef.current);
+        clickFallbackTimeoutRef.current = null;
+      }
+    }, []);
+
     const startPress = useCallback(() => {
       clearReleaseTimeout();
+      clearClickFallback();
       setIsPressed(true);
-    }, [clearReleaseTimeout]);
+    }, [clearClickFallback, clearReleaseTimeout]);
 
     const scheduleRelease = useCallback(() => {
       clearReleaseTimeout();
@@ -70,8 +80,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     useEffect(
       () => () => {
         clearReleaseTimeout();
+        clearClickFallback();
       },
-      [clearReleaseTimeout],
+      [clearClickFallback, clearReleaseTimeout],
     );
 
     const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
@@ -103,16 +114,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         !event.currentTarget.disabled
       ) {
         const target = event.currentTarget;
-        window.setTimeout(() => {
+        clearClickFallback();
+        clickFallbackTimeoutRef.current = window.setTimeout(() => {
+          clickFallbackTimeoutRef.current = null;
           if (!clickTriggeredRef.current && !target.disabled) {
             target.click();
           }
-        }, 0);
+        }, TOUCH_CLICK_DELAY_MS);
       }
     };
 
     const handlePointerLeave = (event: PointerEvent<HTMLButtonElement>) => {
       onPointerLeave?.(event);
+      clearClickFallback();
       if (event.defaultPrevented) return;
       pointerTypeRef.current = null;
       clickTriggeredRef.current = false;
@@ -124,6 +138,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       onPointerCancel?.(event);
       pointerTypeRef.current = null;
       clickTriggeredRef.current = false;
+      clearClickFallback();
       clearReleaseTimeout();
       setIsPressed(false);
     };
@@ -150,6 +165,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       onBlur?.(event);
       pointerTypeRef.current = null;
       clickTriggeredRef.current = false;
+      clearClickFallback();
       clearReleaseTimeout();
       setIsPressed(false);
     };
@@ -160,6 +176,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         return;
       }
       clickTriggeredRef.current = true;
+      clearClickFallback();
       onClick?.(event);
     };
 
