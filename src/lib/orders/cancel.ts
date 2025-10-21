@@ -18,7 +18,7 @@ type OrderItemForCancel = Pick<
 
 type EventForCancel = Pick<
   OrderEventRow,
-  'id' | 'status' | 'pickup_start' | 'pickup_end' | 'pickup_location'
+  'id' | 'status' | 'pickup_start' | 'pickup_end' | 'pickup_location' | 'name'
 >;
 
 export type OrderForCancel = Pick<
@@ -27,6 +27,7 @@ export type OrderForCancel = Pick<
   | 'status'
   | 'pickup_code'
   | 'customer_name'
+  | 'customer_email'
   | 'total_cents'
   | 'event_id'
   | 'cancel_requested_at'
@@ -89,6 +90,7 @@ export const loadOrderForCancel = async (
         status,
         pickup_code,
         customer_name,
+        customer_email,
         total_cents,
         event_id,
         cancel_requested_at,
@@ -108,7 +110,8 @@ export const loadOrderForCancel = async (
           status,
           pickup_start,
           pickup_end,
-          pickup_location
+          pickup_location,
+          name
         )
       `,
     )

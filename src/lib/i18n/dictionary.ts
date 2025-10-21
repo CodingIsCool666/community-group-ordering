@@ -1341,5 +1341,185 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "{{count}} 項目",
     "zh-Hans": "{{count}} 项目",
   },
+  "Cancel order heading": {
+    en: "Cancel order",
+    "zh-Hant": "取消訂單",
+    "zh-Hans": "取消订单",
+  },
+  "{{name}}, ready to cancel?": {
+    en: "{{name}}, ready to cancel?",
+    "zh-Hant": "{{name}}，準備取消嗎？",
+    "zh-Hans": "{{name}}，准备取消吗？",
+  },
+  "Pickup during {{window}}": {
+    en: "Pickup during {{window}}",
+    "zh-Hant": "取餐時段 {{window}}",
+    "zh-Hans": "取餐时段 {{window}}",
+  },
+  "Pickup location: {{location}}": {
+    en: "Pickup location: {{location}}",
+    "zh-Hant": "取餐地點：{{location}}",
+    "zh-Hans": "取餐地点：{{location}}",
+  },
+  "Order total": {
+    en: "Order total",
+    "zh-Hant": "訂單總額",
+    "zh-Hans": "订单总额",
+  },
+  "Cancelling removes the order from the kitchen queue immediately.": {
+    en: "Cancelling removes the order from the kitchen queue immediately.",
+    "zh-Hant": "取消後將立即從廚房佇列移除。",
+    "zh-Hans": "取消后将立即从厨房队列移除。",
+  },
+  "Cancelling...": {
+    en: "Cancelling...",
+    "zh-Hant": "正在取消…",
+    "zh-Hans": "正在取消…",
+  },
+  "Cancel this order": {
+    en: "Cancel this order",
+    "zh-Hant": "取消此訂單",
+    "zh-Hans": "取消此订单",
+  },
+  "Keep order": {
+    en: "Keep order",
+    "zh-Hant": "保留訂單",
+    "zh-Hans": "保留订单",
+  },
+  "Order update": {
+    en: "Order update",
+    "zh-Hant": "訂單更新",
+    "zh-Hans": "订单更新",
+  },
+  "Order cancelled": {
+    en: "Order cancelled",
+    "zh-Hant": "訂單已取消",
+    "zh-Hans": "订单已取消",
+  },
+  "This order was already cancelled. If that is unexpected, reach out to the kitchen team.": {
+    en: "This order was already cancelled. If that is unexpected, reach out to the kitchen team.",
+    "zh-Hant": "此訂單已被取消。如有疑問，請聯絡廚房團隊。",
+    "zh-Hans": "此订单已被取消。如有疑问，请联系厨房团队。",
+  },
+  "We let the kitchen know and removed your order from the line. If you need anything else, reply to your confirmation email.": {
+    en: "We let the kitchen know and removed your order from the line. If you need anything else, reply to your confirmation email.",
+    "zh-Hant": "我們已通知廚房並從佇列中移除您的訂單。如需其他協助，請回覆確認信。",
+    "zh-Hans": "我们已通知厨房并从队列中移除您的订单。如需其他协助，请回复确认邮件。",
+  },
+  "Enter your pickup code to continue.": {
+    en: "Enter your pickup code to continue.",
+    "zh-Hant": "請輸入取餐代碼以繼續。",
+    "zh-Hans": "请输入取餐代码以继续。",
+  },
+  "Unable to verify order.": {
+    en: "Unable to verify order.",
+    "zh-Hant": "無法驗證訂單。",
+    "zh-Hans": "无法验证订单。",
+  },
+  "Unable to cancel order.": {
+    en: "Unable to cancel order.",
+    "zh-Hant": "無法取消訂單。",
+    "zh-Hans": "无法取消订单。",
+  },
+  "Order not cancellable.": {
+    en: "Order not cancellable.",
+    "zh-Hant": "訂單無法取消。",
+    "zh-Hans": "订单无法取消。",
+  },
+  "Incorrect pickup code.": {
+    en: "Incorrect pickup code.",
+    "zh-Hant": "取餐代碼不正確。",
+    "zh-Hans": "取餐代码不正确。",
+  },
+  "Too many attempts. Try again later.": {
+    en: "Too many attempts. Try again later.",
+    "zh-Hant": "嘗試次數過多，請稍後再試。",
+    "zh-Hans": "尝试次数过多，请稍后再试。",
+  },
+  "Invalid request.": {
+    en: "Invalid request.",
+    "zh-Hant": "無效的請求。",
+    "zh-Hans": "无效的请求。",
+  },
+  "Enter your pickup code": {
+    en: "Enter your pickup code",
+    "zh-Hant": "輸入您的取餐代碼",
+    "zh-Hans": "输入您的取餐代码",
+  },
+  "We will verify the code before showing your order details.": {
+    en: "We will verify the code before showing your order details.",
+    "zh-Hant": "我們會先驗證代碼，再顯示訂單資訊。",
+    "zh-Hans": "我们会先验证代码，再显示订单信息。",
+  },
+  "Pickup code": {
+    en: "Pickup code",
+    "zh-Hant": "取餐代碼",
+    "zh-Hans": "取餐代码",
+  },
+  "Enter the 3-digit code": {
+    en: "Enter the 3-digit code",
+    "zh-Hant": "輸入三位數代碼",
+    "zh-Hans": "输入三位数代码",
+  },
+  "You can find this in the confirmation email or text.": {
+    en: "You can find this in the confirmation email or text.",
+    "zh-Hant": "您可以在確認信或簡訊中找到此代碼。",
+    "zh-Hans": "您可以在确认信或短信中找到此代码。",
+  },
+  "Checking...": {
+    en: "Checking...",
+    "zh-Hant": "正在檢查…",
+    "zh-Hans": "正在检查…",
+  },
+  "Continue": {
+    en: "Continue",
+    "zh-Hant": "繼續",
+    "zh-Hans": "继续",
+  },
+  "Link expired": {
+    en: "Link expired",
+    "zh-Hant": "連結已失效",
+    "zh-Hans": "链接已失效",
+  },
+  "We could not verify this cancellation link. Please use the latest email.": {
+    en: "We could not verify this cancellation link. Please use the latest email.",
+    "zh-Hant": "無法驗證此取消連結。請使用最新的郵件。",
+    "zh-Hans": "无法验证此取消链接。请使用最新的邮件。",
+  },
+  "Order not found": {
+    en: "Order not found",
+    "zh-Hant": "找不到訂單",
+    "zh-Hans": "找不到订单",
+  },
+  "This cancellation link may have expired or the order was already removed.": {
+    en: "This cancellation link may have expired or the order was already removed.",
+    "zh-Hant": "此取消連結可能已過期，或訂單已被移除。",
+    "zh-Hans": "此取消链接可能已过期，或订单已被移除。",
+  },
+  "Already cancelled": {
+    en: "Already cancelled",
+    "zh-Hant": "已取消",
+    "zh-Hans": "已取消",
+  },
+  "Order can no longer be cancelled": {
+    en: "Order can no longer be cancelled",
+    "zh-Hant": "訂單已無法取消",
+    "zh-Hans": "订单已无法取消",
+  },
+  "Your order is being prepared or ready for pickup. Reach out to the kitchen directly if you need help.": {
+    en: "Your order is being prepared or ready for pickup. Reach out to the kitchen directly if you need help.",
+    "zh-Hant": "您的訂單正在準備或已可取餐。如需協助，請直接聯絡廚房。",
+    "zh-Hans": "您的订单正在准备或已可取餐。如需协助，请直接联系厨房。",
+  },
+  "Something went wrong": {
+    en: "Something went wrong",
+    "zh-Hant": "發生錯誤",
+    "zh-Hans": "发生错误",
+  },
+  "We are unable to load your order right now. Please try again in a moment.": {
+    en: "We are unable to load your order right now. Please try again in a moment.",
+    "zh-Hant": "目前無法載入您的訂單。請稍後再試。",
+    "zh-Hans": "目前无法载入您的订单。请稍后再试。",
+  },
 
 };

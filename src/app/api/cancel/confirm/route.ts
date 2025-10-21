@@ -3,12 +3,15 @@ import { z } from 'zod';
 import { checkRateLimit } from '@/lib/rate-limit';
 import {
   OrderStatusConflictError,
+  buildCancelSummary,
   doesPickupCodeMatch,
   finalizeOrderCancellation,
   isCancellableStatus,
   isEventCancellable,
   loadOrderForCancel,
 } from '@/lib/orders/cancel';
+import { RESTAURANT_NAME } from '@/lib/config';
+import { sendOrderCancellationEmail } from '@/lib/email';
 import { broadcastKitchenEvent } from '@/lib/realtime';
 
 const requestSchema = z.object({
@@ -40,6 +43,8 @@ const defaultDeps = {
   finalizeOrderCancellation,
   broadcastKitchenEvent,
   checkRateLimit,
+  buildCancelSummary,
+  sendOrderCancellationEmail,
   getClientIp: defaultGetClientIp,
 };
 
@@ -96,6 +101,7 @@ export const processConfirmRequest = async (
   }
 
   const result = await deps.finalizeOrderCancellation(order, payload.token);
+  const summary = deps.buildCancelSummary(order);
 
   if (result.eventId) {
     try {
@@ -105,6 +111,23 @@ export const processConfirmRequest = async (
       });
     } catch (error) {
       console.error('[cancel] realtime notify failed', error);
+    }
+  }
+
+  if (order.customer_email) {
+    const eventTitle = order.event?.name ?? RESTAURANT_NAME;
+    try {
+      await deps.sendOrderCancellationEmail({
+        customerName: order.customer_name ?? 'Guest',
+        customerEmail: order.customer_email,
+        eventTitle,
+        pickupWindow: summary.pickupWindow,
+        pickupLocation: summary.pickupLocation,
+        totalCents: summary.totalCents,
+        cancelledAt: result.cancelledAt,
+      });
+    } catch (emailError) {
+      console.error('[cancel] cancellation email failed', emailError);
     }
   }
 

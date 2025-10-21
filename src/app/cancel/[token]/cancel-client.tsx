@@ -6,6 +6,7 @@ import type { CancelOrderSummary } from '@/lib/orders/cancel';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { HelperText, Input, Label } from '@/components/ui/input';
+import { useTranslations } from '@/components/language-provider';
 
 type Step = 'verify' | 'summary' | 'done';
 
@@ -20,6 +21,7 @@ const focusElement = (node: HTMLElement | null | undefined) => {
 
 export const CancelClient = ({ token }: CancelClientProps) => {
   const router = useRouter();
+  const t = useTranslations();
   const [step, setStep] = useState<Step>('verify');
   const [pickupCode, setPickupCode] = useState('');
   const [summary, setSummary] = useState<CancelOrderSummary | null>(null);
@@ -51,7 +53,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
     if (verifying) return;
     const trimmed = pickupCode.trim();
     if (!trimmed) {
-      setError('Enter your pickup code to continue.');
+      setError(t('Enter your pickup code to continue.'));
       return;
     }
 
@@ -65,16 +67,17 @@ export const CancelClient = ({ token }: CancelClientProps) => {
       });
       const payload = await response.json();
       if (!response.ok) {
-        throw new Error(payload?.error ?? 'Unable to verify order.');
+        const messageKey = payload?.error ?? 'Unable to verify order.';
+        throw new Error(messageKey);
       }
       setSummary(payload.data as CancelOrderSummary);
       setStep('summary');
     } catch (verifyError) {
-      setError(
+      const messageKey =
         verifyError instanceof Error
           ? verifyError.message
-          : 'Unable to verify order.',
-      );
+          : 'Unable to verify order.';
+      setError(t(messageKey));
     } finally {
       setVerifying(false);
     }
@@ -92,16 +95,17 @@ export const CancelClient = ({ token }: CancelClientProps) => {
       });
       const payload = await response.json();
       if (!response.ok) {
-        throw new Error(payload?.error ?? 'Unable to cancel order.');
+        const messageKey = payload?.error ?? 'Unable to cancel order.';
+        throw new Error(messageKey);
       }
       setAlreadyCancelled(Boolean(payload?.alreadyCancelled));
       setStep('done');
     } catch (confirmError) {
-      setError(
+      const messageKey =
         confirmError instanceof Error
           ? confirmError.message
-          : 'Unable to cancel order.',
-      );
+          : 'Unable to cancel order.';
+      setError(t(messageKey));
     } finally {
       setConfirming(false);
     }
@@ -113,17 +117,19 @@ export const CancelClient = ({ token }: CancelClientProps) => {
         <section className="card space-y-3">
           <header className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              Order summary
+              {t('Order summary')}
             </p>
             <h1 className="text-2xl font-semibold text-slate-900">
-              {summary.customerName}, ready to cancel?
+              {t('{{name}}, ready to cancel?', { name: summary.customerName })}
             </h1>
             <p className="text-sm text-slate-600">
-              Pickup during {summary.pickupWindow}
+              {t('Pickup during {{window}}', { window: summary.pickupWindow })}
             </p>
             {summary.pickupLocation ? (
               <p className="text-sm text-slate-600">
-                Pickup location: {summary.pickupLocation}
+                {t('Pickup location: {{location}}', {
+                  location: summary.pickupLocation,
+                })}
               </p>
             ) : null}
           </header>
@@ -154,7 +160,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
             ))}
           </div>
           <div className="flex items-center justify-between border-t border-slate-200 pt-4 text-base font-semibold text-slate-900">
-            <span>Order total</span>
+            <span>{t('Order total')}</span>
             <span>{formatCurrency(summary.totalCents)}</span>
           </div>
           {error ? (
@@ -169,7 +175,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
             </p>
           ) : (
             <HelperText className="text-sm text-slate-500">
-              Cancelling removes the order from the kitchen queue immediately.
+              {t('Cancelling removes the order from the kitchen queue immediately.')}
             </HelperText>
           )}
           <div className="space-y-2">
@@ -181,7 +187,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
               disabled={confirming}
               onClick={handleConfirm}
             >
-              {confirming ? 'Cancelling...' : 'Cancel this order'}
+              {confirming ? t('Cancelling...') : t('Cancel this order')}
             </Button>
             <Button
               type="button"
@@ -192,7 +198,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
                 setSummary(null);
               }}
             >
-              Keep order
+              {t('Keep order')}
             </Button>
           </div>
         </section>
@@ -205,22 +211,26 @@ export const CancelClient = ({ token }: CancelClientProps) => {
       <div className="space-y-6" aria-live="polite">
         <section className="card space-y-3 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            Order update
+            {t('Order update')}
           </p>
           <h1 className="text-3xl font-semibold text-slate-900">
-            Order cancelled
+            {t('Order cancelled')}
           </h1>
           <p className="text-sm text-slate-600">
             {alreadyCancelled
-              ? 'This order was already cancelled. If that is unexpected, reach out to the kitchen team.'
-              : 'We let the kitchen know and removed your order from the line. If you need anything else, reply to your confirmation email.'}
+              ? t(
+                  'This order was already cancelled. If that is unexpected, reach out to the kitchen team.',
+                )
+              : t(
+                  'We let the kitchen know and removed your order from the line. If you need anything else, reply to your confirmation email.',
+                )}
           </p>
           <Button
             type="button"
             className="mt-4 justify-center"
             onClick={() => router.push('/')}
           >
-            Back to home
+            {t('Back to home')}
           </Button>
         </section>
       </div>
@@ -232,25 +242,25 @@ export const CancelClient = ({ token }: CancelClientProps) => {
       <section className="card space-y-4">
         <header className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            Cancel order
+            {t('Cancel order heading')}
           </p>
           <h1 className="text-3xl font-semibold text-slate-900">
-            Enter your pickup code
+            {t('Enter your pickup code')}
           </h1>
           <p className="text-sm text-slate-600">
-            We will verify the code before showing your order details.
+            {t('We will verify the code before showing your order details.')}
           </p>
         </header>
         <form className="space-y-4" onSubmit={handleVerify}>
           <div className="space-y-2">
-            <Label htmlFor="pickup-code">Pickup code</Label>
+            <Label htmlFor="pickup-code">{t('Pickup code')}</Label>
             <Input
               id="pickup-code"
               ref={codeInputRef}
               inputMode="numeric"
               pattern="[0-9]*"
               autoComplete="one-time-code"
-              placeholder="Enter the 3-digit code"
+              placeholder={t('Enter the 3-digit code')}
               value={pickupCode}
               onChange={(event) => setPickupCode(event.target.value)}
               maxLength={8}
@@ -268,7 +278,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
               </p>
             ) : (
               <HelperText className="text-sm text-slate-500">
-                You can find this in the confirmation email or text.
+                {t('You can find this in the confirmation email or text.')}
               </HelperText>
             )}
           </div>
@@ -277,7 +287,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
             className="w-full justify-center"
             disabled={verifying}
           >
-            {verifying ? 'Checking...' : 'Continue'}
+            {verifying ? t('Checking...') : t('Continue')}
           </Button>
         </form>
       </section>

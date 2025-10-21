@@ -219,3 +219,92 @@ export const sendOrderConfirmationEmail = async (
     }
   }
 };
+
+type OrderCancellationEmailPayload = {
+  customerName: string;
+  customerEmail: string;
+  eventTitle: string;
+  pickupWindow: string;
+  pickupLocation?: string | null;
+  totalCents: number;
+  cancelledAt: string;
+};
+
+const renderCancelHtml = (
+  payload: OrderCancellationEmailPayload & { homeUrl: string },
+) => {
+  const pickupLocation = payload.pickupLocation
+    ? `<p style="margin:0 0 16px;color:#475569;font-size:15px;">Pickup location: <strong>${payload.pickupLocation}</strong></p>`
+    : '';
+  const total = formatCurrency(payload.totalCents);
+
+  return [
+    '<!doctype html><html lang="en"><head><meta charset="utf-8" />',
+    '<meta name="viewport" content="width=device-width,initial-scale=1" />',
+    '<title>Order cancelled</title></head>',
+    "<body style=\"margin:0;padding:0;background:#f8fafc;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">",
+    '<div style="padding:24px;">',
+    '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:24px;border:1px solid #e2e8f0;">',
+    "<p style=\"margin:0 0 4px;font-size:14px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.08em;\">Gather Kitchen</p>",
+    '<h1 style="margin:0 0 16px;font-size:22px;color:#0f172a;">Order cancelled</h1>',
+    `<p style="margin:0 0 12px;color:#0f172a;font-size:16px;">Hi ${payload.customerName ||
+      'there'},</p>`,
+    `<p style="margin:0 0 12px;color:#475569;font-size:15px;">Your order for <strong>${payload.eventTitle}</strong> has been cancelled successfully. You do not need to take any further action.</p>`,
+    `<p style="margin:0 0 12px;color:#475569;font-size:15px;">Originally scheduled pickup window: <strong>${payload.pickupWindow}</strong></p>`,
+    pickupLocation,
+    `<p style="margin:0 0 16px;color:#475569;font-size:15px;">Total reserved at pickup: <strong>${total}</strong></p>`,
+    `<p style="margin:0 0 0;color:#475569;font-size:15px;">If you change your mind, you can place a new order anytime at <a href="${payload.homeUrl}" style="color:#0f172a;font-weight:600;">${payload.homeUrl.replace(
+      /^https?:\/\//,
+      '',
+    )}</a>.</p>`,
+    '</div></div></body></html>',
+  ].join('');
+};
+
+const renderCancelText = (
+  payload: OrderCancellationEmailPayload & { homeUrl: string },
+) => {
+  const lines = [
+    `Hi ${payload.customerName || 'there'},`,
+    `Your order for ${payload.eventTitle} has been cancelled successfully.`,
+    `Pickup window: ${payload.pickupWindow}`,
+    payload.pickupLocation ? `Pickup location: ${payload.pickupLocation}` : null,
+    `Total reserved at pickup: ${formatCurrency(payload.totalCents)}`,
+    '',
+    `You can place a new order anytime: ${payload.homeUrl}`,
+  ].filter(Boolean);
+
+  return lines.join('\n');
+};
+
+export const sendOrderCancellationEmail = async (
+  payload: OrderCancellationEmailPayload,
+) => {
+  if (!payload.customerEmail) return;
+
+  const resend = getResendClient();
+  const from = getFromAddress();
+  const homeUrl = resolveSiteBaseUrl();
+
+  if (!resend || !from) {
+    console.log('[email] cancellation (stub)', {
+      to: payload.customerEmail,
+      subject: `Order cancelled for ${payload.eventTitle}`,
+      pickupWindow: payload.pickupWindow,
+      pickupLocation: payload.pickupLocation,
+    });
+    return;
+  }
+
+  try {
+    await resend.emails.send({
+      from,
+      to: payload.customerEmail,
+      subject: `Order cancelled for ${payload.eventTitle}`,
+      html: renderCancelHtml({ ...payload, homeUrl }),
+      text: renderCancelText({ ...payload, homeUrl }),
+    });
+  } catch (error) {
+    console.error('[email] failed to send cancellation', error);
+  }
+};

@@ -4,6 +4,8 @@ import {
   isEventCancellable,
   loadOrderForCancel,
 } from '@/lib/orders/cancel';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { createTranslator } from '@/lib/i18n';
 import { CancelClient } from './cancel-client';
 
 type PageProps = {
@@ -11,16 +13,20 @@ type PageProps = {
 };
 
 const CancelMessage = ({
+  label,
   title,
   description,
+  backLabel,
 }: {
+  label: string;
   title: string;
   description: string;
+  backLabel: string;
 }) => (
   <main className="container mx-auto w-full max-w-screen-sm px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
     <section className="card space-y-4 text-center">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-        Cancel order
+        {label}
       </p>
       <h1 className="text-3xl font-semibold text-slate-900">{title}</h1>
       <p className="text-sm text-slate-600">{description}</p>
@@ -29,7 +35,7 @@ const CancelMessage = ({
           href="/"
           className="btn btn-ghost inline-flex w-full justify-center rounded-full border-slate-300 text-slate-700 hover:bg-slate-50"
         >
-          Back to home
+          {backLabel}
         </Link>
       </div>
     </section>
@@ -38,11 +44,17 @@ const CancelMessage = ({
 
 export default async function CancelPage({ params }: PageProps) {
   const { token } = await params;
+  const locale = await getRequestLocale();
+  const t = createTranslator(locale);
+  const label = t('Cancel order heading');
+  const backLabel = t('Back to home');
   if (!token) {
     return (
       <CancelMessage
-        title="Link expired"
-        description="We could not verify this cancellation link. Please use the latest email."
+        label={label}
+        backLabel={backLabel}
+        title={t('Link expired')}
+        description={t('We could not verify this cancellation link. Please use the latest email.')}
       />
     );
   }
@@ -52,8 +64,10 @@ export default async function CancelPage({ params }: PageProps) {
     if (!order) {
       return (
         <CancelMessage
-          title="Order not found"
-          description="This cancellation link may have expired or the order was already removed."
+          label={label}
+          backLabel={backLabel}
+          title={t('Order not found')}
+          description={t('This cancellation link may have expired or the order was already removed.')}
         />
       );
     }
@@ -61,8 +75,10 @@ export default async function CancelPage({ params }: PageProps) {
     if (order.status === 'CANCELLED') {
       return (
         <CancelMessage
-          title="Already cancelled"
-          description="This order has already been cancelled. If you still need assistance, contact the kitchen team."
+          label={label}
+          backLabel={backLabel}
+          title={t('Already cancelled')}
+          description={t('This order has already been cancelled. If you still need assistance, contact the kitchen team.')}
         />
       );
     }
@@ -70,8 +86,10 @@ export default async function CancelPage({ params }: PageProps) {
     if (!isCancellableStatus(order.status) || !isEventCancellable(order.event)) {
       return (
         <CancelMessage
-          title="Order can no longer be cancelled"
-          description="Your order is being prepared or ready for pickup. Reach out to the kitchen directly if you need help."
+          label={label}
+          backLabel={backLabel}
+          title={t('Order can no longer be cancelled')}
+          description={t('Your order is being prepared or ready for pickup. Reach out to the kitchen directly if you need help.')}
         />
       );
     }
@@ -85,8 +103,10 @@ export default async function CancelPage({ params }: PageProps) {
     console.error('[cancel] page load failed', error);
     return (
       <CancelMessage
-        title="Something went wrong"
-        description="We are unable to load your order right now. Please try again in a moment."
+        label={label}
+        backLabel={backLabel}
+        title={t('Something went wrong')}
+        description={t('We are unable to load your order right now. Please try again in a moment.')}
       />
     );
   }
