@@ -689,11 +689,11 @@ const CartBar = ({
   return (
     <MobileFooterBar className="md:hidden">
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+        <div className="flex items-center justify-between text-slate-900 dark:text-white">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-300">
             {t('Cart total')}
           </p>
-          <p className="text-xl font-semibold text-slate-900">
+          <p className="text-xl font-semibold">
             {formatCurrency(subtotal)}
           </p>
         </div>
