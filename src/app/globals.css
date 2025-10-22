@@ -21,6 +21,8 @@
   --border: #d7dde8;
   --surface-inverse: #111827;
   --surface-inverse-foreground: #f8fafc;
+  --footer-h: 64px;
+  --kb: 0px;
 }
 
 @theme inline {

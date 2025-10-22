@@ -16,7 +16,7 @@ export default async function MenuPage() {
   const activeMenu = getActiveMenu(menu);
 
   return (
-    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pb-32 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pt-12 pt-[env(safe-area-inset-top)] pb-[calc(var(--footer-h,64px)+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
       <header className="space-y-8">
         <section className="card bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white shadow-[var(--shadow-pop)]">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-300">

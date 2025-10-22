@@ -19,6 +19,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { HelperText, Label, ErrorText, Textarea } from '@/components/ui/input';
 import { useTranslations } from '@/components/language-provider';
+import MobileFooterBar from '@/components/layout/MobileFooterBar';
 
 type MenuClientProps = {
   menu: MenuCategory[];
@@ -686,11 +687,8 @@ const CartBar = ({
   if (!linesCount) return null;
   const disabled = !orderingEnabled;
   return (
-    <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pt-3 shadow-[var(--shadow-pop)] md:hidden"
-      style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
-    >
-      <div className="mx-auto flex w-full max-w-screen-sm flex-col gap-3">
+    <MobileFooterBar className="md:hidden">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
             {t('Cart total')}
@@ -726,7 +724,7 @@ const CartBar = ({
           </Link>
         </div>
       </div>
-    </div>
+    </MobileFooterBar>
   );
 };
 

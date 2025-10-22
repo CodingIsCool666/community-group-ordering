@@ -22,16 +22,6 @@ export function useKeyboardInset(varName = "--kb", enabled = true) {
         window.innerHeight - (visualViewport.height + visualViewport.offsetTop),
       );
       document.documentElement.style.setProperty(varName, `${inset}px`);
-
-      if (inset === 0) {
-        requestAnimationFrame(() => {
-          const panel = document.getElementById("mobile-panel");
-          if (!panel) return;
-          panel.style.willChange = "transform";
-          void panel.offsetHeight;
-          panel.style.willChange = "";
-        });
-      }
     };
 
     setInset();

@@ -173,8 +173,6 @@ export function Dialog({
     }
   }, []);
 
-  const panelId = variant === 'bottom' ? 'mobile-panel' : undefined;
-
   if (!open) return null;
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return null;
@@ -196,7 +194,6 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}
-        id={panelId}
         className={twMerge(
           'pointer-events-auto outline-none focus-visible:outline-none fixed z-[95] transition-transform duration-200 ease-out',
           variantPosition[variant],
