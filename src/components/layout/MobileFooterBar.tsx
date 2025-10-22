@@ -54,8 +54,8 @@ export default function MobileFooterBar({ children, className }: MobileFooterBar
       className={clsx(
         "fixed left-0 right-0 z-40",
         "bottom-[max(env(safe-area-inset-bottom),var(--kb,0px))]",
-        "bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.18)] border-t border-slate-200",
-        "supports-[backdrop-filter]:bg-white/90 dark:bg-slate-900 dark:supports-[backdrop-filter]:bg-slate-900/90",
+        "bg-white border-t border-slate-200 shadow-[0_-12px_32px_rgba(15,23,42,0.14)]",
+        "dark:bg-slate-900 dark:border-slate-800",
         className,
       )}
       style={{ touchAction: "manipulation" }}
