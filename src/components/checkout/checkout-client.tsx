@@ -12,7 +12,7 @@ import {
 } from '@/lib/cart';
 import { useCartStore } from '@/lib/state/cart-store';
 import { formatCurrency } from '@/lib/utils';
-import { TAX_RATE, SERVICE_FEE } from '@/lib/config';
+import { SERVICE_FEE } from '@/lib/config';
 import { useTranslations } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea, Label, ErrorText, HelperText } from '@/components/ui/input';
@@ -64,8 +64,7 @@ export const CheckoutClient = ({
     () => calculateCartSubtotal(menu, { lines }),
     [menu, lines],
   );
-  const tax = useMemo(() => Math.round(subtotal * TAX_RATE), [subtotal]);
-  const total = subtotal + tax + SERVICE_FEE;
+  const total = subtotal + SERVICE_FEE;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
@@ -157,7 +156,6 @@ export const CheckoutClient = ({
           eventPickupStart,
           eventPickupEnd,
           subtotal,
-          tax,
           serviceFee: SERVICE_FEE,
           total,
           lines: summaryLines,
@@ -349,14 +347,6 @@ export const CheckoutClient = ({
               <span className="text-slate-600">{t('Subtotal')}</span>
               <span className="font-semibold text-slate-900">
                 {formatCurrency(subtotal)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-600">
-                {t('Tax ({{rate}}%)', { rate: (TAX_RATE * 100).toFixed(2) })}
-              </span>
-              <span className="font-semibold text-slate-900">
-                {formatCurrency(tax)}
               </span>
             </div>
             {SERVICE_FEE ? (

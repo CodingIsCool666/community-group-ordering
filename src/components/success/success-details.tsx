@@ -13,7 +13,6 @@ type StoredOrderSummary = {
   eventPickupStart?: string;
   eventPickupEnd?: string;
   subtotal: number;
-  tax: number;
   serviceFee: number;
   total: number;
   lines: Array<{
@@ -245,12 +244,6 @@ const SuccessDetails = ({
                 <span className="text-slate-600">{t('Subtotal')}</span>
                 <span className="font-semibold text-slate-900">
                   {formatCurrency(summary.subtotal)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-600">{t('Tax')}</span>
-                <span className="font-semibold text-slate-900">
-                  {formatCurrency(summary.tax)}
                 </span>
               </div>
               {summary.serviceFee ? (

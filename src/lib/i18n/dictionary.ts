@@ -858,11 +858,6 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "正在同步最新訂單...",
     "zh-Hans": "正在同步最新订单...",
   },
-  "Tax ({{rate}}%)": {
-    en: "Tax ({{rate}}%)",
-    "zh-Hant": "稅金（{{rate}}%）",
-    "zh-Hans": "税（{{rate}}%）",
-  },
   "Tell guests about ingredients, portion size, or serving style.": {
     en: "Tell guests about ingredients, portion size, or serving style.",
     "zh-Hant": "告知客人食材、份量或供應方式。",
@@ -1149,11 +1144,6 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "特殊指示",
     "zh-Hans": "特殊指示",
   },
-  "Taxes and service fees are calculated at checkout.": {
-    en: "Taxes and service fees are calculated at checkout.",
-    "zh-Hant": "稅金與服務費將於結帳時計算。",
-    "zh-Hans": "税金与服务费将在结账时计算。",
-  },
   "View cart": { en: "View cart", "zh-Hant": "查看購物車", "zh-Hans": "查看购物车" },
   "We are refreshing the menu. Check back shortly or": {
     en: "We are refreshing the menu. Check back shortly or",
@@ -1309,7 +1299,6 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "跳至主要內容",
     "zh-Hans": "跳至主要内容",
   },
-  "Tax": { en: "Tax", "zh-Hant": "稅金", "zh-Hans": "税费" },
   "View events": { en: "View events", "zh-Hant": "查看活動", "zh-Hans": "查看活动" },
   "We will only call if the kitchen needs clarification.": {
     en: "We will only call if the kitchen needs clarification.",

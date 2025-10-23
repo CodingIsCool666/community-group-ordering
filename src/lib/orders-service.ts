@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { getSupabaseServiceClient } from './supabaseClient';
 import { Database } from './supabase/types';
-import { SERVICE_FEE, TAX_RATE } from './config';
+import { SERVICE_FEE } from './config';
 import { sendOrderConfirmationEmail } from './email';
 import { broadcastKitchenEvent } from './realtime';
 import { formatWindowRange } from './time';
@@ -227,9 +227,8 @@ export const createOrder = async (input: CreateOrderInput) => {
     }
   });
 
-  const tax = Math.round(subtotal * TAX_RATE);
   const fee = Math.round(SERVICE_FEE);
-  const total = subtotal + tax + fee;
+  const total = subtotal + fee;
 
   const orderNote = payload.notes ?? null;
   const orderId = randomUUID();
@@ -248,7 +247,7 @@ export const createOrder = async (input: CreateOrderInput) => {
       notes: orderNote,
       status: 'PENDING',
       subtotal_cents: subtotal,
-      tax_cents: tax,
+      tax_cents: 0,
       fee_cents: fee,
       total_cents: total,
       pickup_eta: null,
@@ -342,7 +341,6 @@ export const createOrder = async (input: CreateOrderInput) => {
     eventPickupWindow: orderPickupWindow,
     pickupLocation: eventRecord.pickup_location ?? null,
     subtotalCents: subtotal,
-    taxCents: tax,
     totalCents: total,
     pickupCode,
     cancelToken,
@@ -360,7 +358,6 @@ export const createOrder = async (input: CreateOrderInput) => {
     orderId,
     pickupCode,
     subtotal,
-    tax,
     fee,
     total,
   };

@@ -35,7 +35,6 @@ type OrderEmailPayload = {
   eventPickupWindow: string;
   pickupLocation?: string | null;
   subtotalCents: number;
-  taxCents: number;
   totalCents: number;
   pickupCode: string;
   cancelToken: string;
@@ -113,7 +112,6 @@ const renderHtml = (payload: OrderEmailPayload & { cancelUrl: string | null }) =
     '<hr style="margin:20px 0;border:0;border-top:1px solid #e2e8f0;" />',
     '<table role="presentation" style="width:100%;font-size:15px;border-collapse:collapse;">',
     `<tr><td style="color:#475569;">Subtotal</td><td style="text-align:right;font-weight:600;">${formatCurrency(payload.subtotalCents)}</td></tr>`,
-    `<tr><td style="color:#475569;">Tax</td><td style="text-align:right;font-weight:600;">${formatCurrency(payload.taxCents)}</td></tr>`,
     `<tr><td style="color:#0f172a;font-weight:700;">Total due at pickup</td><td style="text-align:right;font-weight:700;">${formatCurrency(payload.totalCents)}</td></tr>`,
     '</table>',
     pickupNote,
@@ -140,7 +138,6 @@ const renderText = (payload: OrderEmailPayload, cancelUrl: string | null) => {
     ...lines,
     '',
     `Subtotal: ${formatCurrency(payload.subtotalCents)}`,
-    `Tax: ${formatCurrency(payload.taxCents)}`,
     `Total due at pickup: ${formatCurrency(payload.totalCents)}`,
     payload.pickupNote ? `Pickup note: ${payload.pickupNote}` : null,
     cancelUrl ? `Need to cancel? ${cancelUrl}` : null,
