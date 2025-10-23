@@ -621,13 +621,10 @@ const CartContent = ({
         )}
       </div>
       <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">
-        <div className="flex justify-between text-sm font-medium">
+        <div className="flex justify-between text-base font-semibold">
           <span className="text-slate-600">{t('Subtotal')}</span>
           <span className="text-slate-900">{formatCurrency(subtotal)}</span>
         </div>
-        <HelperText className="text-sm text-slate-500">
-          {t('Taxes and service fees are calculated at checkout.')}
-        </HelperText>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link
             href={checkoutDisabled ? '#' : '/checkout'}
@@ -826,7 +823,7 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
                 <header className="space-y-1">
                   <p
                     id={`category-${category.id}`}
-                    className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+                    className="text-base font-semibold uppercase tracking-[0.18em] text-slate-500 sm:text-lg sm:tracking-[0.2em]"
                   >
                     {category.name}
                   </p>
