@@ -7,7 +7,6 @@ import { fetchOpenEventOrNullCached } from '@/lib/events';
 import { formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
-import { buttonClasses } from '@/components/ui';
 
 export default async function MenuPage() {
   const locale = await getRequestLocale();
@@ -18,58 +17,6 @@ export default async function MenuPage() {
   return (
     <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pt-12 pt-[env(safe-area-inset-top)] pb-[calc(var(--footer-h,64px)+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
       <header className="space-y-8">
-        <section className="card bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white shadow-[var(--shadow-pop)]">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-300">
-            {t('Gather Kitchen')}
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold leading-snug sm:text-4xl">
-            {t('小叮嚀')}
-          </h1>
-          <ol className="mt-6 space-y-4 text-base leading-relaxed text-white/85 sm:text-lg">
-            <li>
-              <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white">
-                1
-              </span>
-              {t('Select dishes and quantities for this pickup window.')}
-            </li>
-            <li>
-              <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white">
-                2
-              </span>
-              {t('Customize modifiers so every guest gets what they need.')}
-            </li>
-            <li>
-              <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white">
-                3
-              </span>
-              {t("Checkout before the window closes and we'll lock in your pickup time.")}
-            </li>
-          </ol>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/checkout"
-              className={buttonClasses({
-                variant: 'inverse',
-                size: 'md',
-                className: 'w-full justify-center rounded-full px-5 text-base sm:w-auto',
-              })}
-            >
-              {t('Review cart')}
-            </Link>
-            <Link
-              href="/events"
-              className={buttonClasses({
-                variant: 'ghost',
-                size: 'md',
-                className:
-                  'w-full justify-center rounded-full border-white/30 bg-white/10 text-white hover:border-white/50 hover:bg-white/20 sm:w-auto',
-              })}
-            >
-              {t('Upcoming windows')}
-            </Link>
-          </div>
-        </section>
-
         {event ? (
           <section className="card border border-emerald-200 bg-emerald-50/60 text-slate-800">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">

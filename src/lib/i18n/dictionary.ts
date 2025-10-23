@@ -1229,9 +1229,9 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Location": { en: "Location", "zh-Hant": "地點", "zh-Hans": "地点" },
   "Modifier counts": { en: "Modifier counts", "zh-Hant": "配料統計", "zh-Hans": "配料统计" },
   "Need to coordinate with the team? Share this menu link and add items together.": {
-    en: "Need to coordinate with the team? Share this menu link and add items together.",
-    "zh-Hant": "需要和團隊協調嗎？分享這個菜單連結，一起加入餐點。",
-    "zh-Hans": "需要和团队协调吗？分享这个菜单链接，一起加入餐点。",
+    en: "Remember to place your order before the window locks!",
+    "zh-Hant": "記得在鎖定前下訂單!",
+    "zh-Hans": "记得在锁定前下订单!",
   },
   "Note: {{note}}": {
     en: "Note: {{note}}",
