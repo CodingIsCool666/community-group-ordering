@@ -1214,7 +1214,7 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "提交前请再次确认饮食备注。若需要，可回到菜单修改餐点。",
   },
   "Email": { en: "Email", "zh-Hant": "電子郵件", "zh-Hans": "电子邮件" },
-  "Empty": { en: "Empty", "zh-Hant": "空", "zh-Hans": "空" },
+  "Empty": { en: "Empty", "zh-Hant": "沒東西", "zh-Hans": "没东西" },
   "Enter a valid email address.": {
     en: "Enter a valid email address.",
     "zh-Hant": "請輸入有效的電子郵件地址。",
