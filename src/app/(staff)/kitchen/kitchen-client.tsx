@@ -10,6 +10,7 @@ import { formatWindowRange } from '@/lib/time';
 import { useLanguage, useTranslations } from '@/components/language-provider';
 import Button from '@/components/ui/button';
 import { buttonClasses } from '@/components/ui/button-classes';
+import { PrintOrderButton } from '@/components/kitchen/PrintOrderButton';
 
 type KitchenData = {
   orders: OrderWithItems[];
@@ -680,14 +681,17 @@ const OrderCard = ({
             </span>
           )}
         </div>
-        <span
-          className={cn(
-            'rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]',
-            styles.badge,
-          )}
-        >
-          {translateStatus(order.status)}
-        </span>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span
+            className={cn(
+              'rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]',
+              styles.badge,
+            )}
+          >
+            {translateStatus(order.status)}
+          </span>
+          <PrintOrderButton orderId={order.id} />
+        </div>
       </div>
       <div className="space-y-2 text-sm text-slate-700">
         {order.order_items.map((item) => (

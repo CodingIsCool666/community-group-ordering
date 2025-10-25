@@ -247,7 +247,6 @@ export const createOrder = async (input: CreateOrderInput) => {
       notes: orderNote,
       status: 'PENDING',
       subtotal_cents: subtotal,
-      tax_cents: 0,
       fee_cents: fee,
       total_cents: total,
       pickup_eta: null,

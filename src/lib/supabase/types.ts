@@ -167,7 +167,6 @@ export type Database = {
           notes: string | null;
           status: 'PENDING' | 'PREPARING' | 'READY' | 'PICKED_UP' | 'CANCELLED';
           subtotal_cents: number;
-          tax_cents: number;
           fee_cents: number;
           total_cents: number;
           pickup_eta: string | null;
@@ -186,7 +185,6 @@ export type Database = {
           notes?: string | null;
           status?: 'PENDING' | 'PREPARING' | 'READY' | 'PICKED_UP' | 'CANCELLED';
           subtotal_cents?: number;
-          tax_cents?: number;
           fee_cents?: number;
           total_cents?: number;
           pickup_eta?: string | null;
@@ -205,7 +203,6 @@ export type Database = {
           notes?: string | null;
           status?: 'PENDING' | 'PREPARING' | 'READY' | 'PICKED_UP' | 'CANCELLED';
           subtotal_cents?: number;
-          tax_cents?: number;
           fee_cents?: number;
           total_cents?: number;
           pickup_eta?: string | null;

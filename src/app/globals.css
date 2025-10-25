@@ -200,4 +200,13 @@ body {
     background: #ffffff;
     color: #000000;
   }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
