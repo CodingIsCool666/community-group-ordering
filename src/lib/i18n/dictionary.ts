@@ -929,9 +929,9 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Upcoming": { en: "Upcoming", "zh-Hant": "即將到來", "zh-Hans": "即将到来" },
   "Upcoming pickup windows": {
-    en: "Upcoming pickup windows",
-    "zh-Hant": "即將到來的取餐時段",
-    "zh-Hans": "即将到来的取餐时段",
+    en: "Upcoming order windows",
+    "zh-Hant": "即將到來的下單時段",
+    "zh-Hans": "即将到来的下单时段",
   },
   "Upcoming windows": {
     en: "Upcoming windows",

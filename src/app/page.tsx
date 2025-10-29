@@ -108,9 +108,13 @@ export default async function HomePage() {
                     {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
                   </p>
                   {event.pickup_location && (
-                    <p>
-                      <span className="font-semibold text-slate-700">{t('Location:')}</span>{' '}
-                      {event.pickup_location}
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="text-base font-semibold text-slate-800 sm:text-lg">
+                        {t('Location:')}
+                      </span>
+                      <span className="inline-flex items-center rounded-md bg-amber-200 px-2.5 py-1 text-sm font-semibold text-amber-900 shadow-sm sm:text-base">
+                        {event.pickup_location}
+                      </span>
                     </p>
                   )}
                 </div>
@@ -159,9 +163,13 @@ export default async function HomePage() {
                   {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
                 </p>
                 {event.pickup_location && (
-                  <p>
-                    <span className="font-semibold text-slate-700">{t('Location:')}</span>{' '}
-                    {event.pickup_location}
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="text-base font-semibold text-slate-800 sm:text-lg">
+                      {t('Location:')}
+                    </span>
+                    <span className="inline-flex items-center rounded-md bg-amber-200 px-2.5 py-1 text-sm font-semibold text-amber-900 shadow-sm sm:text-base">
+                      {event.pickup_location}
+                    </span>
                   </p>
                 )}
               </div>

@@ -85,10 +85,14 @@ const EventCard = ({
             </dd>
           </div>
           {event.pickup_location && (
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-              <dt className="font-semibold text-slate-500">{t('Pickup location')}</dt>
-              <dd className="font-medium text-slate-900 sm:text-right">
-                {event.pickup_location}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <dt className="text-base font-semibold text-slate-700 sm:text-lg">
+                {t('Pickup location')}
+              </dt>
+              <dd className="sm:text-right">
+                <span className="inline-flex items-center rounded-md bg-amber-200 px-2.5 py-1 text-sm font-semibold text-amber-900 shadow-sm sm:text-base">
+                  {event.pickup_location}
+                </span>
               </dd>
             </div>
           )}
