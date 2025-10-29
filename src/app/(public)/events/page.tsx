@@ -106,29 +106,18 @@ const EventCard = ({
               })
             : t('Plan ahead and share with your group.')}
         </span>
-        <Link
-          href={
-            event.status === 'OPEN'
-              ? `/menu?event=${encodeURIComponent(event.id)}`
-              : '/menu'
-          }
-          className={
-            event.status === 'OPEN'
-              ? buttonClasses({
-                  variant: 'primary',
-                  size: 'md',
-                  className: 'w-full justify-center rounded-full sm:w-auto',
-                })
-              : buttonClasses({
-                  variant: 'ghost',
-                  size: 'md',
-                  className:
-                    'w-full justify-center rounded-full border-slate-300 bg-white text-slate-700 hover:border-slate-400 sm:w-auto',
-                })
-          }
-        >
-          {event.status === 'OPEN' ? t('Start an order') : t('Preview menu')}
-        </Link>
+        {event.status === 'OPEN' && (
+          <Link
+            href={`/menu?event=${encodeURIComponent(event.id)}`}
+            className={buttonClasses({
+              variant: 'primary',
+              size: 'md',
+              className: 'w-full justify-center rounded-full sm:w-auto',
+            })}
+          >
+            {t('Build this order')}
+          </Link>
+        )}
       </div>
     </article>
   );
@@ -160,16 +149,6 @@ export default async function EventsPage() {
         </div>
         <div className="mt-6 flex flex-col gap-3 text-base font-semibold sm:flex-row sm:flex-wrap">
           <Link
-            href="/menu"
-            className={buttonClasses({
-              variant: 'primary',
-              size: 'md',
-              className: 'w-full justify-center rounded-full sm:w-auto',
-            })}
-          >
-            {t('Go to menu')}
-          </Link>
-          <Link
             href="/"
             className={buttonClasses({
               variant: 'ghost',
@@ -193,17 +172,6 @@ export default async function EventsPage() {
               {t('Windows taking orders today')}
             </h2>
           </div>
-          <Link
-            href="/menu"
-            className={buttonClasses({
-              variant: 'ghost',
-              size: 'md',
-              className:
-                'w-full justify-center rounded-full border-emerald-200 bg-white text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50 sm:w-auto',
-            })}
-          >
-            {t('Build an order')}
-          </Link>
         </div>
         {openEvents.length ? (
           <div className="grid gap-5">

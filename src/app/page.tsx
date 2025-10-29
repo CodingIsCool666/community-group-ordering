@@ -29,39 +29,10 @@ export default async function HomePage() {
             "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.",
           )}
         </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Link
-            href="/menu"
-            className={buttonClasses({
-              variant: 'inverse',
-              size: 'lg',
-              className: 'w-full justify-center rounded-full px-6 text-base sm:w-auto',
-            })}
-          >
-            {t('Start an order')}
-          </Link>
-          <Link
-            href="/events"
-            className={buttonClasses({
-              variant: 'ghost',
-              size: 'lg',
-              className:
-                'w-full justify-center rounded-full border-white/40 bg-white/10 text-white hover:border-white/60 hover:bg-white/20 sm:w-auto',
-            })}
-          >
-            {t('View schedule')}
-          </Link>
-          <Link
-            href="/admin/login"
-            className={buttonClasses({
-              variant: 'ghost',
-              size: 'lg',
-              className:
-                'w-full justify-center rounded-full border-white/20 bg-white/5 text-white hover:border-white/40 hover:bg-white/15 sm:w-auto',
-            })}
-          >
-            {t('Admin console')}
-          </Link>
+        <div className="mt-8 text-base text-slate-200">
+          {t(
+            'Browse the open windows below to start a cart, or visit the events page to plan ahead.',
+          )}
         </div>
       </section>
 
