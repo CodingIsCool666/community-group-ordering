@@ -367,6 +367,12 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "\u524d\u5f80\u83dc\u55ae",
     "zh-Hans": "\u524d\u5f80\u83dc\u5355",
   },
+  "Back to menu": {
+    en: "Back to menu",
+    "zh-Hant": "返回菜單",
+    "zh-Hans": "返回菜单",
+  },
+  "Home": { en: "Home", "zh-Hant": "首頁", "zh-Hans": "首页" },
   "Group Ordering": { en: "Group Ordering", "zh-Hant": "團體訂購", "zh-Hans": "团体订购" },
   "Group dishes the way guests expect to read them.": {
     en: "Group dishes the way guests expect to read them.",

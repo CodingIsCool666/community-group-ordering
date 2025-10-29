@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Home } from 'lucide-react';
 import Providers from '@/components/providers';
 import LanguageSelector from '@/components/language-selector';
 import MobileNav from '@/components/mobile-nav';
@@ -16,8 +17,6 @@ export const metadata: Metadata = {
 
 const navLinks = [
   { href: '/events', labelKey: 'Events' },
-  { href: '/menu', labelKey: 'Menu' },
-  { href: '/checkout', labelKey: 'Checkout' },
   { href: '/admin/login', labelKey: 'Admin' },
 ];
 
@@ -47,19 +46,11 @@ export default async function RootLayout({
               <div className="mx-auto flex max-w-screen-lg items-center justify-between px-4 py-3">
                 <Link
                   href="/"
-                  className="group flex items-center gap-3 rounded-full px-2 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                  className="group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
+                  aria-label={t('Home')}
                 >
-                  <span className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold uppercase tracking-[0.18em] text-white transition-transform group-hover:-translate-y-0.5">
-                    GK
-                  </span>
-                  <div className="flex flex-col">
-                    <span className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                      {t('Group Ordering')}
-                    </span>
-                    <span className="text-base font-semibold text-slate-900">
-                      {RESTAURANT_NAME}
-                    </span>
-                  </div>
+                  <Home className="h-4 w-4 text-slate-600 transition group-hover:-translate-y-0.5" />
+                  <span className="tracking-[0.18em] uppercase">{t('Home')}</span>
                 </Link>
                 <div className="flex items-center gap-3">
                   <nav className="hidden items-center gap-2 md:flex" aria-label={t('Primary')}>

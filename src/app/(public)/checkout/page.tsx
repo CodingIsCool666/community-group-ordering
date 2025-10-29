@@ -126,6 +126,19 @@ export default async function CheckoutPage({
           </p>
         )}
       </section>
+      <div className="flex flex-wrap items-center gap-3">
+        <Link
+          href={`/menu?event=${encodeURIComponent(event.id)}`}
+          className={buttonClasses({
+            variant: 'ghost',
+            size: 'md',
+            className:
+              'w-full justify-center rounded-full border-slate-300 bg-white text-slate-700 hover:border-slate-400 sm:w-auto',
+          })}
+        >
+          {t('Back to menu')}
+        </Link>
+      </div>
       <div className="mx-auto w-full max-w-screen-lg">
         <CheckoutClient
           menu={activeMenu}
