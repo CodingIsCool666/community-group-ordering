@@ -240,23 +240,6 @@ export const setEventStatusAction = async (formData: FormData) => {
   }
 
   const client = getSupabaseServiceClient();
-  if (status === 'OPEN') {
-    const { error: closeError } = await client
-      .from('order_events')
-      .update({ status: 'CLOSED' } as never)
-      .neq('id', eventId);
-    if (closeError) {
-      if (isSchemaCacheError(closeError)) {
-        throw new Error(
-          await translateServer(
-            'Supabase tables are not initialized. Run the SQL migration to create the order_events table.',
-          ),
-        );
-      }
-      throw closeError;
-    }
-  }
-
   const { error } = await client
     .from('order_events')
     .update({ status } as never)

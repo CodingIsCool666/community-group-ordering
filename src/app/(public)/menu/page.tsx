@@ -3,15 +3,31 @@ export const revalidate = 10;
 import Link from 'next/link';
 import { MenuClient } from '@/components/menu/menu-client';
 import { fetchMenuCached, getActiveMenu } from '@/lib/menu';
-import { fetchOpenEventOrNullCached } from '@/lib/events';
+import { fetchOpenEventOrNullCached, fetchEventById } from '@/lib/events';
 import { formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 
-export default async function MenuPage() {
+export default async function MenuPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ event?: string }>;
+}) {
+  const params = await searchParams;
+  const requestedEventId = params?.event?.trim();
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
-  const [menu, event] = await Promise.all([fetchMenuCached(), fetchOpenEventOrNullCached()]);
+  const menuPromise = fetchMenuCached();
+  const candidatePromise = requestedEventId
+    ? fetchEventById(requestedEventId)
+    : fetchOpenEventOrNullCached();
+
+  const [menu, candidate] = await Promise.all([menuPromise, candidatePromise]);
+
+  let event = candidate && candidate.status === 'OPEN' ? candidate : null;
+  if (!event) {
+    event = await fetchOpenEventOrNullCached();
+  }
   const activeMenu = getActiveMenu(menu);
 
   return (
@@ -71,7 +87,11 @@ export default async function MenuPage() {
       <section className="mt-6">
         {activeMenu.length ? (
           <div className="mx-auto w-full max-w-screen-lg">
-            <MenuClient menu={activeMenu} orderingEnabled={Boolean(event)} />
+            <MenuClient
+              menu={activeMenu}
+              orderingEnabled={Boolean(event)}
+              eventId={event?.id}
+            />
           </div>
         ) : (
           <div className="card border border-dashed border-slate-200 text-center text-base text-slate-500">

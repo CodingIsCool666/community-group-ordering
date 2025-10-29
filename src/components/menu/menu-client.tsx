@@ -24,6 +24,7 @@ import MobileFooterBar from '@/components/layout/MobileFooterBar';
 type MenuClientProps = {
   menu: MenuCategory[];
   orderingEnabled: boolean;
+  eventId?: string | null;
 };
 
 type ComposerState = {
@@ -481,6 +482,7 @@ type CartContentProps = {
   layout: 'drawer' | 'sheet';
   onClose?: () => void;
   t: Translator;
+  eventId?: string | null;
 };
 
 const CartContent = ({
@@ -489,6 +491,7 @@ const CartContent = ({
   layout,
   onClose,
   t,
+  eventId,
 }: CartContentProps) => {
   const lines = useCartStore((store) => store.lines);
   const updateQuantity = useCartStore((store) => store.updateQuantity);
@@ -501,6 +504,9 @@ const CartContent = ({
   );
 
   const checkoutDisabled = !orderingEnabled || !lines.length;
+  const checkoutHref = eventId
+    ? `/checkout?event=${encodeURIComponent(eventId)}`
+    : '/checkout';
 
   const menuIndex = useMemo(() => {
     const map = new Map<string, MenuItem>();
@@ -627,7 +633,7 @@ const CartContent = ({
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link
-            href={checkoutDisabled ? '#' : '/checkout'}
+            href={checkoutDisabled ? '#' : checkoutHref}
             onClick={(event) => {
               if (checkoutDisabled) {
                 event.preventDefault();
@@ -674,15 +680,20 @@ const CartBar = ({
   orderingEnabled,
   onOpenCart,
   t,
+  eventId,
 }: {
   subtotal: number;
   linesCount: number;
   orderingEnabled: boolean;
   onOpenCart: () => void;
   t: Translator;
+  eventId?: string | null;
 }) => {
   if (!linesCount) return null;
   const disabled = !orderingEnabled;
+  const checkoutHref = eventId
+    ? `/checkout?event=${encodeURIComponent(eventId)}`
+    : '/checkout';
   return (
     <MobileFooterBar className="md:hidden">
       <div className="flex flex-col gap-3">
@@ -704,7 +715,7 @@ const CartBar = ({
             {t('View cart')}
           </Button>
           <Link
-            href={disabled ? '#' : '/checkout'}
+            href={disabled ? '#' : checkoutHref}
             aria-disabled={disabled}
             tabIndex={disabled ? -1 : undefined}
             className={cn(
@@ -725,7 +736,7 @@ const CartBar = ({
   );
 };
 
-export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
+export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) => {
   const [composer, setComposer] = useState<ComposerState>(null);
   const [cartSheetOpen, setCartSheetOpen] = useState(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -875,6 +886,7 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
                   orderingEnabled={orderingEnabled}
                   layout="drawer"
                   t={t}
+                  eventId={eventId}
                 />
               </Card>
             </div>
@@ -902,6 +914,7 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
             layout="sheet"
             onClose={() => setCartSheetOpen(false)}
             t={t}
+            eventId={eventId}
           />
         </Dialog>
       )}
@@ -912,6 +925,7 @@ export const MenuClient = ({ menu, orderingEnabled }: MenuClientProps) => {
           orderingEnabled={orderingEnabled}
           onOpenCart={() => setCartSheetOpen(true)}
           t={t}
+          eventId={eventId}
         />
       )}
     </>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {
   fetchOpenEventOrNullCached,
   fetchUpcomingEventsCached,
+  fetchEventById,
 } from '@/lib/events';
 import { fetchMenuCached, getActiveMenu } from '@/lib/menu';
 import { CheckoutClient } from '@/components/checkout/checkout-client';
@@ -12,13 +13,26 @@ import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 import { buttonClasses } from '@/components/ui';
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ event?: string }>;
+}) {
+  const params = await searchParams;
+  const requestedEventId = params?.event?.trim();
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
-  const [event, menu] = await Promise.all([
-    fetchOpenEventOrNullCached(),
-    fetchMenuCached(),
-  ]);
+  const menuPromise = fetchMenuCached();
+  const candidatePromise = requestedEventId
+    ? fetchEventById(requestedEventId)
+    : fetchOpenEventOrNullCached();
+
+  const [menu, candidate] = await Promise.all([menuPromise, candidatePromise]);
+
+  let event = candidate && candidate.status === 'OPEN' ? candidate : null;
+  if (!event) {
+    event = await fetchOpenEventOrNullCached();
+  }
 
   if (!event) {
     const upcoming = await fetchUpcomingEventsCached(3);

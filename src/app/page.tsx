@@ -120,7 +120,7 @@ export default async function HomePage() {
                 </div>
               </div>
               <Link
-                href="/menu"
+                href={`/menu?event=${encodeURIComponent(event.id)}`}
                 className={buttonClasses({
                   variant: 'primary',
                   size: 'md',

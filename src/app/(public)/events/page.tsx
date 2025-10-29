@@ -107,7 +107,11 @@ const EventCard = ({
             : t('Plan ahead and share with your group.')}
         </span>
         <Link
-          href="/menu"
+          href={
+            event.status === 'OPEN'
+              ? `/menu?event=${encodeURIComponent(event.id)}`
+              : '/menu'
+          }
           className={
             event.status === 'OPEN'
               ? buttonClasses({
