@@ -155,11 +155,11 @@ export default async function HomePage() {
               <h3 className="mt-1 text-lg font-semibold text-slate-900">{event.name}</h3>
               <div className="mt-3 space-y-2 text-base text-slate-600">
                 <p>
-                  <span className="font-semibold text-slate-700">{t('Order:')}</span>{' '}
+                  <span className="font-semibold text-slate-700">{t('Order window:')}</span>{' '}
                   {formatWindowRange(event.start_at, event.end_at, locale)}
                 </p>
                 <p>
-                  <span className="font-semibold text-slate-700">{t('Pickup:')}</span>{' '}
+                  <span className="font-semibold text-slate-700">{t('Pickup window:')}</span>{' '}
                   {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
                 </p>
                 {event.pickup_location && (
