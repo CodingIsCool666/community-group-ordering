@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Printer } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabaseClient';
 import type { OrderEvent } from '@/lib/events';
 import type { OrderWithItems } from '@/lib/orders-service';
@@ -202,6 +203,7 @@ export default function KitchenClient({
   const [highlightedIds, setHighlightedIds] = useState<string[]>([]);
   const [activeStatus, setActiveStatus] = useState<OrderStatus>('PENDING');
   const [recentlyCancelled, setRecentlyCancelled] = useState<OrderWithItems[]>([]);
+  const hasOrders = data.orders.length > 0;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const prevOrderCount = useRef(initialData.orders.length);
   const dataRef = useRef(initialData);
@@ -285,6 +287,12 @@ export default function KitchenClient({
     },
     [handleSummary, t],
   );
+
+  const handlePrintAll = useCallback(() => {
+    if (!hasOrders || typeof window === 'undefined') return;
+    const url = `/admin/kitchen/print/event/${eventId}`;
+    window.open(url, '_blank', 'noopener');
+  }, [eventId, hasOrders]);
 
   useEffect(() => {
     fetchData(eventId);
@@ -411,25 +419,37 @@ export default function KitchenClient({
               </p>
             )}
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <label
-              htmlFor="event-select"
-              className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <label
+                htmlFor="event-select"
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+              >
+                {t('Event')}
+              </label>
+              <select
+                id="event-select"
+                value={eventId}
+                onChange={(event) => setEventId(event.target.value)}
+                className="select max-w-xs text-sm font-semibold text-slate-700"
+              >
+                {events.map((event) => (
+                  <option key={event.id} value={event.id}>
+                    {event.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePrintAll}
+              disabled={!hasOrders}
+              className="no-print inline-flex w-full items-center justify-center gap-2 sm:w-auto"
             >
-              {t('Event')}
-            </label>
-            <select
-              id="event-select"
-              value={eventId}
-              onChange={(event) => setEventId(event.target.value)}
-              className="select max-w-xs text-sm font-semibold text-slate-700"
-            >
-              {events.map((event) => (
-                <option key={event.id} value={event.id}>
-                  {event.name}
-                </option>
-              ))}
-            </select>
+              <Printer className="h-4 w-4" aria-hidden />
+              {t('Print all receipts')}
+            </Button>
           </div>
         </div>
       </div>

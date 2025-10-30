@@ -290,7 +290,26 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      admin_all_item_totals: {
+        Args: Record<string, never>;
+        Returns: {
+          item_name: string;
+          qty: number;
+          total_cents: number;
+        }[];
+      };
+      admin_event_item_totals: {
+        Args: Record<string, never>;
+        Returns: {
+          event_id: string;
+          event_name: string;
+          item_name: string;
+          qty: number;
+          total_cents: number;
+        }[];
+      };
+    };
     Enums: Record<string, never>;
   };
 };

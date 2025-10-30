@@ -682,6 +682,11 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Pickup note": { en: "Pickup note", "zh-Hant": "取餐備註", "zh-Hans": "取餐备注" },
   "Print": { en: "Print", "zh-Hant": "列印", "zh-Hans": "打印" },
+  "Print all receipts": {
+    en: "Print all receipts",
+    "zh-Hant": "列印全部收據",
+    "zh-Hans": "打印全部收据",
+  },
   "Pickup note: {{note}}": {
     en: "Pickup note: {{note}}",
     "zh-Hant": "取餐備註：{{note}}",
