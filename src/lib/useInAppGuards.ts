@@ -11,12 +11,14 @@ export const useInAppGuards = () => {
 
     if (isLine) {
       root.classList.add('inapp');
+      root.classList.add('line-inapp');
     }
     root.classList.add('no-transform-parent');
 
     return () => {
       if (isLine) {
         root.classList.remove('inapp');
+        root.classList.remove('line-inapp');
       }
       root.classList.remove('no-transform-parent');
     };

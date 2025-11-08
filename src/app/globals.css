@@ -94,6 +94,10 @@ html.inapp .app-root {
   -webkit-overflow-scrolling: touch;
 }
 
+html.line-inapp .app-footer-fixed {
+  bottom: env(safe-area-inset-bottom);
+}
+
 @layer base {
   h1,
   h2,

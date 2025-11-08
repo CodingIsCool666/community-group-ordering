@@ -23,10 +23,14 @@ export const useVisualViewport = () => {
       const vv = window.visualViewport;
       const viewportHeight = vv ? vv.height : window.innerHeight;
       const viewportOffset = vv ? vv.offsetTop : 0;
-      const keyboardOverlap = Math.max(
+      let keyboardOverlap = Math.max(
         0,
         layoutHeight - (viewportHeight + viewportOffset),
       );
+
+      if (root.classList.contains('line-inapp')) {
+        keyboardOverlap = 0;
+      }
 
       setVars(layoutHeight, keyboardOverlap);
     };
