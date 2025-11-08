@@ -31,11 +31,6 @@ export default async function HomePage() {
                 "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.",
               )}
             </p>
-            <div className="text-base text-slate-200">
-              {t(
-                'Browse the open windows below to start a cart, or visit the events page to plan ahead.',
-              )}
-            </div>
           </div>
           <div className="relative w-full max-w-[220px] shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl backdrop-blur-sm md:max-w-[260px]">
             <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/20 blur-3xl" />
