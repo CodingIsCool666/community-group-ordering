@@ -18,21 +18,37 @@ export default async function HomePage() {
   return (
     <main className="container mx-auto flex min-h-[100dvh] max-w-5xl flex-col gap-10 px-4 py-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
       <section className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
-          {t('Gather Kitchen group orders')}
-        </p>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-          {t('Simple pickup windows for every team.')}
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-slate-200">
-          {t(
-            "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.",
-          )}
-        </p>
-        <div className="mt-8 text-base text-slate-200">
-          {t(
-            'Browse the open windows below to start a cart, or visit the events page to plan ahead.',
-          )}
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div className="space-y-4 md:max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
+              {t('Gather Kitchen group orders')}
+            </p>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+              {t('Simple pickup windows for every team.')}
+            </h1>
+            <p className="text-lg text-slate-200">
+              {t(
+                "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.",
+              )}
+            </p>
+            <div className="text-base text-slate-200">
+              {t(
+                'Browse the open windows below to start a cart, or visit the events page to plan ahead.',
+              )}
+            </div>
+          </div>
+          <div className="relative w-full max-w-[220px] shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl backdrop-blur-sm md:max-w-[260px]">
+            <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/20 blur-3xl" />
+            <Image
+              src="/globe.svg"
+              alt={t('Gather Kitchen')}
+              width={240}
+              height={240}
+              className="relative mx-auto w-full rounded-xl object-contain shadow-lg"
+              sizes="(max-width: 768px) 60vw, 240px"
+              priority
+            />
+          </div>
         </div>
       </section>
 
@@ -183,3 +199,4 @@ export default async function HomePage() {
     </main>
   );
 }
+import Image from 'next/image';
