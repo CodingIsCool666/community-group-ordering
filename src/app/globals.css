@@ -22,7 +22,8 @@
   --surface-inverse: #111827;
   --surface-inverse-foreground: #f8fafc;
   --footer-h: 64px;
-  --kb: 0px;
+  --app-vh: 1vh;
+  --kb-offset: 0px;
 }
 
 @theme inline {
@@ -58,6 +59,39 @@ body {
   line-height: 1.5;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+.app-root {
+  min-height: 100svh;
+  min-height: 100dvh;
+  min-height: calc(var(--app-vh) * 100);
+}
+
+.app-main {
+  min-height: inherit;
+}
+
+.min-h-app {
+  min-height: 100svh;
+  min-height: 100dvh;
+  min-height: calc(var(--app-vh) * 100);
+}
+
+.app-footer-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(env(safe-area-inset-bottom), var(--kb-offset));
+  z-index: 60;
+}
+
+html.no-transform-parent .app-main {
+  transform: none !important;
+}
+
+html.inapp .app-root {
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 @layer base {

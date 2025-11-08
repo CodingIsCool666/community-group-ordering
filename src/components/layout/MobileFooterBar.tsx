@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { useKeyboardInset } from "@/hooks/useKeyboardInset";
+import { StickyFooterPortal } from "@/components/layout/StickyFooterPortal";
 
 type MobileFooterBarProps = {
   children: React.ReactNode;
@@ -10,7 +10,6 @@ type MobileFooterBarProps = {
 };
 
 export default function MobileFooterBar({ children, className }: MobileFooterBarProps) {
-  useKeyboardInset("--kb");
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -35,7 +34,7 @@ export default function MobileFooterBar({ children, className }: MobileFooterBar
     const bustCache = () => {
       const el = ref.current;
       if (!el) return;
-      el.style.willChange = "transform";
+      el.style.willChange = "bottom";
       void el.offsetHeight;
       el.style.willChange = "";
     };
@@ -48,21 +47,21 @@ export default function MobileFooterBar({ children, className }: MobileFooterBar
   }, []);
 
   return (
-    <div
-      ref={ref}
-      id="mobile-footer"
-      className={clsx(
-        "fixed left-0 right-0 z-40",
-        "bottom-[max(env(safe-area-inset-bottom),var(--kb,0px))]",
-        "bg-white border-t border-slate-200 shadow-[0_-12px_32px_rgba(15,23,42,0.14)]",
-        "dark:bg-slate-900 dark:border-slate-800",
-        className,
-      )}
-      style={{ touchAction: "manipulation" }}
-    >
-      <div className="mx-auto flex w-full max-w-screen-md flex-col gap-2 px-4 py-3">
-        {children}
+    <StickyFooterPortal>
+      <div
+        ref={ref}
+        id="mobile-footer"
+        className={clsx(
+          "app-footer-fixed bg-white border-t border-slate-200 shadow-[0_-12px_32px_rgba(15,23,42,0.14)]",
+          "dark:bg-slate-900 dark:border-slate-800",
+          className,
+        )}
+        style={{ touchAction: "manipulation" }}
+      >
+        <div className="mx-auto flex w-full max-w-screen-md flex-col gap-2 px-4 py-3">
+          {children}
+        </div>
       </div>
-    </div>
+    </StickyFooterPortal>
   );
 }

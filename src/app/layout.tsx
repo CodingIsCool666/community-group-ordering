@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { Home } from 'lucide-react';
 import Providers from '@/components/providers';
@@ -7,12 +7,19 @@ import MobileNav from '@/components/mobile-nav';
 import { RESTAURANT_NAME } from '@/lib/config';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
+import { AppViewportGuards } from '@/components/layout/AppViewportGuards';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Gather Kitchen | Group Ordering',
   description:
     'Create and manage pickup-friendly group orders with live kitchen updates.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 const navLinks = [
@@ -35,13 +42,14 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body
-        className="min-h-[100dvh] bg-[var(--bg)] text-slate-900 antialiased"
+        className="app-root min-h-app bg-[var(--bg)] text-slate-900 antialiased"
       >
         <Providers initialLocale={locale}>
+          <AppViewportGuards />
           <a href="#main" className="skip-link">
             {t('Skip to main content')}
           </a>
-          <div className="flex min-h-[100dvh] flex-col">
+          <div className="app-main flex min-h-app flex-col">
             <header className="sticky inset-x-0 top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur safe-top">
               <div className="mx-auto flex max-w-screen-lg items-center justify-between px-4 py-3">
                 <Link
