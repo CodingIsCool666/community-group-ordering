@@ -21,7 +21,7 @@ export const useVisualViewport = () => {
       const defaultHeight = initialHeightRef.current ?? window.innerHeight;
       const layoutHeight = Math.max(window.innerHeight, defaultHeight);
       const vv = window.visualViewport;
-      const viewportHeight = vv ? vv.height : layoutHeight;
+      const viewportHeight = vv ? vv.height : window.innerHeight;
       const viewportOffset = vv ? vv.offsetTop : 0;
       const keyboardOverlap = Math.max(
         0,
