@@ -150,6 +150,7 @@ const MenuItemCard = ({
               src={item.image_url}
               alt={item.name}
               fill
+              unoptimized
               className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, 640px"
               priority={false}
@@ -324,6 +325,7 @@ const MenuComposer = ({
             src={item.image_url}
             alt={item.name}
             fill
+            unoptimized
             className="h-full w-full object-cover"
             sizes="(max-width: 640px) 100vw, 640px"
             priority={false}
