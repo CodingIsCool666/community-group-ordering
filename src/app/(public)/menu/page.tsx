@@ -12,6 +12,33 @@ const logMenuLoadError = (label: string, error: unknown) => {
   console.error(`[menu] ${label}`, error);
 };
 
+const loadMenuSafely = async () => {
+  try {
+    return await fetchMenuCached();
+  } catch (error) {
+    logMenuLoadError('Unable to load menu items.', error);
+    return [];
+  }
+};
+
+const loadOpenEventSafely = async () => {
+  try {
+    return await fetchOpenEventOrNullCached();
+  } catch (error) {
+    logMenuLoadError('Unable to load ordering window.', error);
+    return null;
+  }
+};
+
+const loadRequestedEventSafely = async (eventId: string) => {
+  try {
+    return await fetchEventById(eventId);
+  } catch (error) {
+    logMenuLoadError('Unable to load requested ordering window.', error);
+    return null;
+  }
+};
+
 export default async function MenuPage({
   searchParams,
 }: {
@@ -21,35 +48,16 @@ export default async function MenuPage({
   const requestedEventId = params?.event?.trim();
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
-  const menuPromise = fetchMenuCached();
-  const candidatePromise = requestedEventId
-    ? fetchEventById(requestedEventId)
-    : fetchOpenEventOrNullCached();
-
-  const [menuResult, candidateResult] = await Promise.allSettled([
-    menuPromise,
-    candidatePromise,
+  const [menu, candidate] = await Promise.all([
+    loadMenuSafely(),
+    requestedEventId
+      ? loadRequestedEventSafely(requestedEventId)
+      : loadOpenEventSafely(),
   ]);
-
-  const menu = menuResult.status === 'fulfilled' ? menuResult.value : [];
-  if (menuResult.status === 'rejected') {
-    logMenuLoadError('Unable to load menu items.', menuResult.reason);
-  }
-
-  const candidate =
-    candidateResult.status === 'fulfilled' ? candidateResult.value : null;
-  if (candidateResult.status === 'rejected') {
-    logMenuLoadError('Unable to load ordering window.', candidateResult.reason);
-  }
 
   let event = candidate && candidate.status === 'OPEN' ? candidate : null;
   if (!event) {
-    try {
-      event = await fetchOpenEventOrNullCached();
-    } catch (error) {
-      logMenuLoadError('Unable to load fallback ordering window.', error);
-      event = null;
-    }
+    event = await loadOpenEventSafely();
   }
   const activeMenu = getActiveMenu(menu);
 
