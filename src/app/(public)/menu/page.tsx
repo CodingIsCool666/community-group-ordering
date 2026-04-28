@@ -8,6 +8,10 @@ import { formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 
+const logMenuLoadError = (label: string, error: unknown) => {
+  console.error(`[menu] ${label}`, error);
+};
+
 export default async function MenuPage({
   searchParams,
 }: {
@@ -22,11 +26,30 @@ export default async function MenuPage({
     ? fetchEventById(requestedEventId)
     : fetchOpenEventOrNullCached();
 
-  const [menu, candidate] = await Promise.all([menuPromise, candidatePromise]);
+  const [menuResult, candidateResult] = await Promise.allSettled([
+    menuPromise,
+    candidatePromise,
+  ]);
+
+  const menu = menuResult.status === 'fulfilled' ? menuResult.value : [];
+  if (menuResult.status === 'rejected') {
+    logMenuLoadError('Unable to load menu items.', menuResult.reason);
+  }
+
+  const candidate =
+    candidateResult.status === 'fulfilled' ? candidateResult.value : null;
+  if (candidateResult.status === 'rejected') {
+    logMenuLoadError('Unable to load ordering window.', candidateResult.reason);
+  }
 
   let event = candidate && candidate.status === 'OPEN' ? candidate : null;
   if (!event) {
-    event = await fetchOpenEventOrNullCached();
+    try {
+      event = await fetchOpenEventOrNullCached();
+    } catch (error) {
+      logMenuLoadError('Unable to load fallback ordering window.', error);
+      event = null;
+    }
   }
   const activeMenu = getActiveMenu(menu);
 
