@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import {
+  getSupabasePublicClient,
   getSupabaseServerClient,
-  getSupabaseServiceClient,
 } from './supabaseClient';
 import { Database } from './supabase/types';
 import { isSchemaCacheError } from './supabase/utils';
@@ -54,7 +54,7 @@ const MENU_SELECT = `
 
 type SupabaseClient =
   | Awaited<ReturnType<typeof getSupabaseServerClient>>
-  | ReturnType<typeof getSupabaseServiceClient>;
+  | ReturnType<typeof getSupabasePublicClient>;
 
 const fetchMenuWithClient = async (supabase: SupabaseClient) => {
   const { data, error } = await supabase
@@ -83,13 +83,13 @@ export const fetchMenu = async () => {
   return fetchMenuWithClient(supabase);
 };
 
-const fetchMenuWithService = async () => {
-  const supabase = getSupabaseServiceClient();
+const fetchMenuWithPublicClient = async () => {
+  const supabase = getSupabasePublicClient();
   return fetchMenuWithClient(supabase);
 };
 
 export const fetchMenuCached = unstable_cache(
-  fetchMenuWithService,
+  fetchMenuWithPublicClient,
   ['public-menu'],
   { revalidate: 120 },
 );

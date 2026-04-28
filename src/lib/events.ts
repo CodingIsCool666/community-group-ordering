@@ -1,7 +1,9 @@
 import { unstable_cache } from 'next/cache';
 import {
+  getSupabasePublicClient,
   getSupabaseServerClient,
   getSupabaseServiceClient,
+  hasSupabaseServiceConfig,
 } from './supabaseClient';
 import { Database } from './supabase/types';
 import { isSchemaCacheError } from './supabase/utils';
@@ -24,14 +26,21 @@ const mapEvents = (rows: OrderEvent[] | null) => (rows ?? []).map((row) => ({
 
 type SupabaseClient =
   | Awaited<ReturnType<typeof getSupabaseServerClient>>
-  | ReturnType<typeof getSupabaseServiceClient>;
+  | ReturnType<typeof getSupabaseServiceClient>
+  | ReturnType<typeof getSupabasePublicClient>;
 
 const getServerClient = async (): Promise<SupabaseClient> =>
   getSupabaseServerClient();
 
-const getServiceClient = (): SupabaseClient => getSupabaseServiceClient();
+const getPublicClient = (): SupabaseClient => getSupabasePublicClient();
 
 export const syncOrderEventStatuses = async (force = false) => {
+  if (!hasSupabaseServiceConfig()) {
+    // Public Vercel pages can still read events with the anon key. Admin actions
+    // require the service key and will show a clear configuration error.
+    return;
+  }
+
   if (statusSyncPromise) {
     await statusSyncPromise;
   }
@@ -221,7 +230,7 @@ const fetchUpcomingEventsWithClient = async (client: SupabaseClient, limit = 6) 
 const cachedOpenEvents = unstable_cache(
   async () => {
     await syncOrderEventStatuses();
-    return fetchOpenEventsWithClient(getServiceClient());
+    return fetchOpenEventsWithClient(getPublicClient());
   },
   ['public-open-events'],
   { revalidate: 10 },
@@ -241,7 +250,7 @@ export const fetchUpcomingEventsCached = (limit = 6) => {
     const cachedFn = unstable_cache(
       async () => {
         await syncOrderEventStatuses();
-        return fetchUpcomingEventsWithClient(getServiceClient(), limit);
+        return fetchUpcomingEventsWithClient(getPublicClient(), limit);
       },
       ['public-upcoming-events', `limit-${limit}`],
       { revalidate: 30 },
