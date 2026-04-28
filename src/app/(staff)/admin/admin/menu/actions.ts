@@ -3,6 +3,7 @@
 import { randomUUID } from 'crypto';
 import { Buffer } from 'node:buffer';
 import { revalidatePath } from 'next/cache';
+import sharp from 'sharp';
 import { z } from 'zod';
 import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
@@ -10,6 +11,9 @@ import { translateServer } from '@/lib/i18n/server';
 
 const MENU_IMAGE_BUCKET =
   process.env.NEXT_PUBLIC_SUPABASE_MENU_IMAGE_BUCKET ?? 'menu-images';
+const MENU_IMAGE_MAX_WIDTH = 1200;
+const MENU_IMAGE_MAX_HEIGHT = 900;
+const MENU_IMAGE_QUALITY = 78;
 
 export type MenuActionState = {
   error?: string;
@@ -78,16 +82,23 @@ const uploadImage = async (file: File | null) => {
   const client = getSupabaseServiceClient();
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  const ext =
-    file.name?.split('.').pop()?.toLowerCase() ??
-    file.type?.split('/').pop() ??
-    'jpg';
-  const objectPath = `menu/${randomUUID()}.${ext}`;
+  const optimizedBuffer = await sharp(buffer)
+    .rotate()
+    .resize({
+      width: MENU_IMAGE_MAX_WIDTH,
+      height: MENU_IMAGE_MAX_HEIGHT,
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .webp({ quality: MENU_IMAGE_QUALITY })
+    .toBuffer();
+  const objectPath = `menu/${randomUUID()}.webp`;
 
   const { error: uploadError } = await client.storage
     .from(MENU_IMAGE_BUCKET)
-    .upload(objectPath, buffer, {
-      contentType: file.type || undefined,
+    .upload(objectPath, optimizedBuffer, {
+      contentType: 'image/webp',
+      cacheControl: '31536000',
       upsert: true,
     });
 
