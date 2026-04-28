@@ -7,46 +7,63 @@ import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 
 const fetchMenuCategories = async () => {
-  const supabase = getSupabaseServiceClient();
-  const { data, error } = await supabase
-    .from('menu_categories')
-    .select(
-      `
-      id,
-      name,
-      sort_order,
-      menu_items (
+  try {
+    const supabase = getSupabaseServiceClient();
+    const { data, error } = await supabase
+      .from('menu_categories')
+      .select(
+        `
         id,
-        category_id,
         name,
-        description,
-        price_cents,
-        active,
-        sku,
         sort_order,
-        image_url
+        menu_items (
+          id,
+          category_id,
+          name,
+          description,
+          price_cents,
+          active,
+          sku,
+          sort_order,
+          image_url
+        )
+      `,
       )
-    `,
-    )
-    .order('sort_order', { ascending: true })
-    .order('sort_order', { ascending: true, referencedTable: 'menu_items' });
+      .order('sort_order', { ascending: true })
+      .order('sort_order', { ascending: true, referencedTable: 'menu_items' });
 
-  if (error) {
-    if (isSchemaCacheError(error)) {
-      return { categories: [], schemaMissing: true as const };
+    if (error) {
+      if (isSchemaCacheError(error)) {
+        return {
+          categories: [],
+          schemaMissing: true as const,
+          loadError: null,
+        };
+      }
+      throw error;
     }
-    throw error;
-  }
 
-  return {
-    categories: (data ?? []) as MenuCategoryRecord[],
-    schemaMissing: false as const,
-  };
+    return {
+      categories: (data ?? []) as MenuCategoryRecord[],
+      schemaMissing: false as const,
+      loadError: null,
+    };
+  } catch (error) {
+    console.error('[admin-menu] Unable to load menu categories.', error);
+    return {
+      categories: [],
+      schemaMissing: false as const,
+      loadError:
+        error instanceof Error
+          ? error.message
+          : 'Unable to load the menu editor.',
+    };
+  }
 };
 
 export default async function AdminMenuPage() {
   await assertAdminSession();
-  const [{ categories, schemaMissing }, locale] = await Promise.all([
+  const [{ categories, schemaMissing, loadError }, locale] = await Promise.all([
     fetchMenuCategories(),
     getRequestLocale(),
   ]);
@@ -65,6 +82,33 @@ export default async function AdminMenuPage() {
               'Supabase tables are not initialised yet. Run the SQL migration before creating menu categories and dishes.',
             )}
           </p>
+        </header>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        <header className="space-y-2 rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+            {t('Menu builder')}
+          </p>
+          <h1 className="text-3xl font-bold text-slate-900">
+            {t('Unable to load menu editor')}
+          </h1>
+          <p className="text-sm text-slate-600">
+            {t('The menu editor could not reach Supabase right now. Please refresh and try again.')}
+          </p>
+          <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            {loadError}
+          </p>
+          <a
+            href="/admin/menu"
+            className="inline-flex rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-white"
+          >
+            {t('Try again')}
+          </a>
         </header>
       </div>
     );

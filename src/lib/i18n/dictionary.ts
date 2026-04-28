@@ -898,6 +898,21 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "無法載入訂單。",
     "zh-Hans": "无法加载订单。",
   },
+  "Unable to load menu editor": {
+    en: "Unable to load menu editor",
+    "zh-Hant": "\u7121\u6cd5\u8f09\u5165\u83dc\u55ae\u7de8\u8f2f\u5668",
+    "zh-Hans": "\u65e0\u6cd5\u52a0\u8f7d\u83dc\u5355\u7f16\u8f91\u5668",
+  },
+  "The menu editor could not reach Supabase right now. Please refresh and try again.": {
+    en: "The menu editor could not reach Supabase right now. Please refresh and try again.",
+    "zh-Hant": "\u83dc\u55ae\u7de8\u8f2f\u5668\u76ee\u524d\u7121\u6cd5\u9023\u7dda\u5230 Supabase\u3002\u8acb\u91cd\u65b0\u6574\u7406\u5f8c\u518d\u8a66\u4e00\u6b21\u3002",
+    "zh-Hans": "\u83dc\u5355\u7f16\u8f91\u5668\u76ee\u524d\u65e0\u6cd5\u8fde\u63a5\u5230 Supabase\u3002\u8bf7\u5237\u65b0\u540e\u518d\u8bd5\u4e00\u6b21\u3002",
+  },
+  "Try again": {
+    en: "Try again",
+    "zh-Hant": "\u518d\u8a66\u4e00\u6b21",
+    "zh-Hans": "\u518d\u8bd5\u4e00\u6b21",
+  },
   "Unable to save category.": {
     en: "Unable to save category.",
     "zh-Hant": "無法儲存分類。",
