@@ -3,7 +3,6 @@
 import { randomUUID } from 'crypto';
 import { Buffer } from 'node:buffer';
 import { revalidatePath } from 'next/cache';
-import sharp from 'sharp';
 import { z } from 'zod';
 import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
@@ -14,6 +13,13 @@ const MENU_IMAGE_BUCKET =
 const MENU_IMAGE_MAX_WIDTH = 1200;
 const MENU_IMAGE_MAX_HEIGHT = 900;
 const MENU_IMAGE_QUALITY = 78;
+
+type UploadImagePayload = {
+  buffer: Buffer;
+  extension: string;
+  contentType: string;
+  cacheControl: string;
+};
 
 export type MenuActionState = {
   error?: string;
@@ -72,6 +78,53 @@ const ensureBucketExists = async () => {
   bucketEnsured = true;
 };
 
+const getSafeExtension = (file: File) => {
+  const extension =
+    file.name?.split('.').pop()?.toLowerCase() ??
+    file.type?.split('/').pop()?.toLowerCase() ??
+    'jpg';
+
+  return extension.replace(/[^a-z0-9]/g, '') || 'jpg';
+};
+
+const getUploadPayload = async (
+  file: File,
+  buffer: Buffer,
+): Promise<UploadImagePayload> => {
+  try {
+    const sharp = (await import('sharp')).default;
+    const optimizedBuffer = await sharp(buffer)
+      .rotate()
+      .resize({
+        width: MENU_IMAGE_MAX_WIDTH,
+        height: MENU_IMAGE_MAX_HEIGHT,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({ quality: MENU_IMAGE_QUALITY })
+      .toBuffer();
+
+    return {
+      buffer: optimizedBuffer,
+      extension: 'webp',
+      contentType: 'image/webp',
+      cacheControl: '31536000',
+    };
+  } catch (error) {
+    console.error(
+      '[admin-menu] Sharp image optimization failed; uploading original image.',
+      error,
+    );
+
+    return {
+      buffer,
+      extension: getSafeExtension(file),
+      contentType: file.type || 'application/octet-stream',
+      cacheControl: '31536000',
+    };
+  }
+};
+
 const uploadImage = async (file: File | null) => {
   if (!file || file.size === 0) {
     return null;
@@ -82,23 +135,14 @@ const uploadImage = async (file: File | null) => {
   const client = getSupabaseServiceClient();
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  const optimizedBuffer = await sharp(buffer)
-    .rotate()
-    .resize({
-      width: MENU_IMAGE_MAX_WIDTH,
-      height: MENU_IMAGE_MAX_HEIGHT,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .webp({ quality: MENU_IMAGE_QUALITY })
-    .toBuffer();
-  const objectPath = `menu/${randomUUID()}.webp`;
+  const uploadPayload = await getUploadPayload(file, buffer);
+  const objectPath = `menu/${randomUUID()}.${uploadPayload.extension}`;
 
   const { error: uploadError } = await client.storage
     .from(MENU_IMAGE_BUCKET)
-    .upload(objectPath, optimizedBuffer, {
-      contentType: 'image/webp',
-      cacheControl: '31536000',
+    .upload(objectPath, uploadPayload.buffer, {
+      contentType: uploadPayload.contentType,
+      cacheControl: uploadPayload.cacheControl,
       upsert: true,
     });
 
