@@ -401,6 +401,11 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "圖片上傳失敗。",
     "zh-Hans": "图片上传失败。",
   },
+  "Image optimization failed. Please try a smaller JPG or PNG image.": {
+    en: "Image optimization failed. Please try a smaller JPG or PNG image.",
+    "zh-Hant": "\u5716\u7247\u512a\u5316\u5931\u6557\u3002\u8acb\u6539\u7528\u8f03\u5c0f\u7684 JPG \u6216 PNG \u5716\u7247\u3002",
+    "zh-Hans": "\u56fe\u7247\u4f18\u5316\u5931\u8d25\u3002\u8bf7\u6539\u7528\u8f83\u5c0f\u7684 JPG \u6216 PNG \u56fe\u7247\u3002",
+  },
   "Import menu": { en: "Import menu", "zh-Hant": "匯入菜單", "zh-Hans": "导入菜单" },
   "Import menu from file": {
     en: "Import menu from file",

@@ -78,17 +78,7 @@ const ensureBucketExists = async () => {
   bucketEnsured = true;
 };
 
-const getSafeExtension = (file: File) => {
-  const extension =
-    file.name?.split('.').pop()?.toLowerCase() ??
-    file.type?.split('/').pop()?.toLowerCase() ??
-    'jpg';
-
-  return extension.replace(/[^a-z0-9]/g, '') || 'jpg';
-};
-
 const getUploadPayload = async (
-  file: File,
   buffer: Buffer,
 ): Promise<UploadImagePayload> => {
   try {
@@ -112,16 +102,14 @@ const getUploadPayload = async (
     };
   } catch (error) {
     console.error(
-      '[admin-menu] Sharp image optimization failed; uploading original image.',
+      '[admin-menu] Sharp image optimization failed; upload rejected.',
       error,
     );
-
-    return {
-      buffer,
-      extension: getSafeExtension(file),
-      contentType: file.type || 'application/octet-stream',
-      cacheControl: '31536000',
-    };
+    throw new Error(
+      await translateServer(
+        'Image optimization failed. Please try a smaller JPG or PNG image.',
+      ),
+    );
   }
 };
 
@@ -135,7 +123,7 @@ const uploadImage = async (file: File | null) => {
   const client = getSupabaseServiceClient();
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  const uploadPayload = await getUploadPayload(file, buffer);
+  const uploadPayload = await getUploadPayload(buffer);
   const objectPath = `menu/${randomUUID()}.${uploadPayload.extension}`;
 
   const { error: uploadError } = await client.storage
