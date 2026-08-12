@@ -83,9 +83,9 @@ export default async function RootLayout({
                 </div>
               </div>
             </header>
-            <main id="main" className="flex-1 pb-12">
+            <div id="main" className="flex-1 pb-12" tabIndex={-1}>
               {children}
-            </main>
+            </div>
             <footer className="border-t border-slate-200 bg-white/80 safe-bottom">
               <div className="mx-auto flex max-w-screen-lg flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                 <p className="font-semibold text-slate-600">

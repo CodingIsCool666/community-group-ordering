@@ -2,11 +2,20 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ExportCsvButton } from '@/components/admin/export-csv-button';
+import {
+  getDashboardDefaultEventIds,
+  restoreDashboardEventIds,
+} from '@/lib/admin-events';
 import { formatCurrency } from '@/lib/utils';
 
 type DashboardEvent = {
   id: string;
   name: string;
+  start_at: string;
+  end_at: string;
+  pickup_start: string;
+  pickup_end: string;
+  status: 'UPCOMING' | 'OPEN' | 'CLOSED';
 };
 
 type DashboardRow = {
@@ -25,7 +34,8 @@ type DashboardClientProps = {
 const STORAGE_KEY = 'admin-dashboard-selected-events';
 
 export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
-  const [selectedIds, setSelectedIds] = useState<string[]>(() => events.map((event) => event.id));
+  const defaultSelectedIds = useMemo(() => getDashboardDefaultEventIds(events), [events]);
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => defaultSelectedIds);
   const [hydrated, setHydrated] = useState(false);
 
   const eventIdList = useMemo(() => events.map((event) => event.id), [events]);
@@ -42,22 +52,21 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          const filtered = parsed.filter((id): id is string => typeof id === 'string' && eventIdList.includes(id));
-          if (filtered.length > 0) {
-            setSelectedIds(filtered);
-            setHydrated(true);
-            return;
-          }
+        if (Array.isArray(parsed) && parsed.every((id) => typeof id === 'string')) {
+          setSelectedIds(
+            restoreDashboardEventIds(parsed, eventIdList, defaultSelectedIds),
+          );
+          setHydrated(true);
+          return;
         }
       }
     } catch {
       // ignore parse/storage errors and fall back to defaults
     }
 
-    setSelectedIds([...eventIdList]);
+    setSelectedIds(defaultSelectedIds);
     setHydrated(true);
-  }, [events.length, eventIdList, hydrated]);
+  }, [defaultSelectedIds, events.length, eventIdList, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;

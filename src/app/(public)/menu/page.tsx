@@ -62,26 +62,26 @@ export default async function MenuPage({
   const activeMenu = getActiveMenu(menu);
 
   return (
-    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pt-12 pt-[env(safe-area-inset-top)] pb-[calc(var(--footer-h,64px)+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
-      <header className="space-y-8">
+    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-6 px-4 pt-8 pt-[env(safe-area-inset-top)] pb-[calc(var(--footer-h,64px)+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
+      <header className="space-y-6">
         {event ? (
-          <section className="card border border-emerald-200 bg-emerald-50/60 text-slate-800">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <section className="card border border-emerald-300 bg-emerald-50 text-slate-800">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+                <p className="text-base font-semibold text-emerald-800">
                   {t('Ordering window')}
                 </p>
                 <p className="text-xl font-semibold text-slate-900">
                   {formatWindowRange(event.start_at, event.end_at, locale)}
                 </p>
-                <p className="text-base text-slate-600">
+                <p className="text-base text-slate-700">
                   {t('Pickup window')}{' '}
                   <span className="font-semibold text-slate-900">
                     {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
                   </span>
                 </p>
                 {event.pickup_location && (
-                  <p className="text-base text-slate-600">
+                  <p className="text-base text-slate-700">
                     {t('Pickup location')}{' '}
                     <span className="font-semibold text-slate-900">
                       {event.pickup_location}
@@ -89,7 +89,7 @@ export default async function MenuPage({
                   </p>
                 )}
               </div>
-              <div className="rounded-[calc(var(--radius)/1.5)] border border-emerald-200 bg-white px-4 py-4 text-base text-slate-600 shadow-sm">
+              <div className="rounded-[var(--radius)] border border-emerald-300 bg-white px-4 py-4 text-base text-slate-700 shadow-sm">
                 <p className="font-semibold text-slate-800">
                   {t('Orders lock when the window closes.')}
                 </p>
@@ -100,8 +100,8 @@ export default async function MenuPage({
             </div>
           </section>
         ) : (
-          <section className="card border border-dashed border-orange-200 bg-orange-50 text-orange-700">
-            <p className="text-base font-semibold text-orange-800">
+          <section className="card border border-dashed border-orange-300 bg-orange-50 text-orange-800">
+            <p className="text-base font-semibold text-orange-900">
               {t('Ordering is currently closed.')}
             </p>
             <p className="mt-3 text-base leading-relaxed">
@@ -115,7 +115,7 @@ export default async function MenuPage({
         )}
       </header>
 
-      <section className="mt-6">
+      <section className="mt-2">
         {activeMenu.length ? (
           <div className="mx-auto w-full max-w-screen-lg">
             <MenuClient

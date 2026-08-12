@@ -4,7 +4,7 @@ A production-ready Next.js 15 + TypeScript application for restaurant group orde
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - npm (or pnpm/yarn)
 - Supabase project (Postgres + Realtime enabled)
 - Optional: Resend account for transactional email

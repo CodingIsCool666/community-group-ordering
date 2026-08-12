@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
 import { isSchemaCacheError } from '@/lib/supabase/utils';
+import { buttonClasses } from '@/components/ui';
 import { MenuCategoryEditor, NewCategoryForm } from './menu-builder';
 import type { MenuCategoryRecord } from './types';
 import { getRequestLocale } from '@/lib/i18n/server';
@@ -138,6 +140,18 @@ export default async function AdminMenuPage() {
             'Add categories, upload appetising photos, and edit dishes any time. Every change here flows straight to the customer ordering experience.',
           )}
         </p>
+        <Link
+          href="/menu"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClasses({
+            variant: 'primary',
+            size: 'md',
+            className: 'mt-5 w-full justify-center sm:w-auto',
+          })}
+        >
+          {t('Preview menu')}
+        </Link>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl bg-slate-50 px-4 py-4">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">

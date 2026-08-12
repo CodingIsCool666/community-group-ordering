@@ -17,6 +17,84 @@ export type CartState = {
   lines: CartLine[];
 };
 
+export type ScopedCartSnapshot = {
+  version: 1;
+  eventId: string | null;
+  lines: CartLine[];
+  savedAt: number;
+};
+
+type CartScope = CartState & {
+  eventId: string | null;
+  hydrated: boolean;
+};
+
+const EMPTY_CART_LINES: CartLine[] = [];
+
+export const getScopedCartLines = (
+  scope: CartScope,
+  eventId: string | null | undefined,
+) =>
+  scope.hydrated && Boolean(eventId) && scope.eventId === eventId
+    ? scope.lines
+    : EMPTY_CART_LINES;
+
+const isCartSelection = (value: unknown): value is CartSelection => {
+  if (!value || typeof value !== 'object') return false;
+  const selection = value as Partial<CartSelection>;
+  return (
+    typeof selection.optionId === 'string' &&
+    typeof selection.valueId === 'string'
+  );
+};
+
+export const isCartLine = (value: unknown): value is CartLine => {
+  if (!value || typeof value !== 'object') return false;
+  const line = value as Partial<CartLine>;
+  return (
+    typeof line.lineId === 'string' &&
+    typeof line.itemId === 'string' &&
+    typeof line.quantity === 'number' &&
+    Number.isInteger(line.quantity) &&
+    line.quantity > 0 &&
+    (line.note === undefined || typeof line.note === 'string') &&
+    Array.isArray(line.selections) &&
+    line.selections.every(isCartSelection)
+  );
+};
+
+export const createScopedCartSnapshot = (
+  eventId: string | null | undefined,
+  lines: CartLine[],
+): string =>
+  JSON.stringify({
+    version: 1,
+    eventId: eventId ?? null,
+    lines,
+    savedAt: Date.now(),
+  } satisfies ScopedCartSnapshot);
+
+export const reconcileScopedCartSnapshot = (
+  stored: string | null | undefined,
+  eventId: string | null | undefined,
+): CartLine[] => {
+  if (!stored || !eventId) return [];
+  try {
+    const parsed = JSON.parse(stored) as Partial<ScopedCartSnapshot>;
+    if (
+      parsed.version !== 1 ||
+      parsed.eventId !== eventId ||
+      !Array.isArray(parsed.lines) ||
+      !parsed.lines.every(isCartLine)
+    ) {
+      return [];
+    }
+    return parsed.lines;
+  } catch {
+    return [];
+  }
+};
+
 export const findMenuItem = (
   menu: MenuCategory[],
   itemId: string,

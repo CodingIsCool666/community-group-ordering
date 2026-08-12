@@ -2,24 +2,26 @@
 
 :root {
   color-scheme: light;
-  --bg: #f5f6f8;
+  --bg: #f7f4ef;
   --card: #ffffff;
-  --muted: #eef2f6;
-  --muted-foreground: #64748b;
-  --primary: #2563eb;
+  --muted: #ece6dc;
+  --muted-foreground: #475569;
+  --primary: #0b4a8b;
   --primary-foreground: #ffffff;
-  --ring: #1d4ed8;
-  --radius: 1rem;
-  --shadow-soft: 0 12px 28px -10px rgba(15, 23, 42, 0.18);
-  --shadow-pop: 0 28px 60px -20px rgba(15, 23, 42, 0.28);
+  --ring: #0b4a8b;
+  --radius: 8px;
+  --touch-target-min: 44px;
+  --surface-warm: #fff8ee;
+  --shadow-soft: 0 8px 18px -14px rgba(15, 23, 42, 0.28);
+  --shadow-pop: 0 16px 34px -24px rgba(15, 23, 42, 0.34);
   --font-sans-fallback: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui,
     sans-serif;
   --font-geist-sans: var(--font-sans-fallback);
   --font-geist-mono: 'SFMono-Regular', Menlo, monospace;
   --text: #0f172a;
   --text-muted: #475569;
-  --border: #d7dde8;
-  --surface-inverse: #111827;
+  --border: #cbd5e1;
+  --surface-inverse: #082f5f;
   --surface-inverse-foreground: #f8fafc;
   --footer-h: 64px;
   --app-vh: 1vh;
@@ -127,8 +129,8 @@ html.line-inapp .app-footer-fixed {
 }
 
 *:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
 }
 
 ::selection {
@@ -158,21 +160,22 @@ html.line-inapp .app-footer-fixed {
 
 @layer utilities {
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-transparent
-      bg-transparent px-4 py-3 text-base font-semibold transition-all duration-150 ease-out
+    @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius)] border border-transparent
+      bg-transparent px-4 py-3 text-base font-semibold transition-colors duration-150 ease-out
       focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]
       disabled:pointer-events-none disabled:opacity-50 cursor-pointer;
+    min-height: var(--touch-target-min);
     color: var(--text);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   .btn-primary {
-    @apply bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--shadow-soft)] hover:translate-y-[-1px] hover:shadow-[var(--shadow-pop)] active:translate-y-0 active:shadow-none;
+    @apply bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[var(--shadow-soft)] hover:bg-[#073a70] active:shadow-none;
   }
 
   .btn-ghost {
-    @apply border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 active:bg-slate-100;
+    @apply border border-slate-300 bg-white text-slate-800 hover:border-slate-500 hover:bg-slate-50 active:bg-slate-100;
     border-color: var(--border);
   }
 
@@ -181,19 +184,20 @@ html.line-inapp .app-footer-fixed {
   }
 
   .btn-inverse {
-    @apply border border-white/60 bg-white text-slate-900 shadow-[var(--shadow-soft)] hover:bg-slate-100;
+    @apply border border-white bg-white text-slate-900 shadow-[var(--shadow-soft)] hover:bg-slate-100;
   }
 
   .input,
   .select,
   .textarea {
     @apply w-full rounded-[calc(var(--radius)/1.5)] border border-slate-300 bg-white px-4 py-3 text-base text-slate-900
-      shadow-sm transition-all focus-visible:border-[var(--ring)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]
+      shadow-sm transition-colors focus-visible:border-[var(--ring)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]
       disabled:cursor-not-allowed disabled:bg-slate-100;
+    min-height: var(--touch-target-min);
   }
 
   .label {
-    @apply text-sm font-semibold uppercase tracking-[0.2em] text-slate-500;
+    @apply text-base font-semibold text-slate-700;
   }
 
   .helper {
@@ -205,8 +209,8 @@ html.line-inapp .app-footer-fixed {
     @apply text-sm font-medium text-rose-600;
   }
 
-  .card {
-    @apply rounded-[var(--radius)] border border-slate-200 bg-[var(--card)] p-6 shadow-[var(--shadow-soft)];
+  :where(.card) {
+    @apply rounded-[var(--radius)] border border-slate-200 bg-[var(--card)] p-5 shadow-[var(--shadow-soft)];
     border-color: var(--border);
   }
 
@@ -223,12 +227,27 @@ html.line-inapp .app-footer-fixed {
     color: var(--surface-inverse-foreground);
   }
 
+  .surface-warm {
+    background: var(--surface-warm);
+  }
+
   .text-muted {
     color: var(--text-muted);
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

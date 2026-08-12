@@ -37,9 +37,9 @@ export default async function CheckoutPage({
   if (!event) {
     const upcoming = await fetchUpcomingEventsCached(3);
     return (
-      <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+      <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-6 px-4 pb-24 pt-8 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
         <section className="card border border-dashed border-slate-300 bg-white text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <p className="text-base font-semibold text-slate-700">
             {t('Checkout closed')}
           </p>
           <h1 className="mt-3 text-2xl font-semibold text-slate-900 sm:text-3xl">
@@ -56,7 +56,7 @@ export default async function CheckoutPage({
               className={buttonClasses({
                 variant: 'primary',
                 size: 'md',
-                className: 'w-full max-w-xs justify-center rounded-full sm:w-auto',
+                className: 'w-full max-w-xs justify-center sm:w-auto',
               })}
             >
               {t('View events')}
@@ -64,7 +64,7 @@ export default async function CheckoutPage({
           </div>
         </section>
         <section className="space-y-4">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <h2 className="text-base font-semibold text-[#0b4a8b]">
             {t('Upcoming windows')}
           </h2>
           {upcoming.length === 0 ? (
@@ -76,7 +76,7 @@ export default async function CheckoutPage({
               {upcoming.map((entry) => (
                 <div
                   key={entry.id}
-                  className="card border border-slate-200 bg-white px-5 py-4 text-base text-slate-600 shadow-sm"
+                  className="card border border-slate-300 bg-white px-5 py-4 text-base text-slate-700 shadow-sm"
                 >
                   <p className="font-semibold text-slate-900">{entry.name}</p>
                   <p className="mt-1">
@@ -103,22 +103,22 @@ export default async function CheckoutPage({
   const activeMenu = getActiveMenu(menu);
 
   return (
-    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pb-32 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
-      <section className="card border border-slate-200 bg-white">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-6 px-4 pb-32 pt-8 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+      <section className="card border border-slate-300 bg-[var(--surface-warm)]">
+        <p className="text-base font-semibold text-emerald-800">
           {t('Pickup window')}
         </p>
         <h1 className="mt-3 text-2xl font-semibold text-slate-900 sm:text-3xl">
           {event.name}
         </h1>
-        <p className="mt-3 text-base text-slate-600">
+        <p className="mt-3 text-base text-slate-700">
           {t('Pickup')}{' '}
           <span className="font-semibold text-slate-900">
             {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
           </span>
         </p>
         {event.pickup_location && (
-          <p className="mt-1 text-base text-slate-600">
+          <p className="mt-1 text-base text-slate-700">
             {t('Location')}{' '}
             <span className="font-semibold text-slate-900">
               {event.pickup_location}
@@ -133,7 +133,7 @@ export default async function CheckoutPage({
             variant: 'ghost',
             size: 'md',
             className:
-              'w-full justify-center rounded-full border-slate-300 bg-white text-slate-700 hover:border-slate-400 sm:w-auto',
+              'w-full justify-center border-slate-400 bg-white text-slate-800 hover:border-slate-500 sm:w-auto',
           })}
         >
           {t('Back to menu')}

@@ -71,9 +71,10 @@ export default function MobileNav({ links, buttonLabel, navLabel }: MobileNavPro
       <nav
         id={navId}
         className={`absolute right-0 mt-3 min-w-[200px] rounded-[var(--radius)] border border-slate-200 bg-white p-2 shadow-[var(--shadow-soft)] ${
-          isOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+          isOpen ? 'opacity-100' : 'pointer-events-none hidden opacity-0'
         } transition-opacity duration-150 ease-out`}
         aria-label={navLabel}
+        aria-hidden={!isOpen}
       >
         {links.map((link) => (
           <Link

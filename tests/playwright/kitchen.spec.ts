@@ -7,10 +7,26 @@ test.describe('Kitchen dashboard', () => {
 
   test('updates when a new order broadcast is received', async ({ page }) => {
     await page.addInitScript(() => {
-      const stub = {
+      type BroadcastCallback = (payload: unknown) => void;
+      type TestChannel = {
+        on: (
+          type: string,
+          filter: Record<string, unknown>,
+          callback: BroadcastCallback,
+        ) => TestChannel;
+        subscribe: () => TestChannel;
+        unsubscribe: () => boolean;
+      };
+      type TestSupabaseStub = {
+        callbacks: BroadcastCallback[];
+        channel: () => TestChannel;
+        trigger: (payload: unknown) => void;
+      };
+
+      const stub: TestSupabaseStub = {
         callbacks: [],
         channel() {
-          const channel = {
+          const channel: TestChannel = {
             on(_type, _filter, callback) {
               stub.callbacks.push(callback);
               return channel;
@@ -27,7 +43,7 @@ test.describe('Kitchen dashboard', () => {
         trigger(payload) {
           stub.callbacks.forEach((cb) => cb(payload));
         },
-      } as unknown as { callbacks: Array<(payload: unknown) => void>; channel: () => unknown; trigger: (payload: unknown) => void };
+      };
       (window as unknown as { __SUPABASE_TEST_CLIENT__: typeof stub }).__SUPABASE_TEST_CLIENT__ = stub;
     });
 

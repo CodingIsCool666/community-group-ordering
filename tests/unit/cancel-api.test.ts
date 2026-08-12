@@ -8,7 +8,10 @@ import {
   createConfirmHandler,
   processConfirmRequest,
 } from '@/app/api/cancel/confirm/route';
-import { OrderStatusConflictError } from '@/lib/orders/cancel';
+import {
+  OrderStatusConflictError,
+  type OrderForCancel,
+} from '@/lib/orders/cancel';
 
 const TEST_TOKEN = '00000000-0000-0000-0000-000000000123';
 
@@ -20,14 +23,15 @@ const makeInvalidRequest = () =>
     headers: new Headers(),
   }) as unknown as Request;
 
-type VerifyDeps = Parameters<typeof createVerifyHandler>[0];
-type ConfirmDeps = Parameters<typeof createConfirmHandler>[0];
+type VerifyDeps = NonNullable<Parameters<typeof createVerifyHandler>[0]>;
+type ConfirmDeps = NonNullable<Parameters<typeof createConfirmHandler>[0]>;
 
 const baseOrder = {
   id: 'order-1',
   status: 'PENDING' as const,
   pickup_code: '123',
   customer_name: 'Test User',
+  customer_email: 'test@example.com',
   total_cents: 2500,
   event_id: 'event-1',
   cancel_requested_at: null,
@@ -39,8 +43,9 @@ const baseOrder = {
     pickup_start: new Date().toISOString(),
     pickup_end: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
     pickup_location: 'Test Kitchen',
+    name: 'Test Event',
   },
-};
+} satisfies OrderForCancel;
 
 const baseSummary = {
   orderId: baseOrder.id,
@@ -74,6 +79,8 @@ const createConfirmDeps = (overrides: Partial<ConfirmDeps> = {}): ConfirmDeps =>
     cancelledAt: new Date().toISOString(),
   }),
   broadcastKitchenEvent: async () => {},
+  buildCancelSummary: () => baseSummary,
+  sendOrderCancellationEmail: async () => {},
   checkRateLimit: () => ({ ok: true }),
   getClientIp: () => 'test-ip',
   ...overrides,

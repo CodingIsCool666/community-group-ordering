@@ -25,13 +25,21 @@ const supabase = canSeed
   ? createClient<Database>(supabaseUrl as string, serviceKey as string)
   : null;
 
+const getSeedClient = () => {
+  if (!supabase) {
+    throw new Error('Supabase client unavailable for seeding.');
+  }
+  // Service-role E2E setup writes test records directly; the generated Supabase
+  // client types can narrow these insert/select helpers to never in tests.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return supabase as any;
+};
+
 const seedOrder = async ({
   status = 'PENDING',
   eventStatus = 'OPEN',
 }: SeedConfig = {}): Promise<SeedRecord> => {
-  if (!supabase) {
-    throw new Error('Supabase client unavailable for seeding.');
-  }
+  const db = getSeedClient();
 
   const eventId = randomUUID();
   const orderId = randomUUID();
@@ -42,7 +50,7 @@ const seedOrder = async ({
   const pickupStart = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
   const pickupEnd = new Date(now.getTime() + 75 * 60 * 1000).toISOString();
 
-  const { error: eventError } = await supabase.from('order_events').insert({
+  const { error: eventError } = await db.from('order_events').insert({
     id: eventId,
     name: 'Playwright Cancel Flow',
     start_at: pickupStart,
@@ -56,7 +64,7 @@ const seedOrder = async ({
     throw new Error(`Failed to seed event: ${eventError.message}`);
   }
 
-  const { error: orderError } = await supabase.from('orders').insert({
+  const { error: orderError } = await db.from('orders').insert({
     id: orderId,
     event_id: eventId,
     customer_name: 'Playwright Tester',
@@ -75,11 +83,11 @@ const seedOrder = async ({
     cancelled_at: null,
   });
   if (orderError) {
-    await supabase.from('order_events').delete().eq('id', eventId);
+    await db.from('order_events').delete().eq('id', eventId);
     throw new Error(`Failed to seed order: ${orderError.message}`);
   }
 
-  const { error: lineError } = await supabase.from('order_items').insert({
+  const { error: lineError } = await db.from('order_items').insert({
     id: orderItemId,
     order_id: orderId,
     item_id: null,
@@ -88,9 +96,9 @@ const seedOrder = async ({
     item_name_snapshot: 'Matcha Latte',
   });
   if (lineError) {
-    await supabase.from('order_items').delete().eq('id', orderItemId);
-    await supabase.from('orders').delete().eq('id', orderId);
-    await supabase.from('order_events').delete().eq('id', eventId);
+    await db.from('order_items').delete().eq('id', orderItemId);
+    await db.from('orders').delete().eq('id', orderId);
+    await db.from('order_events').delete().eq('id', eventId);
     throw new Error(`Failed to seed order line: ${lineError.message}`);
   }
 
@@ -99,10 +107,11 @@ const seedOrder = async ({
 
 const cleanupSeed = async (record: SeedRecord) => {
   if (!supabase) return;
-  await supabase.from('order_item_options').delete().eq('order_item_id', record.orderItemId);
-  await supabase.from('order_items').delete().eq('id', record.orderItemId);
-  await supabase.from('orders').delete().eq('id', record.orderId);
-  await supabase.from('order_events').delete().eq('id', record.eventId);
+  const db = getSeedClient();
+  await db.from('order_item_options').delete().eq('order_item_id', record.orderItemId);
+  await db.from('order_items').delete().eq('id', record.orderItemId);
+  await db.from('orders').delete().eq('id', record.orderId);
+  await db.from('order_events').delete().eq('id', record.eventId);
 };
 
 test.describe('Cancel order flow', () => {
@@ -123,7 +132,7 @@ test.describe('Cancel order flow', () => {
       await page.getByRole('button', { name: /Cancel this order/i }).click();
       await expect(page.getByText(/Order cancelled/i)).toBeVisible();
 
-      const { data, error } = await supabase!
+      const { data, error } = await getSeedClient()
         .from('orders')
         .select('status, cancelled_at')
         .eq('id', seed.orderId)
@@ -147,7 +156,7 @@ test.describe('Cancel order flow', () => {
       await page.getByRole('button', { name: /Continue/i }).click();
       await expect(page.getByText(/Incorrect pickup code/i)).toBeVisible();
 
-      const { data, error } = await supabase!
+      const { data, error } = await getSeedClient()
         .from('orders')
         .select('status, cancel_requested_at')
         .eq('id', seed.orderId)
@@ -168,7 +177,7 @@ test.describe('Cancel order flow', () => {
       await page.getByRole('button', { name: /Continue/i }).click();
       await page.getByRole('button', { name: /Cancel this order/i }).click();
 
-      const { data, error } = await supabase!
+      const { data, error } = await getSeedClient()
         .from('orders')
         .select('status')
         .eq('id', seed.orderId)

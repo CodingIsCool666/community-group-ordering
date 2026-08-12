@@ -11,6 +11,7 @@ import {
   CartSelection,
   calculateCartSubtotal,
   calculateLineTotal,
+  getScopedCartLines,
 } from '@/lib/cart';
 import { useCartStore } from '@/lib/state/cart-store';
 import Button from '@/components/ui/button';
@@ -141,11 +142,11 @@ const MenuItemCard = ({
   return (
     <Card
       padding="sm"
-      className="group flex h-full flex-col gap-4 border border-slate-200 transition-transform duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[var(--shadow-pop)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--ring)] sm:gap-5"
+      className="group flex h-full flex-row gap-3 border border-slate-200 transition-transform duration-200 hover:border-slate-300 hover:shadow-[var(--shadow-pop)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--ring)] sm:flex-col sm:gap-5 sm:hover:-translate-y-0.5"
     >
-      <div className="overflow-hidden rounded-[calc(var(--radius)/1.2)]">
+      <div className="w-24 shrink-0 overflow-hidden rounded-[calc(var(--radius)/1.2)] sm:w-full">
         {item.image_url ? (
-          <div className="relative aspect-[4/3] w-full overflow-hidden">
+          <div className="relative h-24 w-full overflow-hidden sm:aspect-[4/3] sm:h-auto">
             <Image
               src={item.image_url}
               alt={item.name}
@@ -156,32 +157,32 @@ const MenuItemCard = ({
             />
           </div>
         ) : (
-          <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[calc(var(--radius)/1.2)] bg-[var(--muted)] text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <div className="flex h-24 w-full items-center justify-center rounded-[calc(var(--radius)/1.2)] bg-[var(--muted)] text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 sm:aspect-[4/3] sm:h-auto">
             {item.name.slice(0, 2)}
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <div className="space-y-1 sm:space-y-1.5">
-            <p className="text-sm font-semibold text-slate-500 sm:text-xs sm:uppercase sm:tracking-[0.2em]">
+          <div className="min-w-0 space-y-1 sm:space-y-1.5">
+            <p className="hidden text-sm font-semibold text-slate-500 sm:block sm:text-xs sm:uppercase sm:tracking-[0.2em]">
               {categoryName}
             </p>
-            <h3 className="text-lg font-semibold leading-relaxed text-slate-900 sm:text-lg sm:leading-snug">
+            <h3 className="text-base font-semibold leading-snug text-slate-900 sm:text-lg sm:leading-snug">
               {item.name}
             </h3>
             {item.description ? (
-              <p className="text-sm leading-relaxed text-slate-600 sm:text-base sm:leading-relaxed">
+              <p className="line-clamp-2 text-base leading-snug text-slate-600 sm:line-clamp-none sm:leading-relaxed">
                 {item.description}
               </p>
             ) : null}
           </div>
-          <span className="self-start rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 sm:self-auto sm:px-4 sm:py-1.5 sm:text-base sm:leading-none">
+          <span className="self-start rounded-full bg-slate-100 px-3 py-1 text-base font-semibold text-slate-700 sm:self-auto sm:px-4 sm:py-1.5 sm:leading-none">
             {formatCurrency(item.price_cents)}
           </span>
         </div>
         {item.options?.length ? (
-          <HelperText className="text-xs uppercase tracking-[0.2em] text-slate-500 sm:text-sm">
+          <HelperText className="text-sm uppercase tracking-[0.14em] text-slate-500 sm:tracking-[0.2em]">
             {item.options.length === 1
               ? t('One modifier available')
               : t('{{count}} modifiers available', { count: item.options.length })}
@@ -196,7 +197,7 @@ const MenuItemCard = ({
           <Button
             variant="primary"
             size="md"
-            className="w-full justify-center sm:w-auto"
+            className="min-h-11 w-full justify-center sm:w-auto"
             onClick={onSelect}
             disabled={disabled}
           >
@@ -493,7 +494,9 @@ const CartContent = ({
   t,
   eventId,
 }: CartContentProps) => {
-  const lines = useCartStore((store) => store.lines);
+  const lines = useCartStore((store) =>
+    getScopedCartLines(store, eventId),
+  );
   const updateQuantity = useCartStore((store) => store.updateQuantity);
   const removeLine = useCartStore((store) => store.removeLine);
   const clear = useCartStore((store) => store.clear);
@@ -742,7 +745,10 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const t = useTranslations();
   const addLine = useCartStore((store) => store.addLine);
-  const lines = useCartStore((store) => store.lines);
+  const lines = useCartStore((store) =>
+    getScopedCartLines(store, eventId),
+  );
+  const scopeEvent = useCartStore((store) => store.scopeEvent);
 
   const subtotal = useMemo(
     () => calculateCartSubtotal(menu, { lines }),
@@ -759,6 +765,10 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
   );
 
   const hasItems = categories.some((category) => category.items.length > 0);
+
+  useEffect(() => {
+    scopeEvent(eventId ?? null);
+  }, [eventId, scopeEvent]);
 
   useEffect(() => {
     if (isDesktop) {
@@ -797,6 +807,10 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
     note?: string;
     selections: CartSelection[];
   }) => {
+    const cartState = useCartStore.getState();
+    if (!cartState.hydrated || cartState.eventId !== (eventId ?? null)) {
+      scopeEvent(eventId ?? null);
+    }
     const lineTotal =
       (item.price_cents + getModifierTotal(item, selections)) * quantity;
     const nextSubtotal = subtotal + lineTotal;
@@ -819,46 +833,79 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
 
   };
 
+  const handleItemSelect = (item: MenuItem, categoryName: string) => {
+    if ((item.options ?? []).length > 0) {
+      setComposer({ item, categoryName });
+      return;
+    }
+    handleAddLine({
+      item,
+      quantity: 1,
+      selections: [],
+    });
+  };
+
   return (
     <>
       <div aria-live="polite" aria-atomic="true" className="sr-only" ref={liveRegionRef} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className={cn('space-y-8', showCartBar && 'pb-36')}>
           {hasItems ? (
-            categories.map((category) => (
-              <section
-                key={category.id}
-                aria-labelledby={`category-${category.id}`}
-                className="space-y-4"
+            <>
+              <nav
+                aria-label={t('Categories')}
+                className="sticky top-[72px] z-20 -mx-4 border-y border-slate-200 bg-[var(--bg)] px-4 py-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
               >
-                <header className="space-y-1">
-                  <p
-                    id={`category-${category.id}`}
-                    className="text-base font-semibold uppercase tracking-[0.18em] text-slate-500 sm:text-lg sm:tracking-[0.2em]"
-                  >
-                    {category.name}
-                  </p>
-                </header>
-                {category.items.length ? (
-                  <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-2">
-                    {category.items.map((item) => (
-                      <MenuItemCard
-                        key={item.id}
-                        item={item}
-                        categoryName={category.name}
-                        orderingEnabled={orderingEnabled}
-                        onSelect={() => setComposer({ item, categoryName: category.name })}
-                        t={t}
-                      />
+                <div className="flex flex-wrap gap-2">
+                  {categories
+                    .filter((category) => category.items.length > 0)
+                    .map((category) => (
+                      <a
+                        key={category.id}
+                        href={`#category-${category.id}`}
+                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-base font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                      >
+                        {category.name}
+                      </a>
                     ))}
-                  </div>
-                ) : (
-                  <div className="rounded-[calc(var(--radius)/1.4)] border border-dashed border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">
-                    {t('Items for this category are coming soon.')}
-                  </div>
-                )}
-              </section>
-            ))
+                </div>
+              </nav>
+              {categories.map((category) => (
+                <section
+                  key={category.id}
+                  id={`category-${category.id}`}
+                  aria-labelledby={`category-heading-${category.id}`}
+                  className="scroll-mt-36 space-y-4 sm:scroll-mt-28"
+                >
+                  <header className="space-y-1">
+                    <p
+                      id={`category-heading-${category.id}`}
+                      className="text-base font-semibold uppercase tracking-[0.18em] text-slate-500 sm:text-lg sm:tracking-[0.2em]"
+                    >
+                      {category.name}
+                    </p>
+                  </header>
+                  {category.items.length ? (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
+                      {category.items.map((item) => (
+                        <MenuItemCard
+                          key={item.id}
+                          item={item}
+                          categoryName={category.name}
+                          orderingEnabled={orderingEnabled}
+                          onSelect={() => handleItemSelect(item, category.name)}
+                          t={t}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-[calc(var(--radius)/1.4)] border border-dashed border-slate-200 bg-white px-4 py-6 text-sm text-slate-500">
+                      {t('Items for this category are coming soon.')}
+                    </div>
+                  )}
+                </section>
+              ))}
+            </>
           ) : (
             <Card className="text-center" padding="lg">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">

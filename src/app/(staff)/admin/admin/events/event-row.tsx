@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   FormEvent,
   useActionState,
@@ -20,6 +21,7 @@ import { useLanguage, useTranslations } from '@/components/language-provider';
 
 type EventRowProps = {
   event: OrderEvent;
+  templateActive?: boolean;
 };
 
 const updateInitialState: EventUpdateState = {};
@@ -93,7 +95,7 @@ const DeleteButton = ({
   );
 };
 
-export default function EventRow({ event }: EventRowProps) {
+export default function EventRow({ event, templateActive = false }: EventRowProps) {
   const { locale } = useLanguage();
   const t = useTranslations();
   const [rawState, dispatch] = useActionState(
@@ -108,6 +110,7 @@ export default function EventRow({ event }: EventRowProps) {
       : event.status === 'CLOSED'
       ? t('Closed')
       : t('Upcoming');
+  const fieldId = (name: string) => `event-${event.id}-${name}`;
 
   const defaultValues = useMemo(
     () => ({
@@ -183,7 +186,11 @@ export default function EventRow({ event }: EventRowProps) {
             className="flex items-center gap-2 rounded-full border border-slate-200 px-2 py-1"
           >
             <input type="hidden" name="event_id" value={event.id} />
+            <label htmlFor={fieldId('status-quick')} className="sr-only">
+              {t('Event status')}
+            </label>
             <select
+              id={fieldId('status-quick')}
               name="status"
               defaultValue={event.status}
               aria-label={t('Event status')}
@@ -203,6 +210,18 @@ export default function EventRow({ event }: EventRowProps) {
           >
             {editing ? t('Cancel') : t('Edit')}
           </button>
+
+          <Link
+            href={`/admin/events?template=${encodeURIComponent(event.id)}`}
+            aria-current={templateActive ? 'true' : undefined}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${
+              templateActive
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            {t('Create event')}
+          </Link>
 
           <form
             action={deleteEventFormAction}
@@ -256,10 +275,14 @@ export default function EventRow({ event }: EventRowProps) {
           <form className="space-y-4" action={dispatch}>
             <input type="hidden" name="id" value={event.id} />
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+              <label
+                htmlFor={fieldId('name')}
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+              >
                 {t('Name *')}
               </label>
               <input
+                id={fieldId('name')}
                 name="name"
                 required
                 defaultValue={event.name}
@@ -268,10 +291,14 @@ export default function EventRow({ event }: EventRowProps) {
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                <label
+                  htmlFor={fieldId('start-at')}
+                  className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+                >
                   {t('Order window start *')}
                 </label>
                 <input
+                  id={fieldId('start-at')}
                   type="datetime-local"
                   name="start_at"
                   required
@@ -280,10 +307,14 @@ export default function EventRow({ event }: EventRowProps) {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                <label
+                  htmlFor={fieldId('end-at')}
+                  className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+                >
                   {t('Order window end *')}
                 </label>
                 <input
+                  id={fieldId('end-at')}
                   type="datetime-local"
                   name="end_at"
                   required
@@ -292,10 +323,14 @@ export default function EventRow({ event }: EventRowProps) {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                <label
+                  htmlFor={fieldId('pickup-start')}
+                  className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+                >
                   {t('Pickup start *')}
                 </label>
                 <input
+                  id={fieldId('pickup-start')}
                   type="datetime-local"
                   name="pickup_start"
                   required
@@ -304,10 +339,14 @@ export default function EventRow({ event }: EventRowProps) {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                <label
+                  htmlFor={fieldId('pickup-end')}
+                  className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+                >
                   {t('Pickup end *')}
                 </label>
                 <input
+                  id={fieldId('pickup-end')}
                   type="datetime-local"
                   name="pickup_end"
                   required
@@ -317,10 +356,14 @@ export default function EventRow({ event }: EventRowProps) {
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+              <label
+                htmlFor={fieldId('pickup-location')}
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+              >
                 {t('Pickup location *')}
               </label>
               <input
+                id={fieldId('pickup-location')}
                 name="pickup_location"
                 required
                 defaultValue={defaultValues.pickupLocation}
@@ -328,10 +371,14 @@ export default function EventRow({ event }: EventRowProps) {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+              <label
+                htmlFor={fieldId('status')}
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+              >
                 {t('Status')}
               </label>
               <select
+                id={fieldId('status')}
                 name="status"
                 defaultValue={event.status}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"

@@ -1,13 +1,25 @@
 ﻿'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { toast } from 'sonner';
-import { Printer } from 'lucide-react';
+import { CircleAlert, Printer } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabaseClient';
 import type { OrderEvent } from '@/lib/events';
 import type { OrderWithItems } from '@/lib/orders-service';
 import { cn, formatCurrency } from '@/lib/utils';
 import { formatWindowRange } from '@/lib/time';
+import {
+  getKitchenItemOptionPresentation,
+  getKitchenNotePresentation,
+} from '@/lib/kitchen-presentation';
 import { useLanguage, useTranslations } from '@/components/language-provider';
 import Button from '@/components/ui/button';
 import { buttonClasses } from '@/components/ui/button-classes';
@@ -203,6 +215,7 @@ export default function KitchenClient({
   const [highlightedIds, setHighlightedIds] = useState<string[]>([]);
   const [activeStatus, setActiveStatus] = useState<OrderStatus>('PENDING');
   const [recentlyCancelled, setRecentlyCancelled] = useState<OrderWithItems[]>([]);
+  const [liveMessage, setLiveMessage] = useState('');
   const hasOrders = data.orders.length > 0;
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const prevOrderCount = useRef(initialData.orders.length);
@@ -237,7 +250,9 @@ export default function KitchenClient({
         .map((order) => order.id);
       if (newIds.length > 0) {
         playChime();
-        toast.success(t('New order received'));
+        const message = t('New order received');
+        toast.success(message);
+        setLiveMessage(message);
         setHighlightedIds(newIds);
         if (highlightTimeoutRef.current) {
           window.clearTimeout(highlightTimeoutRef.current);
@@ -278,7 +293,9 @@ export default function KitchenClient({
           handleSummary(payload.data);
         }
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : t('Unable to sync orders.'));
+        const message = error instanceof Error ? error.message : t('Unable to sync orders.');
+        toast.error(message);
+        setLiveMessage(message);
       } finally {
         if (showSpinner) {
           setLoading(false);
@@ -351,10 +368,14 @@ export default function KitchenClient({
       } else {
         setRecentlyCancelled((current) => current.filter((order) => order.id !== orderId));
       }
-      toast.success(t('Marked {{status}}', { status: translateStatus(status) }));
+      const message = t('Marked {{status}}', { status: translateStatus(status) });
+      toast.success(message);
+      setLiveMessage(message);
       void fetchData(eventId, { showSpinner: false });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('Status update failed.'));
+      const message = error instanceof Error ? error.message : t('Status update failed.');
+      toast.error(message);
+      setLiveMessage(message);
     }
   };
 
@@ -399,8 +420,33 @@ export default function KitchenClient({
     count: ordersByStatus[status]?.length ?? 0,
   }));
 
+  const handleStatusTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentStatus: OrderStatus,
+  ) => {
+    const currentIndex = WORKFLOW_STATUSES.indexOf(currentStatus);
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % WORKFLOW_STATUSES.length;
+    if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + WORKFLOW_STATUSES.length) % WORKFLOW_STATUSES.length;
+    }
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = WORKFLOW_STATUSES.length - 1;
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    const nextStatus = WORKFLOW_STATUSES[nextIndex];
+    setActiveStatus(nextStatus);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`kitchen-tab-${nextStatus}`)?.focus();
+    });
+  };
+
   return (
     <div className="space-y-6">
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {liveMessage}
+      </div>
       <div className="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-[var(--shadow-soft)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
@@ -479,7 +525,10 @@ export default function KitchenClient({
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-700 shadow-sm"
+        >
           <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
           {t('Syncing latest orders...')}
         </div>
@@ -487,20 +536,32 @@ export default function KitchenClient({
 
       {!isDesktop && (
         <div className="sticky top-[72px] z-30 -mx-4 border-y border-slate-200 bg-[var(--bg)] px-4 py-3">
-          <div className="flex gap-2 overflow-x-auto rounded-full border border-slate-200 bg-white p-1">
+          <div
+            className="grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-white p-1"
+            role="tablist"
+            aria-label={t('Live orders')}
+            aria-orientation="horizontal"
+          >
             {statusTabs.map((tab) => {
               const active = tab.value === activeStatus;
+              const tabId = `kitchen-tab-${tab.value}`;
               return (
                 <button
                   key={tab.value}
+                  id={tabId}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls="kitchen-status-panel"
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setActiveStatus(tab.value)}
+                  onKeyDown={(event) => handleStatusTabKeyDown(event, tab.value)}
                   className={cn(
                     buttonClasses({
                       variant: active ? 'primary' : 'ghost',
                       size: 'sm',
                       className:
-                        'min-w-[120px] justify-center rounded-full px-3 text-xs font-semibold',
+                        'min-w-0 justify-center rounded-lg px-2 text-sm font-semibold',
                     }),
                     active ? 'shadow-[var(--shadow-soft)]' : 'bg-transparent',
                   )}
@@ -540,6 +601,8 @@ export default function KitchenClient({
                   t={t}
                   locale={locale}
                   highlightedIds={highlightedIds}
+                  tabPanelId="kitchen-status-panel"
+                  tabId={`kitchen-tab-${displayedStatus}`}
                 />
               )}
 
@@ -603,6 +666,8 @@ const StatusColumn = ({
   t,
   locale,
   highlightedIds,
+  tabPanelId,
+  tabId,
 }: {
   status: OrderStatus;
   orders: OrderWithItems[];
@@ -611,11 +676,18 @@ const StatusColumn = ({
   t: Translator;
   locale: string;
   highlightedIds: string[];
+  tabPanelId?: string;
+  tabId?: string;
 }) => {
   const styles = statusStyles[status];
   const actions = useMemo(() => buildActionsForStatus(status, t), [status, t]);
   return (
-    <section className={cn('rounded-3xl px-5 py-5 shadow-sm', styles.panel)}>
+    <section
+      id={tabPanelId}
+      role={tabPanelId ? 'tabpanel' : undefined}
+      aria-labelledby={tabId}
+      className={cn('rounded-3xl px-5 py-5 shadow-sm', styles.panel)}
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">
           {translateStatus(status)}
@@ -676,6 +748,7 @@ const OrderCard = ({
   const styles = statusStyles[status];
   const relativeTime = formatRelativeTime(order.created_at, locale);
   const actionList = actions ?? buildActionsForStatus(status, t);
+  const orderNote = getKitchenNotePresentation(order.notes);
 
   return (
     <article
@@ -695,10 +768,10 @@ const OrderCard = ({
             )}
             {relativeTime && <span>{relativeTime}</span>}
           </div>
-          {order.notes && (
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">
-              {t('Note: {{note}}', { note: order.notes })}
-            </span>
+          {orderNote.hasNote && (
+            <KitchenNoteBadge>
+              {t('Note: {{note}}', { note: orderNote.note })}
+            </KitchenNoteBadge>
           )}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -728,10 +801,20 @@ const OrderCard = ({
                   })}
                 </p>
                 {item.order_item_options.length > 0 && (
-                  <ul className="space-y-1 text-xs text-slate-500">
-                    {item.order_item_options.map((opt) => (
-                      <li key={opt.id}>{opt.label_snapshot}</li>
-                    ))}
+                  <ul className="space-y-1 text-sm text-slate-600">
+                    {item.order_item_options.map((opt) => {
+                      const option = getKitchenItemOptionPresentation(opt);
+                      if (!option.label) return null;
+                      return (
+                        <li key={opt.id}>
+                          {option.isNote ? (
+                            <KitchenNoteBadge>{option.label}</KitchenNoteBadge>
+                          ) : (
+                            option.label
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
@@ -746,7 +829,7 @@ const OrderCard = ({
         <span>{t('Total')}</span>
         <span>{formatCurrency(order.total_cents)}</span>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
         {actionList.map((action) => (
           <Button
             key={`${order.id}-${action.target}`}
@@ -754,7 +837,7 @@ const OrderCard = ({
             size="md"
             disabled={order.status === action.target}
             onClick={() => updateStatus(order.id, action.target)}
-            className="h-11 justify-center text-xs font-semibold uppercase tracking-[0.2em]"
+            className="min-h-[52px] justify-center px-3 text-sm font-semibold uppercase tracking-[0.12em] min-[420px]:text-xs min-[420px]:tracking-[0.16em]"
           >
             {action.label}
           </Button>
@@ -763,6 +846,13 @@ const OrderCard = ({
     </article>
   );
 };
+
+const KitchenNoteBadge = ({ children }: { children: ReactNode }) => (
+  <span className="inline-flex items-start gap-2 rounded-xl border-2 border-amber-700 bg-amber-100 px-3 py-2 text-sm font-bold leading-snug text-amber-950 shadow-sm">
+    <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+    <span>{children}</span>
+  </span>
+);
 
 const AggregatesPanel = ({
   itemCounts,

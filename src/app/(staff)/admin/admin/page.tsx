@@ -1,5 +1,6 @@
 import { DashboardClient } from './dashboard-client';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
+import { sortAdminEvents } from '@/lib/admin-events';
 
 type EventItemTotal = {
   event_id: string;
@@ -16,7 +17,10 @@ export default async function AdminDashboardPage() {
 
   const [perEventResponse, eventsResponse] = await Promise.all([
     supabase.rpc('admin_event_item_totals'),
-    supabase.from('order_events').select('id,name').order('name'),
+    supabase
+      .from('order_events')
+      .select('id,name,start_at,end_at,pickup_start,pickup_end,status')
+      .order('start_at', { ascending: true }),
   ]);
 
   if (perEventResponse.error || eventsResponse.error) {
@@ -37,11 +41,16 @@ export default async function AdminDashboardPage() {
     totalCents: Number(row.total_cents ?? 0),
   }));
 
-  const eventsData = (eventsResponse.data ?? []) as { id: string; name: string }[];
-  const events = eventsData.map((event) => ({
-    id: event.id,
-    name: event.name,
-  }));
+  const eventsData = (eventsResponse.data ?? []) as {
+    id: string;
+    name: string;
+    start_at: string;
+    end_at: string;
+    pickup_start: string;
+    pickup_end: string;
+    status: 'UPCOMING' | 'OPEN' | 'CLOSED';
+  }[];
+  const events = sortAdminEvents(eventsData).map((event) => ({ ...event }));
 
   return <DashboardClient events={events} rows={perEventRows} />;
 }

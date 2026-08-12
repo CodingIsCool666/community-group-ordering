@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -9,6 +9,7 @@ import {
   CartSelection,
   calculateCartSubtotal,
   calculateLineTotal,
+  getScopedCartLines,
 } from '@/lib/cart';
 import { useCartStore } from '@/lib/state/cart-store';
 import { formatCurrency } from '@/lib/utils';
@@ -58,8 +59,11 @@ export const CheckoutClient = ({
 }: CheckoutClientProps) => {
   const router = useRouter();
   const t = useTranslations();
-  const lines = useCartStore((store) => store.lines);
+  const lines = useCartStore((store) =>
+    getScopedCartLines(store, eventId),
+  );
   const clear = useCartStore((store) => store.clear);
+  const scopeEvent = useCartStore((store) => store.scopeEvent);
   const subtotal = useMemo(
     () => calculateCartSubtotal(menu, { lines }),
     [menu, lines],
@@ -68,6 +72,10 @@ export const CheckoutClient = ({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    scopeEvent(eventId);
+  }, [eventId, scopeEvent]);
 
   const menuIndex = useMemo(() => {
     const map = new Map<string, MenuItem>();
@@ -107,7 +115,9 @@ export const CheckoutClient = ({
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    if (!lines.length) {
+    const scopedState = useCartStore.getState();
+    const submissionLines = getScopedCartLines(scopedState, eventId);
+    if (!submissionLines.length) {
       const message = t('Your cart is empty.');
       setError(message);
       toast.error(message);
@@ -127,7 +137,7 @@ export const CheckoutClient = ({
         customer_email: values.customer_email.trim(),
         customer_phone: trimmedPhone ? trimmedPhone : undefined,
         notes: trimmedNotes ? trimmedNotes : undefined,
-        items: lines.map((line) => ({
+        items: submissionLines.map((line) => ({
           item_id: line.itemId,
           qty: line.quantity,
           selected_option_value_ids: line.selections.map(

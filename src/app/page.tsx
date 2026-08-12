@@ -16,14 +16,14 @@ export default async function HomePage() {
   ]);
 
   return (
-    <main className="container mx-auto flex min-h-app max-w-5xl flex-col gap-10 px-4 py-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
-      <section className="rounded-3xl bg-slate-900 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <div className="space-y-4 md:max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">
+    <main className="container mx-auto flex min-h-app max-w-5xl flex-col gap-8 px-4 py-8 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+      <section className="rounded-[var(--radius)] border border-slate-300 bg-[#082f5f] px-5 py-7 text-white shadow-[var(--shadow-soft)] sm:px-7 sm:py-8">
+        <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+          <div className="space-y-3 md:max-w-2xl">
+            <p className="text-base font-semibold text-slate-100">
               {t('Gather Kitchen group orders')}
             </p>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="text-3xl font-bold sm:text-4xl">
               {t('Simple pickup windows for every team.')}
             </h1>
             <p className="text-lg text-slate-200">
@@ -32,14 +32,13 @@ export default async function HomePage() {
               )}
             </p>
           </div>
-          <div className="relative w-full max-w-[220px] shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl backdrop-blur-sm md:max-w-[260px]">
-            <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/20 blur-3xl" />
+          <div className="relative w-full max-w-[220px] shrink-0 overflow-hidden rounded-[var(--radius)] border border-white/40 bg-white p-2 shadow-[var(--shadow-soft)] md:max-w-[240px]">
             <Image
               src="/globe.svg"
               alt={t('Gather Kitchen')}
               width={240}
               height={240}
-              className="relative mx-auto w-full rounded-xl object-contain shadow-lg"
+              className="relative mx-auto w-full rounded-[calc(var(--radius)/1.5)] object-contain"
               sizes="(max-width: 768px) 60vw, 240px"
               priority
             />
@@ -50,10 +49,10 @@ export default async function HomePage() {
       <section className="space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-500">
+            <p className="text-base font-semibold text-[#0b4a8b]">
               {t('Open now')}
             </p>
-            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">
               {t('Windows accepting orders today')}
             </h2>
           </div>
@@ -66,17 +65,17 @@ export default async function HomePage() {
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {openEvents.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-8 text-center text-base text-slate-600">
+            <div className="rounded-[var(--radius)] border border-dashed border-slate-400 bg-white px-5 py-6 text-center text-base text-slate-700">
               {t('No ordering windows are open right now. Check the calendar for the next pickup.')}
             </div>
           )}
           {openEvents.map((event) => (
             <article
               key={event.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-sm"
+              className="flex flex-col justify-between gap-4 rounded-[var(--radius)] border border-slate-300 bg-white px-5 py-5 shadow-sm"
             >
               <div className="space-y-2">
-                <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
+                <span className="inline-flex items-center rounded-[var(--radius)] bg-emerald-100 px-3 py-1 text-base font-semibold text-emerald-800">
                   {t('Open for orders')}
                 </span>
                 <h3 className="text-xl font-semibold text-slate-900">{event.name}</h3>
@@ -106,7 +105,7 @@ export default async function HomePage() {
                 className={buttonClasses({
                   variant: 'primary',
                   size: 'md',
-                  className: 'w-full justify-center rounded-full',
+                  className: 'w-full justify-center sm:w-auto',
                 })}
               >
                 {t('Build this order')}
@@ -117,21 +116,21 @@ export default async function HomePage() {
       </section>
 
       <section className="space-y-5">
-        <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+        <h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">
           {t('Upcoming pickup windows')}
         </h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {upcomingEvents.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-6 text-center text-base text-slate-600">
+            <div className="rounded-[var(--radius)] border border-dashed border-slate-400 bg-white px-5 py-5 text-center text-base text-slate-700">
               {t("We'll publish the next ordering window soon. Check back later today.")}
             </div>
           )}
           {upcomingEvents.map((event) => (
             <article
               key={event.id}
-              className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm"
+              className="rounded-[var(--radius)] border border-slate-300 bg-white px-5 py-5 shadow-sm"
             >
-              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">
+              <p className="text-base font-semibold text-slate-600">
                 {formatTz(event.start_at, 'eeee, MMM d', locale)}
               </p>
               <h3 className="mt-1 text-lg font-semibold text-slate-900">{event.name}</h3>
@@ -160,12 +159,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-6">
-        <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+      <section className="rounded-[var(--radius)] border border-slate-300 bg-[var(--surface-warm)] px-5 py-5 shadow-sm sm:px-6">
+        <h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">
           {t('How group ordering works')}
         </h2>
-        <div className="mt-5 grid gap-4 text-base text-slate-700 sm:grid-cols-3">
-          <div className="rounded-2xl bg-slate-50 px-4 py-4">
+        <div className="mt-4 grid gap-3 text-base text-slate-800 sm:grid-cols-3">
+          <div className="rounded-[var(--radius)] border border-slate-200 bg-white px-4 py-4">
             <p className="text-lg font-semibold text-slate-900">{t('1. Pick a window')}</p>
             <p className="mt-2">
               {t(
@@ -173,7 +172,7 @@ export default async function HomePage() {
               )}
             </p>
           </div>
-          <div className="rounded-2xl bg-slate-50 px-4 py-4">
+          <div className="rounded-[var(--radius)] border border-slate-200 bg-white px-4 py-4">
             <p className="text-lg font-semibold text-slate-900">{t('2. Choose your dishes')}</p>
             <p className="mt-2">
               {t(
@@ -181,7 +180,7 @@ export default async function HomePage() {
               )}
             </p>
           </div>
-          <div className="rounded-2xl bg-slate-50 px-4 py-4">
+          <div className="rounded-[var(--radius)] border border-slate-200 bg-white px-4 py-4">
             <p className="text-lg font-semibold text-slate-900">{t('3. Pick up on time')}</p>
             <p className="mt-2">
               {t(

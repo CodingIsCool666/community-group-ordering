@@ -2,12 +2,18 @@
   "name": "group-ordering-app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx scripts/seed-menu.ts",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "verify": "npm run lint && npm run typecheck && npm run test:unit",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -19,19 +25,19 @@
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "dotenv": "^17.2.3",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^5.2.3",
     "lucide-react": "^0.545.0",
-    "next": "15.5.9",
+    "next": "15.5.23",
     "papaparse": "^5.5.3",
     "react": "19.1.2",
     "react-dom": "19.1.2",
     "react-hook-form": "^7.64.0",
     "resend": "^6.1.2",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.3",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.1",
-    "uuid": "^13.0.0",
-    "yaml": "^2.8.1",
+    "uuid": "^14.0.1",
+    "yaml": "^2.9.0",
     "zod": "^4.1.12",
     "zustand": "^5.0.8"
   },
@@ -45,9 +51,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.9",
+    "eslint-config-next": "15.5.23",
     "tailwindcss": "^4",
     "tsx": "^4.20.6",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "8.5.26",
+    "sharp": "$sharp"
   }
 }
