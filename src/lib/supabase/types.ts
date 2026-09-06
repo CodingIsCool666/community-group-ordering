@@ -174,6 +174,7 @@ export type Database = {
           cancel_token: string | null;
           cancel_requested_at: string | null;
           cancelled_at: string | null;
+          share_with_group: boolean;
           created_at: string;
         };
         Insert: {
@@ -192,6 +193,7 @@ export type Database = {
           cancel_token?: string | null;
           cancel_requested_at?: string | null;
           cancelled_at?: string | null;
+          share_with_group?: boolean;
           created_at?: string;
         };
         Update: {
@@ -210,6 +212,7 @@ export type Database = {
           cancel_token?: string | null;
           cancel_requested_at?: string | null;
           cancelled_at?: string | null;
+          share_with_group?: boolean;
           created_at?: string;
         };
       };

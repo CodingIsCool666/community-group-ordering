@@ -10,7 +10,12 @@ import {
 } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { OrderEvent } from '@/lib/events';
-import { formatForDateTimeInput, formatWindowRange } from '@/lib/time';
+import { buildGroupUpdateMessage } from '@/lib/group-activity';
+import {
+  formatForDateTimeInput,
+  formatTz,
+  formatWindowRange,
+} from '@/lib/time';
 import {
   deleteEventFormAction,
   setEventStatusAction,
@@ -34,6 +39,76 @@ const statusStyles: Record<OrderEvent['status'], string> = {
 
 const toLocalInputValue = (iso: string) =>
   iso ? formatForDateTimeInput(iso) : '';
+
+type CopyState = 'idle' | 'loading' | 'copied' | 'error';
+
+type GroupActivitySummary = {
+  eventId: string;
+  eventName: string;
+  orderCount: number;
+  dishCount: number;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isValidCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+const getActivitySummary = (
+  payload: unknown,
+  expectedEventId: string,
+): GroupActivitySummary | null => {
+  if (!isRecord(payload) || !isRecord(payload.data)) return null;
+
+  const { eventId, eventName, orderCount, dishCount } = payload.data;
+  if (
+    eventId !== expectedEventId ||
+    typeof eventName !== 'string' ||
+    eventName.trim().length === 0 ||
+    !isValidCount(orderCount) ||
+    !isValidCount(dishCount)
+  ) {
+    return null;
+  }
+
+  return { eventId, eventName, orderCount, dishCount };
+};
+
+const copyText = async (value: string) => {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // Some browsers expose Clipboard API but block it; use the legacy fallback.
+    }
+  }
+
+  const textarea = document.createElement('textarea');
+  const previouslyFocused = document.activeElement;
+  textarea.value = value;
+  textarea.readOnly = true;
+  textarea.setAttribute('aria-hidden', 'true');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-9999px';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+
+  try {
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, value.length);
+    if (!document.execCommand('copy')) {
+      throw new Error('Copy command failed');
+    }
+  } finally {
+    textarea.remove();
+    if (previouslyFocused instanceof HTMLElement) {
+      previouslyFocused.focus();
+    }
+  }
+};
 
 const SaveButton = ({
   idleLabel,
@@ -104,6 +179,7 @@ export default function EventRow({ event, templateActive = false }: EventRowProp
   );
   const [feedback, setFeedback] = useState<EventUpdateState>({});
   const [editing, setEditing] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>('idle');
   const statusLabel =
     event.status === 'OPEN'
       ? t('Open')
@@ -159,6 +235,52 @@ export default function EventRow({ event, templateActive = false }: EventRowProp
       formEvent.preventDefault();
     }
   };
+
+  const copyGroupUpdate = async () => {
+    setCopyState('loading');
+
+    try {
+      const response = await fetch(`/api/events/${event.id}/activity`, {
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        throw new Error('Unable to load group activity');
+      }
+
+      const activity = getActivitySummary(await response.json(), event.id);
+      if (!activity) {
+        throw new Error('Invalid group activity response');
+      }
+
+      const message = buildGroupUpdateMessage({
+        eventName: activity.eventName,
+        orderCount: activity.orderCount,
+        dishCount: activity.dishCount,
+        deadlineLabel: formatTz(event.end_at, 'MMM d h:mma', locale),
+        englishDeadlineLabel: formatTz(event.end_at, 'MMM d h:mma', 'en'),
+        menuUrl: `${window.location.origin}/menu?event=${encodeURIComponent(event.id)}`,
+        locale,
+      });
+      await copyText(message);
+      setCopyState('copied');
+    } catch {
+      setCopyState('error');
+    }
+  };
+
+  const copyButtonLabel =
+    copyState === 'loading'
+      ? t('Copying...')
+      : copyState === 'copied'
+        ? t('Copied')
+        : t('Copy group update');
+
+  const copyFeedback =
+    copyState === 'copied'
+      ? t('Copied')
+      : copyState === 'error'
+        ? t('Copy failed. Try again.')
+        : '';
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
@@ -257,6 +379,32 @@ export default function EventRow({ event, templateActive = false }: EventRowProp
           'Status changes move automatically when the order or pickup window begins and ends. Use the controls above for special cases.',
         )}
       </p>
+
+      {event.status === 'OPEN' && (
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={copyGroupUpdate}
+            disabled={copyState === 'loading'}
+            aria-busy={copyState === 'loading'}
+            aria-describedby={fieldId('copy-feedback')}
+            className="min-h-11 w-full rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-65 sm:w-auto"
+          >
+            {copyButtonLabel}
+          </button>
+          <p
+            id={fieldId('copy-feedback')}
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className={`mt-2 min-h-5 text-sm font-medium ${
+              copyState === 'error' ? 'text-red-700' : 'text-emerald-700'
+            }`}
+          >
+            {copyFeedback}
+          </p>
+        </div>
+      )}
 
       {feedback?.error && (
         <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-red-600">

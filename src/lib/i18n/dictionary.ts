@@ -1542,5 +1542,155 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "目前無法載入您的訂單。請稍後再試。",
     "zh-Hans": "目前无法载入您的订单。请稍后再试。",
   },
+  "The group is ordering": {
+    en: "The group is ordering",
+    "zh-Hant": "大家都在點餐",
+    "zh-Hans": "大家都在点餐",
+  },
+  "See what everyone ordered": {
+    en: "See what everyone ordered",
+    "zh-Hant": "看看大家點了什麼",
+    "zh-Hans": "看看大家点了什么",
+  },
+  "{{count}} ordered already": {
+    en: "{{count}} ordered already",
+    "zh-Hant": "已有 {{count}} 份",
+    "zh-Hans": "已有 {{count}} 份",
+  },
+  "{{name}} ordered": {
+    en: "{{name}} ordered",
+    "zh-Hant": "{{name}} 點了",
+    "zh-Hans": "{{name}} 点了",
+  },
+  "Show my first name and dishes to the group": {
+    en: "Show my first name and dishes to the group",
+    "zh-Hant": "向群組顯示我的名字和餐點",
+    "zh-Hans": "向群组显示我的名字和餐点",
+  },
+  "Your contact details, notes, and allergies always stay private.": {
+    en: "Your contact details, notes, and allergies always stay private.",
+    "zh-Hant": "您的聯絡資料、備註和過敏資訊一律不會公開。",
+    "zh-Hans": "您的联系资料、备注和过敏信息一律不会公开。",
+  },
+  "Copy group update": {
+    en: "Copy group update",
+    "zh-Hant": "複製群組訂餐通知",
+    "zh-Hans": "复制群组订餐通知",
+  },
+  "Copying...": {
+    en: "Copying...",
+    "zh-Hant": "正在複製…",
+    "zh-Hans": "正在复制…",
+  },
+  "Copy failed. Try again.": {
+    en: "Copy failed. Try again.",
+    "zh-Hant": "複製失敗，請再試一次。",
+    "zh-Hans": "复制失败，请再试一次。",
+  },
+  "Popular": {
+    en: "Popular",
+    "zh-Hant": "熱門",
+    "zh-Hans": "热门",
+  },
+  "Group orders": {
+    en: "Group orders",
+    "zh-Hant": "大家的訂單",
+    "zh-Hans": "大家的订单",
+  },
+  "{{orders}} group orders · {{dishes}} dishes": {
+    en: "{{orders}} group orders · {{dishes}} dishes",
+    "zh-Hant": "{{orders}} 張訂單 · {{dishes}} 份餐點",
+    "zh-Hans": "{{orders}} 张订单 · {{dishes}} 份餐点",
+  },
+  "Orders are coming in for this pickup.": {
+    en: "Orders are coming in for this pickup.",
+    "zh-Hant": "這個取餐時段正陸續有人下單。",
+    "zh-Hans": "这个取餐时段正陆续有人下单。",
+  },
+  "View all {{count}} shared orders": {
+    en: "View all {{count}} shared orders",
+    "zh-Hant": "查看 {{count}} 張分享的訂單",
+    "zh-Hans": "查看 {{count}} 张分享的订单",
+  },
+  "No shared orders yet": {
+    en: "No shared orders yet",
+    "zh-Hant": "還沒有分享的訂單",
+    "zh-Hans": "还没有分享的订单",
+  },
+  "Be the first to share what you ordered.": {
+    en: "Be the first to share what you ordered.",
+    "zh-Hant": "成為第一位分享餐點的人。",
+    "zh-Hans": "成为第一位分享餐点的人。",
+  },
+  "First names and dishes only.": {
+    en: "First names and dishes only.",
+    "zh-Hant": "只會顯示名字和餐點。",
+    "zh-Hans": "只会显示名字和餐点。",
+  },
+  "Group activity updates automatically.": {
+    en: "Group activity updates automatically.",
+    "zh-Hant": "群組訂餐動態會自動更新。",
+    "zh-Hans": "群组订餐动态会自动更新。",
+  },
+  "Unable to load group activity.": {
+    en: "Unable to load group activity.",
+    "zh-Hant": "目前無法載入群組訂餐動態。",
+    "zh-Hans": "目前无法载入群组订餐动态。",
+  },
+  "Guest": {
+    en: "Guest",
+    "zh-Hant": "團體成員",
+    "zh-Hans": "团体成员",
+  },
+  "{{event}} has {{orders}} group orders ({{dishes}} dishes).": {
+    en: "{{event}} has {{orders}} group orders ({{dishes}} dishes).",
+    "zh-Hant": "{{event}} 已有 {{orders}} 張團體訂單（共 {{dishes}} 份餐點）。",
+    "zh-Hans": "{{event}} 已有 {{orders}} 张团体订单（共 {{dishes}} 份餐点）。",
+  },
+  "{{event}} is open for ordering.": {
+    en: "{{event}} is open for ordering.",
+    "zh-Hant": "{{event}} 已開放下單。",
+    "zh-Hans": "{{event}} 已开放下单。",
+  },
+  "Order by {{deadline}}: {{url}}": {
+    en: "Order by {{deadline}}: {{url}}",
+    "zh-Hant": "請在 {{deadline}} 前下單：{{url}}",
+    "zh-Hans": "请在 {{deadline}} 前下单：{{url}}",
+  },
+  "Choose an ordering window to see group activity.": {
+    en: "Choose an ordering window to see group activity.",
+    "zh-Hant": "選擇一個訂餐時段來查看大家的訂餐動態。",
+    "zh-Hans": "选择一个订餐时段来查看大家的订餐动态。",
+  },
+  "Dishes ordered": {
+    en: "Dishes ordered",
+    "zh-Hant": "餐點份數",
+    "zh-Hans": "餐点份数",
+  },
+  "Loading group orders...": {
+    en: "Loading group orders...",
+    "zh-Hant": "正在載入大家的訂單…",
+    "zh-Hans": "正在载入大家的订单…",
+  },
+  "No open ordering window": {
+    en: "No open ordering window",
+    "zh-Hant": "目前沒有開放中的訂餐時段",
+    "zh-Hans": "目前没有开放中的订餐时段",
+  },
+  "Ordering is open. Be the first to share your dishes.": {
+    en: "Ordering is open. Be the first to share your dishes.",
+    "zh-Hant": "訂餐已開放，成為第一位分享餐點的人吧。",
+    "zh-Hans": "订餐已开放，成为第一位分享餐点的人吧。",
+  },
+  "Orders are coming in. Shared dishes will appear here.": {
+    en: "Orders are coming in. Shared dishes will appear here.",
+    "zh-Hant": "大家正陸續下單，分享的餐點會顯示在這裡。",
+    "zh-Hans": "大家正陆续下单，分享的餐点会显示在这里。",
+  },
+  "Updates are temporarily delayed. Showing the latest activity.": {
+    en: "Updates are temporarily delayed. Showing the latest activity.",
+    "zh-Hant": "動態更新暫時延遲，以下是最新資料。",
+    "zh-Hans": "动态更新暂时延迟，以下是最新资料。",
+  },
 
 };

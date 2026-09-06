@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Plus, ShoppingCart, X } from 'lucide-react';
+import { Flame, Minus, Plus, ShoppingCart, UsersRound, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { MenuCategory, MenuItem, MenuOption } from '@/lib/menu';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -21,11 +21,18 @@ import { Dialog } from '@/components/ui/dialog';
 import { HelperText, Label, ErrorText, Textarea } from '@/components/ui/input';
 import { useTranslations } from '@/components/language-provider';
 import MobileFooterBar from '@/components/layout/MobileFooterBar';
+import { GroupActivityPreview } from '@/components/group-activity/group-activity-preview';
+import { useGroupActivity } from '@/components/group-activity/use-group-activity';
+import {
+  getPopularItemIds,
+  type PublicGroupActivity,
+} from '@/lib/group-activity';
 
 type MenuClientProps = {
   menu: MenuCategory[];
   orderingEnabled: boolean;
   eventId?: string | null;
+  initialActivity?: PublicGroupActivity | null;
 };
 
 type ComposerState = {
@@ -129,12 +136,16 @@ const MenuItemCard = ({
   item,
   categoryName,
   orderingEnabled,
+  orderedCount,
+  popular,
   onSelect,
   t,
 }: {
   item: MenuItem;
   categoryName: string;
   orderingEnabled: boolean;
+  orderedCount: number;
+  popular: boolean;
   onSelect: () => void;
   t: Translator;
 }) => {
@@ -171,6 +182,24 @@ const MenuItemCard = ({
             <h3 className="text-base font-semibold leading-snug text-slate-900 sm:text-lg sm:leading-snug">
               {item.name}
             </h3>
+            {orderedCount > 0 ? (
+              <span
+                className={cn(
+                  'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold',
+                  popular
+                    ? 'border-amber-300 bg-amber-100 text-amber-900'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-800',
+                )}
+              >
+                {popular ? (
+                  <Flame className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <UsersRound className="h-4 w-4" aria-hidden="true" />
+                )}
+                {popular ? `${t('Popular')} · ` : ''}
+                {t('{{count}} ordered already', { count: orderedCount })}
+              </span>
+            ) : null}
             {item.description ? (
               <p className="line-clamp-2 text-base leading-snug text-slate-600 sm:line-clamp-none sm:leading-relaxed">
                 {item.description}
@@ -739,7 +768,12 @@ const CartBar = ({
   );
 };
 
-export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) => {
+export const MenuClient = ({
+  menu,
+  orderingEnabled,
+  eventId,
+  initialActivity,
+}: MenuClientProps) => {
   const [composer, setComposer] = useState<ComposerState>(null);
   const [cartSheetOpen, setCartSheetOpen] = useState(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -749,6 +783,7 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
     getScopedCartLines(store, eventId),
   );
   const scopeEvent = useCartStore((store) => store.scopeEvent);
+  const activity = useGroupActivity(eventId, initialActivity);
 
   const subtotal = useMemo(
     () => calculateCartSubtotal(menu, { lines }),
@@ -765,6 +800,10 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
   );
 
   const hasItems = categories.some((category) => category.items.length > 0);
+  const popularItemIds = useMemo(
+    () => new Set(activity ? getPopularItemIds(activity, 3) : []),
+    [activity],
+  );
 
   useEffect(() => {
     scopeEvent(eventId ?? null);
@@ -852,6 +891,9 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
         <div className={cn('space-y-8', showCartBar && 'pb-36')}>
           {hasItems ? (
             <>
+              {orderingEnabled && eventId && activity ? (
+                <GroupActivityPreview activity={activity} eventId={eventId} />
+              ) : null}
               <nav
                 aria-label={t('Categories')}
                 className="sticky top-[72px] z-20 -mx-4 border-y border-slate-200 bg-[var(--bg)] px-4 py-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
@@ -893,6 +935,8 @@ export const MenuClient = ({ menu, orderingEnabled, eventId }: MenuClientProps) 
                           item={item}
                           categoryName={category.name}
                           orderingEnabled={orderingEnabled}
+                          orderedCount={activity?.itemCounts[item.id]?.quantity ?? 0}
+                          popular={popularItemIds.has(item.id)}
                           onSelect={() => handleItemSelect(item, category.name)}
                           t={t}
                         />

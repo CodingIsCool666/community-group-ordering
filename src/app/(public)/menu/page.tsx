@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { MenuClient } from '@/components/menu/menu-client';
 import { fetchMenuCached, getActiveMenu } from '@/lib/menu';
 import { fetchOpenEventOrNullCached, fetchEventById } from '@/lib/events';
+import { fetchPublicGroupActivityForEvent } from '@/lib/group-activity-service';
 import { formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
@@ -39,6 +40,18 @@ const loadRequestedEventSafely = async (eventId: string) => {
   }
 };
 
+const loadGroupActivitySafely = async (
+  event: Awaited<ReturnType<typeof fetchOpenEventOrNullCached>>,
+) => {
+  if (!event) return null;
+  try {
+    return await fetchPublicGroupActivityForEvent(event.id);
+  } catch (error) {
+    logMenuLoadError('Unable to load group activity.', error);
+    return null;
+  }
+};
+
 export default async function MenuPage({
   searchParams,
 }: {
@@ -60,6 +73,7 @@ export default async function MenuPage({
     event = await loadOpenEventSafely();
   }
   const activeMenu = getActiveMenu(menu);
+  const initialActivity = await loadGroupActivitySafely(event);
 
   return (
     <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-6 px-4 pt-8 pt-[env(safe-area-inset-top)] pb-[calc(var(--footer-h,64px)+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
@@ -122,6 +136,7 @@ export default async function MenuPage({
               menu={activeMenu}
               orderingEnabled={Boolean(event)}
               eventId={event?.id}
+              initialActivity={initialActivity}
             />
           </div>
         ) : (

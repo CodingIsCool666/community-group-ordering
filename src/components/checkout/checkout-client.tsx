@@ -23,6 +23,7 @@ type CheckoutFormValues = {
   customer_email: string;
   customer_phone?: string;
   notes?: string;
+  share_with_group: boolean;
 };
 
 type CheckoutClientProps = {
@@ -111,6 +112,7 @@ export const CheckoutClient = ({
       customer_email: '',
       customer_phone: '',
       notes: '',
+      share_with_group: true,
     },
   });
 
@@ -137,6 +139,7 @@ export const CheckoutClient = ({
         customer_email: values.customer_email.trim(),
         customer_phone: trimmedPhone ? trimmedPhone : undefined,
         notes: trimmedNotes ? trimmedNotes : undefined,
+        share_with_group: values.share_with_group,
         items: submissionLines.map((line) => ({
           item_id: line.itemId,
           qty: line.quantity,
@@ -274,6 +277,29 @@ export const CheckoutClient = ({
                 {...register('notes')}
               />
               <HelperText>{t('Optional. 280 characters max.')}</HelperText>
+            </div>
+            <div className="md:col-span-2">
+              <label
+                htmlFor="share_with_group"
+                className="flex min-h-14 cursor-pointer items-start gap-3 rounded-[calc(var(--radius)/1.4)] border border-emerald-200 bg-emerald-50 px-4 py-3 text-left"
+              >
+                <input
+                  id="share_with_group"
+                  type="checkbox"
+                  className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-emerald-700"
+                  {...register('share_with_group')}
+                />
+                <span className="space-y-1">
+                  <span className="block text-base font-semibold text-slate-900">
+                    {t('Show my first name and dishes to the group')}
+                  </span>
+                  <span className="block text-sm leading-relaxed text-slate-600">
+                    {t(
+                      'Your contact details, notes, and allergies always stay private.',
+                    )}
+                  </span>
+                </span>
+              </label>
             </div>
           </div>
           {error && (

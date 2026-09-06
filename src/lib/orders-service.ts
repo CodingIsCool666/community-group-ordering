@@ -42,6 +42,7 @@ const createOrderSchema = z.object({
     z.string().min(7, 'Enter a phone number with at least 7 digits.'),
   ),
   notes: trimOptional(z.string()),
+  share_with_group: z.boolean().default(false),
 });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
@@ -81,6 +82,19 @@ const raiseSupabaseError = (error: unknown, fallback: string) => {
     if (message) throw new Error(message);
   }
   throw new Error(fallback);
+};
+
+const isMissingShareWithGroupColumnError = (error: unknown) => {
+  if (!error || typeof error !== 'object') return false;
+  const record = error as { code?: string; message?: string };
+  const message = (record.message ?? '').toLowerCase();
+  return (
+    message.includes('share_with_group') &&
+    (record.code === 'PGRST204' ||
+      record.code === '42703' ||
+      message.includes('column') ||
+      message.includes('schema cache'))
+  );
 };
 
 const PICKUP_CODE_LENGTH = 3;
@@ -238,7 +252,7 @@ export const createOrder = async (input: CreateOrderInput) => {
 
   for (let attempt = 0; attempt < 10 && !orderInserted; attempt += 1) {
     pickupCode = await getNextPickupCodeForEvent(supabase, payload.event_id);
-    const orderInsert: Database['public']['Tables']['orders']['Insert'] = {
+    const legacyOrderInsert: Database['public']['Tables']['orders']['Insert'] = {
       id: orderId,
       event_id: payload.event_id,
       customer_name: payload.customer_name,
@@ -253,10 +267,21 @@ export const createOrder = async (input: CreateOrderInput) => {
       pickup_code: pickupCode,
       cancel_token: cancelToken,
     };
+    const orderInsert: Database['public']['Tables']['orders']['Insert'] = {
+      ...legacyOrderInsert,
+      share_with_group: payload.share_with_group,
+    };
 
-    const { error: insertOrderError } = await supabase
+    let { error: insertOrderError } = await supabase
       .from('orders')
       .insert(orderInsert);
+    if (isMissingShareWithGroupColumnError(insertOrderError)) {
+      // Keep checkout available while the database migration and PostgREST
+      // schema cache roll out. Historical/legacy rows remain private by default.
+      ({ error: insertOrderError } = await supabase
+        .from('orders')
+        .insert(legacyOrderInsert));
+    }
     if (!insertOrderError) {
       orderInserted = true;
     } else if (
