@@ -9,6 +9,7 @@ import {
   processConfirmRequest,
 } from '@/app/api/cancel/confirm/route';
 import {
+  buildVerifiedOrderEditDetails,
   OrderStatusConflictError,
   type OrderForCancel,
 } from '@/lib/orders/cancel';
@@ -32,6 +33,9 @@ const baseOrder = {
   pickup_code: '123',
   customer_name: 'Test User',
   customer_email: 'test@example.com',
+  customer_phone: null,
+  notes: null,
+  share_with_group: true,
   total_cents: 2500,
   event_id: 'event-1',
   cancel_requested_at: null,
@@ -57,12 +61,24 @@ const baseSummary = {
   items: [],
 };
 
+const baseEditDetails = {
+  orderId: baseOrder.id,
+  eventId: baseOrder.event_id,
+  customerName: baseOrder.customer_name,
+  customerEmail: baseOrder.customer_email,
+  customerPhone: '',
+  notes: '',
+  shareWithGroup: true,
+  items: [],
+};
+
 const createVerifyDeps = (overrides: Partial<VerifyDeps> = {}): VerifyDeps => ({
   loadOrderForCancel: async () => baseOrder,
   isCancellableStatus: () => true,
   isEventCancellable: () => true,
   doesPickupCodeMatch: () => true,
   buildCancelSummary: () => baseSummary,
+  buildVerifiedOrderEditDetails: () => baseEditDetails,
   checkRateLimit: () => ({ ok: true }),
   getClientIp: () => 'test-ip',
   ...overrides,
@@ -145,6 +161,47 @@ test('verify handler returns summary on success', async () => {
   });
   assert.equal(result.status, 200);
   assert.deepEqual(result.body.data, baseSummary);
+  assert.deepEqual(result.body.edit, baseEditDetails);
+});
+
+test('verified edit details restore modifiers and per-item notes', () => {
+  const details = buildVerifiedOrderEditDetails({
+    ...baseOrder,
+    customer_phone: '555-0100',
+    notes: 'Meet in lobby',
+    order_items: [
+      {
+        id: 'line-1',
+        item_id: '00000000-0000-0000-0000-000000000444',
+        qty: 2,
+        unit_price_cents: 1250,
+        item_name_snapshot: 'Noodles',
+        order_item_options: [
+          {
+            id: 'option-1',
+            option_value_id: '00000000-0000-0000-0000-000000000555',
+            label_snapshot: 'Spice: Hot',
+          },
+          {
+            id: 'note-1',
+            option_value_id: null,
+            label_snapshot: 'Order Note: No cilantro',
+          },
+        ],
+      },
+    ],
+  });
+
+  assert.equal(details.customerPhone, '555-0100');
+  assert.equal(details.notes, 'Meet in lobby');
+  assert.deepEqual(details.items, [
+    {
+      itemId: '00000000-0000-0000-0000-000000000444',
+      quantity: 2,
+      selectedOptionValueIds: ['00000000-0000-0000-0000-000000000555'],
+      note: 'No cilantro',
+    },
+  ]);
 });
 
 test('confirm handler rejects invalid JSON', async () => {

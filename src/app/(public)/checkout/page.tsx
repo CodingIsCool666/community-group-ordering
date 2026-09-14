@@ -16,10 +16,11 @@ import { buttonClasses } from '@/components/ui';
 export default async function CheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ event?: string }>;
+  searchParams: Promise<{ event?: string; editing?: string }>;
 }) {
   const params = await searchParams;
   const requestedEventId = params?.event?.trim();
+  const editingOrder = params?.editing === '1';
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
   const menuPromise = fetchMenuCached();
@@ -30,7 +31,7 @@ export default async function CheckoutPage({
   const [menu, candidate] = await Promise.all([menuPromise, candidatePromise]);
 
   let event = candidate && candidate.status === 'OPEN' ? candidate : null;
-  if (!event) {
+  if (!event && !editingOrder) {
     event = await fetchOpenEventOrNullCached();
   }
 
@@ -128,7 +129,7 @@ export default async function CheckoutPage({
       </section>
       <div className="flex flex-wrap items-center gap-3">
         <Link
-          href={`/menu?event=${encodeURIComponent(event.id)}`}
+          href={`/menu?event=${encodeURIComponent(event.id)}${editingOrder ? '&editing=1' : ''}`}
           className={buttonClasses({
             variant: 'ghost',
             size: 'md',
@@ -147,6 +148,7 @@ export default async function CheckoutPage({
           eventPickupWindow={formatWindowRange(event.pickup_start, event.pickup_end, locale)}
           eventPickupStart={event.pickup_start}
           eventPickupEnd={event.pickup_end}
+          editingOrder={editingOrder}
         />
       </div>
     </main>

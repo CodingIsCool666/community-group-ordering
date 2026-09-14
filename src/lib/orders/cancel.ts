@@ -11,9 +11,12 @@ type OrderEventRow = Database['public']['Tables']['order_events']['Row'];
 
 type OrderItemForCancel = Pick<
   OrderItemRow,
-  'id' | 'qty' | 'unit_price_cents' | 'item_name_snapshot'
+  'id' | 'item_id' | 'qty' | 'unit_price_cents' | 'item_name_snapshot'
 > & {
-  order_item_options: Pick<OrderItemOptionRow, 'id' | 'label_snapshot'>[];
+  order_item_options: Pick<
+    OrderItemOptionRow,
+    'id' | 'option_value_id' | 'label_snapshot'
+  >[];
 };
 
 type EventForCancel = Pick<
@@ -28,6 +31,9 @@ export type OrderForCancel = Pick<
   | 'pickup_code'
   | 'customer_name'
   | 'customer_email'
+  | 'customer_phone'
+  | 'notes'
+  | 'share_with_group'
   | 'total_cents'
   | 'event_id'
   | 'cancel_requested_at'
@@ -91,17 +97,22 @@ export const loadOrderForCancel = async (
         pickup_code,
         customer_name,
         customer_email,
+        customer_phone,
+        notes,
+        share_with_group,
         total_cents,
         event_id,
         cancel_requested_at,
         cancelled_at,
         order_items (
           id,
+          item_id,
           qty,
           unit_price_cents,
           item_name_snapshot,
           order_item_options (
             id,
+            option_value_id,
             label_snapshot
           )
         ),
@@ -170,6 +181,52 @@ export const buildCancelSummary = (
     })),
   };
 };
+
+export type VerifiedOrderEditDetails = {
+  orderId: string;
+  eventId: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  notes: string;
+  shareWithGroup: boolean;
+  items: {
+    itemId: string | null;
+    quantity: number;
+    selectedOptionValueIds: string[];
+    note?: string;
+  }[];
+};
+
+const ORDER_NOTE_PREFIX = 'Order Note: ';
+
+export const buildVerifiedOrderEditDetails = (
+  order: OrderForCancel,
+): VerifiedOrderEditDetails => ({
+  orderId: order.id,
+  eventId: order.event_id ?? '',
+  customerName: order.customer_name ?? '',
+  customerEmail: order.customer_email ?? '',
+  customerPhone: order.customer_phone ?? '',
+  notes: order.notes ?? '',
+  shareWithGroup: order.share_with_group ?? false,
+  items: (order.order_items ?? []).map((item) => {
+    const options = item.order_item_options ?? [];
+    const note = options.find(
+      (option) =>
+        !option.option_value_id &&
+        option.label_snapshot.startsWith(ORDER_NOTE_PREFIX),
+    );
+    return {
+      itemId: item.item_id,
+      quantity: item.qty ?? 0,
+      selectedOptionValueIds: options
+        .map((option) => option.option_value_id)
+        .filter((value): value is string => Boolean(value)),
+      note: note?.label_snapshot.slice(ORDER_NOTE_PREFIX.length) || undefined,
+    };
+  }),
+});
 
 export class OrderStatusConflictError extends Error {
   constructor() {

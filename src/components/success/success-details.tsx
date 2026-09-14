@@ -33,6 +33,7 @@ type SuccessDetailsProps = {
   fallbackPickupWindow?: string;
   fallbackPickupStart?: string;
   fallbackPickupEnd?: string;
+  updated?: boolean;
 };
 
 const toICSDate = (iso?: string) => {
@@ -86,6 +87,7 @@ const SuccessDetails = ({
   fallbackPickupWindow,
   fallbackPickupStart,
   fallbackPickupEnd,
+  updated = false,
 }: SuccessDetailsProps) => {
   const t = useTranslations();
   const [summary, setSummary] = useState<StoredOrderSummary | null>(null);
@@ -134,7 +136,7 @@ const SuccessDetails = ({
     <div className="mx-auto flex w-full max-w-screen-sm flex-col space-y-8">
       <section className="card border border-emerald-200 bg-emerald-50/80 text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-600">
-          {t('Order confirmed')}
+          {t(updated ? 'Order updated' : 'Order confirmed')}
         </p>
         <div className="mt-4 flex flex-col items-center gap-3">
           {pickupCode ? (
@@ -262,7 +264,7 @@ const SuccessDetails = ({
           </>
         ) : (
           <p className="text-sm text-slate-600">
-            {t('Order details will arrive by email. Need to edit something? Reach out to the kitchen team.')}
+            {t('Order details will arrive by email. Use the email link if you need to edit or cancel.')}
           </p>
         )}
       </section>

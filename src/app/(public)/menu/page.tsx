@@ -55,10 +55,11 @@ const loadGroupActivitySafely = async (
 export default async function MenuPage({
   searchParams,
 }: {
-  searchParams: Promise<{ event?: string }>;
+  searchParams: Promise<{ event?: string; editing?: string }>;
 }) {
   const params = await searchParams;
   const requestedEventId = params?.event?.trim();
+  const editingOrder = params?.editing === '1';
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
   const [menu, candidate] = await Promise.all([
@@ -69,7 +70,7 @@ export default async function MenuPage({
   ]);
 
   let event = candidate && candidate.status === 'OPEN' ? candidate : null;
-  if (!event) {
+  if (!event && !editingOrder) {
     event = await loadOpenEventSafely();
   }
   const activeMenu = getActiveMenu(menu);
@@ -137,6 +138,7 @@ export default async function MenuPage({
               orderingEnabled={Boolean(event)}
               eventId={event?.id}
               initialActivity={initialActivity}
+              editingOrder={editingOrder}
             />
           </div>
         ) : (

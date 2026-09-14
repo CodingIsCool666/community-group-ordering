@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { CancelOrderSummary } from '@/lib/orders/cancel';
+import type {
+  CancelOrderSummary,
+  VerifiedOrderEditDetails,
+} from '@/lib/orders/cancel';
+import type { MenuCategory } from '@/lib/menu';
+import { buildLineId, type CartLine } from '@/lib/cart';
+import {
+  ORDER_EDIT_SESSION_KEY,
+  type OrderEditSession,
+} from '@/lib/orders/edit-session';
+import { useCartStore } from '@/lib/state/cart-store';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { HelperText, Input, Label } from '@/components/ui/input';
@@ -12,6 +22,7 @@ type Step = 'verify' | 'summary' | 'done';
 
 type CancelClientProps = {
   token: string;
+  menu: MenuCategory[];
 };
 
 const focusElement = (node: HTMLElement | null | undefined) => {
@@ -19,12 +30,55 @@ const focusElement = (node: HTMLElement | null | undefined) => {
   node.focus();
 };
 
-export const CancelClient = ({ token }: CancelClientProps) => {
+const buildEditableCart = (
+  details: VerifiedOrderEditDetails,
+  menu: MenuCategory[],
+): CartLine[] => {
+  const items = new Map(
+    menu.flatMap((category) => category.items ?? []).map((item) => [item.id, item]),
+  );
+  const merged = new Map<string, CartLine>();
+
+  details.items.forEach((line) => {
+    const item = line.itemId ? items.get(line.itemId) : null;
+    if (!item || line.quantity < 1) {
+      throw new Error('An item in this order is no longer available to edit.');
+    }
+    const selections = line.selectedOptionValueIds.map((valueId) => {
+      const option = item.options?.find((candidate) =>
+        candidate.values?.some((value) => value.id === valueId),
+      );
+      if (!option) {
+        throw new Error('An option in this order is no longer available to edit.');
+      }
+      return { optionId: option.id, valueId };
+    });
+    const draft = {
+      itemId: item.id,
+      quantity: line.quantity,
+      note: line.note,
+      selections,
+    };
+    const lineId = buildLineId(draft);
+    const existing = merged.get(lineId);
+    merged.set(lineId, {
+      ...draft,
+      lineId,
+      quantity: (existing?.quantity ?? 0) + line.quantity,
+    });
+  });
+
+  return Array.from(merged.values());
+};
+
+export const CancelClient = ({ token, menu }: CancelClientProps) => {
   const router = useRouter();
   const t = useTranslations();
   const [step, setStep] = useState<Step>('verify');
   const [pickupCode, setPickupCode] = useState('');
   const [summary, setSummary] = useState<CancelOrderSummary | null>(null);
+  const [editDetails, setEditDetails] =
+    useState<VerifiedOrderEditDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -32,13 +86,13 @@ export const CancelClient = ({ token }: CancelClientProps) => {
 
   const codeInputRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
-  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+  const primaryActionRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (step === 'verify') {
       focusElement(codeInputRef.current);
     } else if (step === 'summary') {
-      focusElement(cancelButtonRef.current);
+      focusElement(primaryActionRef.current);
     }
   }, [step]);
 
@@ -71,6 +125,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
         throw new Error(messageKey);
       }
       setSummary(payload.data as CancelOrderSummary);
+      setEditDetails(payload.edit as VerifiedOrderEditDetails);
       setStep('summary');
     } catch (verifyError) {
       const messageKey =
@@ -80,6 +135,47 @@ export const CancelClient = ({ token }: CancelClientProps) => {
       setError(t(messageKey));
     } finally {
       setVerifying(false);
+    }
+  };
+
+  const handleEdit = () => {
+    if (!summary || !editDetails) return;
+    setError(null);
+    try {
+      const lines = buildEditableCart(editDetails, menu);
+      if (!lines.length) {
+        throw new Error('This order has no editable items.');
+      }
+      const session: OrderEditSession = {
+        version: 1,
+        orderId: editDetails.orderId,
+        eventId: editDetails.eventId,
+        token,
+        pickupCode: pickupCode.trim(),
+        customerName: editDetails.customerName,
+        customerEmail: editDetails.customerEmail,
+        customerPhone: editDetails.customerPhone,
+        notes: editDetails.notes,
+        shareWithGroup: editDetails.shareWithGroup,
+        lines,
+        startedAt: Date.now(),
+      };
+      window.sessionStorage.setItem(
+        ORDER_EDIT_SESSION_KEY,
+        JSON.stringify(session),
+      );
+      useCartStore.getState().replaceLines(editDetails.eventId, lines);
+      router.push(
+        `/menu?event=${encodeURIComponent(editDetails.eventId)}&editing=1`,
+      );
+    } catch (editError) {
+      setError(
+        t(
+          editError instanceof Error
+            ? editError.message
+            : 'Unable to edit order.',
+        ),
+      );
     }
   };
 
@@ -98,6 +194,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
         const messageKey = payload?.error ?? 'Unable to cancel order.';
         throw new Error(messageKey);
       }
+      window.sessionStorage.removeItem(ORDER_EDIT_SESSION_KEY);
       setAlreadyCancelled(Boolean(payload?.alreadyCancelled));
       setStep('done');
     } catch (confirmError) {
@@ -120,7 +217,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
               {t('Order summary')}
             </p>
             <h1 className="text-2xl font-semibold text-slate-900">
-              {t('{{name}}, ready to cancel?', { name: summary.customerName })}
+              {t('{{name}}, manage your order', { name: summary.customerName })}
             </h1>
             <p className="text-sm text-slate-600">
               {t('Pickup during {{window}}', { window: summary.pickupWindow })}
@@ -180,7 +277,15 @@ export const CancelClient = ({ token }: CancelClientProps) => {
           )}
           <div className="space-y-2">
             <Button
-              ref={cancelButtonRef}
+              ref={primaryActionRef}
+              type="button"
+              className="w-full justify-center"
+              disabled={confirming}
+              onClick={handleEdit}
+            >
+              {t('Edit this order')}
+            </Button>
+            <Button
               type="button"
               variant="danger"
               className="w-full justify-center"
@@ -196,6 +301,7 @@ export const CancelClient = ({ token }: CancelClientProps) => {
               onClick={() => {
                 setStep('verify');
                 setSummary(null);
+                setEditDetails(null);
               }}
             >
               {t('Keep order')}
@@ -242,13 +348,13 @@ export const CancelClient = ({ token }: CancelClientProps) => {
       <section className="card space-y-4">
         <header className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            {t('Cancel order heading')}
+            {t('Edit or cancel order')}
           </p>
           <h1 className="text-3xl font-semibold text-slate-900">
             {t('Enter your pickup code')}
           </h1>
           <p className="text-sm text-slate-600">
-            {t('We will verify the code before showing your order details.')}
+            {t('We will verify the code before you edit or cancel your order.')}
           </p>
         </header>
         <form className="space-y-4" onSubmit={handleVerify}>

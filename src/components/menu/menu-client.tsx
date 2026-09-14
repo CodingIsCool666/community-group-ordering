@@ -33,6 +33,7 @@ type MenuClientProps = {
   orderingEnabled: boolean;
   eventId?: string | null;
   initialActivity?: PublicGroupActivity | null;
+  editingOrder?: boolean;
 };
 
 type ComposerState = {
@@ -513,6 +514,7 @@ type CartContentProps = {
   onClose?: () => void;
   t: Translator;
   eventId?: string | null;
+  editingOrder?: boolean;
 };
 
 const CartContent = ({
@@ -522,6 +524,7 @@ const CartContent = ({
   onClose,
   t,
   eventId,
+  editingOrder = false,
 }: CartContentProps) => {
   const lines = useCartStore((store) =>
     getScopedCartLines(store, eventId),
@@ -537,7 +540,7 @@ const CartContent = ({
 
   const checkoutDisabled = !orderingEnabled || !lines.length;
   const checkoutHref = eventId
-    ? `/checkout?event=${encodeURIComponent(eventId)}`
+    ? `/checkout?event=${encodeURIComponent(eventId)}${editingOrder ? '&editing=1' : ''}`
     : '/checkout';
 
   const menuIndex = useMemo(() => {
@@ -713,6 +716,7 @@ const CartBar = ({
   onOpenCart,
   t,
   eventId,
+  editingOrder,
 }: {
   subtotal: number;
   linesCount: number;
@@ -720,11 +724,12 @@ const CartBar = ({
   onOpenCart: () => void;
   t: Translator;
   eventId?: string | null;
+  editingOrder?: boolean;
 }) => {
   if (!linesCount) return null;
   const disabled = !orderingEnabled;
   const checkoutHref = eventId
-    ? `/checkout?event=${encodeURIComponent(eventId)}`
+    ? `/checkout?event=${encodeURIComponent(eventId)}${editingOrder ? '&editing=1' : ''}`
     : '/checkout';
   return (
     <MobileFooterBar className="md:hidden">
@@ -773,6 +778,7 @@ export const MenuClient = ({
   orderingEnabled,
   eventId,
   initialActivity,
+  editingOrder = false,
 }: MenuClientProps) => {
   const [composer, setComposer] = useState<ComposerState>(null);
   const [cartSheetOpen, setCartSheetOpen] = useState(false);
@@ -887,6 +893,14 @@ export const MenuClient = ({
   return (
     <>
       <div aria-live="polite" aria-atomic="true" className="sr-only" ref={liveRegionRef} />
+      {editingOrder ? (
+        <section className="mb-6 rounded-[var(--radius)] border border-blue-200 bg-blue-50 px-4 py-4 text-slate-800">
+          <p className="font-semibold">{t('Editing your order')}</p>
+          <p className="mt-1 text-sm text-slate-600">
+            {t('Update the cart, then go to checkout to save your changes.')}
+          </p>
+        </section>
+      ) : null}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className={cn('space-y-8', showCartBar && 'pb-36')}>
           {hasItems ? (
@@ -978,6 +992,7 @@ export const MenuClient = ({
                   layout="drawer"
                   t={t}
                   eventId={eventId}
+                  editingOrder={editingOrder}
                 />
               </Card>
             </div>
@@ -1006,6 +1021,7 @@ export const MenuClient = ({
             onClose={() => setCartSheetOpen(false)}
             t={t}
             eventId={eventId}
+            editingOrder={editingOrder}
           />
         </Dialog>
       )}
@@ -1017,6 +1033,7 @@ export const MenuClient = ({
           onOpenCart={() => setCartSheetOpen(true)}
           t={t}
           eventId={eventId}
+          editingOrder={editingOrder}
         />
       )}
     </>

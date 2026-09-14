@@ -114,7 +114,7 @@ const cleanupSeed = async (record: SeedRecord) => {
   await db.from('order_events').delete().eq('id', record.eventId);
 };
 
-test.describe('Cancel order flow', () => {
+test.describe('Edit or cancel order flow', () => {
   test.skip(!shouldRun, 'Requires PLAYWRIGHT_E2E=true with the dev server running');
   test.skip(!canSeed, 'Requires Supabase service credentials to seed test data');
 
@@ -126,7 +126,7 @@ test.describe('Cancel order flow', () => {
       await page.getByLabel(/Pickup code/i).fill(seed.pickupCode);
       await page.getByRole('button', { name: /Continue/i }).click();
 
-      await expect(page.getByRole('heading', { name: /ready to cancel/i })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /manage your order/i })).toBeVisible();
       await expect(page.getByText(/Order total/i)).toBeVisible();
 
       await page.getByRole('button', { name: /Cancel this order/i }).click();

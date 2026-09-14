@@ -47,9 +47,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "下单后将会收到确认信",
   },
   "3. Pick up on time": {
-    en: "Cancel order",
-    "zh-Hant": "取消訂單",
-    "zh-Hans": "取消订单",
+    en: "Edit or cancel order",
+    "zh-Hant": "修改或取消訂單",
+    "zh-Hans": "修改或取消订单",
   },
   "Build your group order in three quick steps": {
     en: "Note: After ordering, you'll receive a confirmation email.",
@@ -67,9 +67,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "下单后会在 email 里面收到一封确认信与取单号码。",
   },
   "Checkout before the window closes and we'll lock in your pickup time.": {
-    en: "After ordering, you'll receive a confirmation email. To cancel, click the link in the confirmation email.",
-    "zh-Hant": "在確認信裡可隨時取消訂單。",
-    "zh-Hans": "在确认信里可随时取消订单。",
+    en: "After ordering, use the link in your confirmation email to edit or cancel your order.",
+    "zh-Hant": "下單後，可使用確認信中的連結修改或取消訂單。",
+    "zh-Hans": "下单后，可使用确认邮件中的链接修改或取消订单。",
   },
   "Review cart": {
     en: "Review cart",
@@ -1018,9 +1018,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "我们很快会发布下一个下单时段。今天稍晚再回来看看。",
   },
   "We'll send a confirmation with your pickup details. Arrive during the window and skip the line.": {
-    en: "After ordering, you'll receive a confirmation email. To cancel, click the link in the confirmation email.",
-    "zh-Hant": "在確認 email 裡點擊取消訂單的連結即可。",
-    "zh-Hans": "在确认 email 里点击取消订单的链接即可。",
+    en: "After ordering, use the link in your confirmation email to edit or cancel your order.",
+    "zh-Hant": "下單後，可使用確認信中的連結修改或取消訂單。",
+    "zh-Hans": "下单后，可使用确认邮件中的链接修改或取消订单。",
   },
   "Windows accepting orders today": {
     en: "Windows accepting orders today",
@@ -1691,6 +1691,126 @@ export const dictionary: Record<string, TranslationEntry> = {
     en: "Updates are temporarily delayed. Showing the latest activity.",
     "zh-Hant": "動態更新暫時延遲，以下是最新資料。",
     "zh-Hans": "动态更新暂时延迟，以下是最新资料。",
+  },
+  "Edit or cancel order": {
+    en: "Edit or cancel order",
+    "zh-Hant": "修改或取消訂單",
+    "zh-Hans": "修改或取消订单",
+  },
+  "{{name}}, manage your order": {
+    en: "{{name}}, manage your order",
+    "zh-Hant": "{{name}}，管理您的訂單",
+    "zh-Hans": "{{name}}，管理您的订单",
+  },
+  "Edit this order": {
+    en: "Edit this order",
+    "zh-Hant": "修改此訂單",
+    "zh-Hans": "修改此订单",
+  },
+  "We will verify the code before you edit or cancel your order.": {
+    en: "We will verify the code before you edit or cancel your order.",
+    "zh-Hant": "修改或取消訂單前，我們會先驗證取餐代碼。",
+    "zh-Hans": "修改或取消订单前，我们会先验证取餐代码。",
+  },
+  "We could not verify this order link. Please use the latest email.": {
+    en: "We could not verify this order link. Please use the latest email.",
+    "zh-Hant": "無法驗證此訂單連結。請使用最新確認信中的連結。",
+    "zh-Hans": "无法验证此订单链接。请使用最新确认邮件中的链接。",
+  },
+  "This order link may have expired or the order was already removed.": {
+    en: "This order link may have expired or the order was already removed.",
+    "zh-Hant": "此訂單連結可能已失效，或訂單已被移除。",
+    "zh-Hans": "此订单链接可能已失效，或订单已被移除。",
+  },
+  "Order can no longer be changed": {
+    en: "Order can no longer be changed",
+    "zh-Hant": "訂單已無法修改或取消",
+    "zh-Hans": "订单已无法修改或取消",
+  },
+  "An item in this order is no longer available to edit.": {
+    en: "An item in this order is no longer available to edit.",
+    "zh-Hant": "此訂單中有餐點已無法修改，請聯絡廚房團隊。",
+    "zh-Hans": "此订单中有餐点已无法修改，请联系厨房团队。",
+  },
+  "An option in this order is no longer available to edit.": {
+    en: "An option in this order is no longer available to edit.",
+    "zh-Hant": "此訂單中有選項已無法修改，請聯絡廚房團隊。",
+    "zh-Hans": "此订单中有选项已无法修改，请联系厨房团队。",
+  },
+  "This order has no editable items.": {
+    en: "This order has no editable items.",
+    "zh-Hant": "此訂單沒有可修改的餐點。",
+    "zh-Hans": "此订单没有可修改的餐点。",
+  },
+  "Unable to edit order.": {
+    en: "Unable to edit order.",
+    "zh-Hant": "無法修改訂單。",
+    "zh-Hans": "无法修改订单。",
+  },
+  "Editing your order": {
+    en: "Editing your order",
+    "zh-Hant": "正在修改您的訂單",
+    "zh-Hans": "正在修改您的订单",
+  },
+  "Update the cart, then go to checkout to save your changes.": {
+    en: "Update the cart, then go to checkout to save your changes.",
+    "zh-Hant": "調整購物車後，前往結帳頁儲存變更。",
+    "zh-Hans": "调整购物车后，前往结账页保存更改。",
+  },
+  "Your edit session expired. Open the link in your latest email and try again.": {
+    en: "Your edit session expired. Open the link in your latest email and try again.",
+    "zh-Hant": "修改工作階段已失效。請開啟最新確認信中的連結再試一次。",
+    "zh-Hans": "修改会话已失效。请打开最新确认邮件中的链接再试一次。",
+  },
+  "Edit order": {
+    en: "Edit order",
+    "zh-Hant": "修改訂單",
+    "zh-Hans": "修改订单",
+  },
+  "Save changes ({{total}})": {
+    en: "Save changes ({{total}})",
+    "zh-Hant": "儲存變更（{{total}}）",
+    "zh-Hans": "保存更改（{{total}}）",
+  },
+  "Order updated!": {
+    en: "Order updated!",
+    "zh-Hant": "訂單已更新！",
+    "zh-Hans": "订单已更新！",
+  },
+  "Order updated": {
+    en: "Order updated",
+    "zh-Hant": "訂單已更新",
+    "zh-Hans": "订单已更新",
+  },
+  "Order details will arrive by email. Use the email link if you need to edit or cancel.": {
+    en: "Order details will arrive by email. Use the email link if you need to edit or cancel.",
+    "zh-Hant": "訂單詳情將寄到您的電子郵件。如需修改或取消，請使用信中的連結。",
+    "zh-Hans": "订单详情将发送至您的电子邮件。如需修改或取消，请使用邮件中的链接。",
+  },
+  "Choose each option only once.": {
+    en: "Choose each option only once.",
+    "zh-Hant": "每個選項只能選擇一次。",
+    "zh-Hans": "每个选项只能选择一次。",
+  },
+  "A selected menu option is no longer available.": {
+    en: "A selected menu option is no longer available.",
+    "zh-Hant": "所選的菜單選項已無法使用，請重新選擇。",
+    "zh-Hans": "所选的菜单选项已无法使用，请重新选择。",
+  },
+  "Menu item unavailable.": {
+    en: "Menu item unavailable.",
+    "zh-Hant": "此餐點目前無法供應。",
+    "zh-Hans": "此餐点目前无法供应。",
+  },
+  "Check your order details and try again.": {
+    en: "Check your order details and try again.",
+    "zh-Hant": "請檢查訂單內容後再試一次。",
+    "zh-Hans": "请检查订单内容后再试一次。",
+  },
+  "Enter a phone number with at least 7 digits.": {
+    en: "Enter a phone number with at least 7 digits.",
+    "zh-Hant": "請輸入至少 7 位數的電話號碼。",
+    "zh-Hans": "请输入至少 7 位数的电话号码。",
   },
 
 };

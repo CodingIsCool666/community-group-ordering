@@ -175,6 +175,7 @@ export type Database = {
           cancel_requested_at: string | null;
           cancelled_at: string | null;
           share_with_group: boolean;
+          updated_at: string | null;
           created_at: string;
         };
         Insert: {
@@ -194,6 +195,7 @@ export type Database = {
           cancel_requested_at?: string | null;
           cancelled_at?: string | null;
           share_with_group?: boolean;
+          updated_at?: string | null;
           created_at?: string;
         };
         Update: {
@@ -213,6 +215,7 @@ export type Database = {
           cancel_requested_at?: string | null;
           cancelled_at?: string | null;
           share_with_group?: boolean;
+          updated_at?: string | null;
           created_at?: string;
         };
       };
@@ -311,6 +314,23 @@ export type Database = {
           qty: number;
           total_cents: number;
         }[];
+      };
+      replace_order_contents: {
+        Args: {
+          p_order_id: string;
+          p_cancel_token: string;
+          p_customer_name: string;
+          p_customer_email: string;
+          p_customer_phone: string | null;
+          p_notes: string | null;
+          p_share_with_group: boolean;
+          p_subtotal_cents: number;
+          p_fee_cents: number;
+          p_total_cents: number;
+          p_items: Json;
+          p_options: Json;
+        };
+        Returns: undefined;
       };
     };
     Enums: Record<string, never>;

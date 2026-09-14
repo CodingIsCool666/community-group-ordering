@@ -14,6 +14,10 @@ import {
 import { useCartStore } from '@/lib/state/cart-store';
 import { formatCurrency } from '@/lib/utils';
 import { SERVICE_FEE } from '@/lib/config';
+import {
+  ORDER_EDIT_SESSION_KEY,
+  readOrderEditSession,
+} from '@/lib/orders/edit-session';
 import { useTranslations } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea, Label, ErrorText, HelperText } from '@/components/ui/input';
@@ -33,6 +37,7 @@ type CheckoutClientProps = {
   eventPickupWindow: string;
   eventPickupStart: string;
   eventPickupEnd: string;
+  editingOrder?: boolean;
 };
 
 const getLineSelectionLabels = (
@@ -57,6 +62,7 @@ export const CheckoutClient = ({
   eventPickupWindow,
   eventPickupStart,
   eventPickupEnd,
+  editingOrder = false,
 }: CheckoutClientProps) => {
   const router = useRouter();
   const t = useTranslations();
@@ -105,6 +111,7 @@ export const CheckoutClient = ({
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     defaultValues: {
@@ -116,6 +123,22 @@ export const CheckoutClient = ({
     },
   });
 
+  useEffect(() => {
+    if (!editingOrder) return;
+    const session = readOrderEditSession();
+    if (!session || session.eventId !== eventId) {
+      setError(t('Your edit session expired. Open the link in your latest email and try again.'));
+      return;
+    }
+    reset({
+      customer_name: session.customerName,
+      customer_email: session.customerEmail,
+      customer_phone: session.customerPhone,
+      notes: session.notes,
+      share_with_group: session.shareWithGroup,
+    });
+  }, [editingOrder, eventId, reset, t]);
+
   const onSubmit = handleSubmit(async (values) => {
     const scopedState = useCartStore.getState();
     const submissionLines = getScopedCartLines(scopedState, eventId);
@@ -126,6 +149,15 @@ export const CheckoutClient = ({
       if (liveRegionRef.current) {
         liveRegionRef.current.textContent = message;
       }
+      return;
+    }
+    const editSession = editingOrder ? readOrderEditSession() : null;
+    if (editingOrder && (!editSession || editSession.eventId !== eventId)) {
+      const message = t(
+        'Your edit session expired. Open the link in your latest email and try again.',
+      );
+      setError(message);
+      toast.error(message);
       return;
     }
     setError(null);
@@ -149,13 +181,26 @@ export const CheckoutClient = ({
           notes: line.note,
         })),
       };
-      const response = await fetch('/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetch(
+        editSession
+          ? `/api/orders/${encodeURIComponent(editSession.orderId)}`
+          : '/api/orders',
+        {
+          method: editSession ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(
+            editSession
+              ? {
+                  ...requestBody,
+                  token: editSession.token,
+                  pickup_code: editSession.pickupCode,
+                }
+              : requestBody,
+          ),
         },
-        body: JSON.stringify(requestBody),
-      });
+      );
       if (!response.ok) {
         const payload = await response.json();
         throw new Error(payload.error ?? t('Unable to submit order.'));
@@ -178,10 +223,13 @@ export const CheckoutClient = ({
           'gather-order-summary',
           JSON.stringify(summaryPayload),
         );
+        if (editSession) {
+          sessionStorage.removeItem(ORDER_EDIT_SESSION_KEY);
+        }
       }
 
       clear();
-      toast.success(t('Order placed!'));
+      toast.success(t(editSession ? 'Order updated!' : 'Order placed!'));
       const searchParams = new URLSearchParams();
       if (payload.pickupCode) searchParams.set('code', payload.pickupCode);
       if (payload.orderId) searchParams.set('orderId', payload.orderId);
@@ -189,6 +237,7 @@ export const CheckoutClient = ({
       searchParams.set('pickupWindow', eventPickupWindow);
       searchParams.set('pickupStart', eventPickupStart);
       searchParams.set('pickupEnd', eventPickupEnd);
+      if (editSession) searchParams.set('updated', '1');
       const query = searchParams.toString();
       router.push(`/success${query ? `?${query}` : ''}`);
     } catch (err) {
@@ -216,7 +265,7 @@ export const CheckoutClient = ({
         <section className="card space-y-6">
           <header className="space-y-2">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Checkout')}
+              {t(editingOrder ? 'Edit order' : 'Checkout')}
             </p>
             <h2 className="text-2xl font-semibold text-slate-900 leading-snug">
               {eventName}
@@ -325,8 +374,10 @@ export const CheckoutClient = ({
               className="min-w-[220px] justify-center"
             >
               {loading
-                ? t('Submitting...')
-                : t('Place order ({{total}})', { total: formatCurrency(total) })}
+                ? t(editingOrder ? 'Saving...' : 'Submitting...')
+                : editingOrder
+                  ? t('Save changes ({{total}})', { total: formatCurrency(total) })
+                  : t('Place order ({{total}})', { total: formatCurrency(total) })}
             </Button>
           </div>
         </section>
@@ -422,7 +473,9 @@ export const CheckoutClient = ({
             disabled={checkoutDisabled}
             className="w-full justify-center"
           >
-            {loading ? t('Submitting...') : t('Place order')}
+            {loading
+              ? t(editingOrder ? 'Saving...' : 'Submitting...')
+              : t(editingOrder ? 'Save changes' : 'Place order')}
           </Button>
         </div>
       </div>

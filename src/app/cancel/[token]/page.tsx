@@ -6,6 +6,7 @@ import {
 } from '@/lib/orders/cancel';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
+import { fetchMenuCached, getActiveMenu } from '@/lib/menu';
 import { CancelClient } from './cancel-client';
 
 type PageProps = {
@@ -46,7 +47,7 @@ export default async function CancelPage({ params }: PageProps) {
   const { token } = await params;
   const locale = await getRequestLocale();
   const t = createTranslator(locale);
-  const label = t('Cancel order heading');
+  const label = t('Edit or cancel order');
   const backLabel = t('Back to home');
   if (!token) {
     return (
@@ -54,7 +55,7 @@ export default async function CancelPage({ params }: PageProps) {
         label={label}
         backLabel={backLabel}
         title={t('Link expired')}
-        description={t('We could not verify this cancellation link. Please use the latest email.')}
+        description={t('We could not verify this order link. Please use the latest email.')}
       />
     );
   }
@@ -67,7 +68,7 @@ export default async function CancelPage({ params }: PageProps) {
           label={label}
           backLabel={backLabel}
           title={t('Order not found')}
-          description={t('This cancellation link may have expired or the order was already removed.')}
+          description={t('This order link may have expired or the order was already removed.')}
         />
       );
     }
@@ -88,15 +89,17 @@ export default async function CancelPage({ params }: PageProps) {
         <CancelMessage
           label={label}
           backLabel={backLabel}
-          title={t('Order can no longer be cancelled')}
+          title={t('Order can no longer be changed')}
           description={t('Your order is being prepared or ready for pickup. Reach out to the kitchen directly if you need help.')}
         />
       );
     }
 
+    const menu = getActiveMenu(await fetchMenuCached());
+
     return (
       <main className="container mx-auto w-full max-w-screen-sm px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
-        <CancelClient token={token} />
+        <CancelClient token={token} menu={menu} />
       </main>
     );
   } catch (error) {

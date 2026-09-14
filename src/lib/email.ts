@@ -67,11 +67,15 @@ const resolveSiteBaseUrl = () => {
   return 'http://localhost:3000';
 };
 
-const buildCancelUrl = (token: string) => `${resolveSiteBaseUrl()}/cancel/${token}`;
+const buildManageUrl = (token: string) => `${resolveSiteBaseUrl()}/cancel/${token}`;
 
-const renderHtml = (payload: OrderEmailPayload & { cancelUrl: string | null }) => {
-  const preheader =
-    'Your order is confirmed. Pickup code, summary, and cancel link inside.';
+const renderHtml = (
+  payload: OrderEmailPayload & { manageUrl: string | null },
+  updated: boolean,
+) => {
+  const preheader = updated
+    ? 'Your updated order details and edit or cancel link are inside.'
+    : 'Your order is confirmed. Pickup code, summary, and edit or cancel link inside.';
 
   const rows = payload.lines
     .map((line) => {
@@ -91,20 +95,20 @@ const renderHtml = (payload: OrderEmailPayload & { cancelUrl: string | null }) =
   const pickupNote = payload.pickupNote
     ? `<div style="margin-top:16px;padding:12px;border-radius:8px;background:#f1f5f9;"><strong>Pickup note:</strong><br/>${payload.pickupNote}</div>`
     : '';
-  const cancelLink = payload.cancelUrl
-    ? `<p style="margin-top:20px;color:#1f2937;font-size:15px;">取消訂單? <a href="${payload.cancelUrl}" style="color:#0f172a;font-weight:600;">點此取消</a>.</p>`
+  const manageLink = payload.manageUrl
+    ? `<div style="margin-top:20px;padding:16px;border-radius:8px;background:#eff6ff;color:#1f2937;font-size:15px;"><p style="margin:0 0 8px;"><strong>Need to edit or cancel?</strong></p><p style="margin:0 0 12px;">需要修改或取消訂單？</p><a href="${payload.manageUrl}" style="display:inline-block;padding:10px 16px;border-radius:999px;background:#0f172a;color:#ffffff;font-weight:700;text-decoration:none;">Edit / Cancel order · 修改 / 取消訂單</a></div>`
     : '';
 
   return [
     '<!doctype html><html lang="en"><head><meta charset="utf-8" />',
     '<meta name="viewport" content="width=device-width,initial-scale=1" />',
-    '<title>Order confirmed</title></head>',
+    `<title>${updated ? 'Order updated' : 'Order confirmed'}</title></head>`,
     "<body style=\"margin:0;padding:0;background:#f8fafc;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;\">",
     `<span style="display:none!important;visibility:hidden;opacity:0;color:transparent;height:0;width:0;overflow:hidden;">${preheader}</span>`,
     '<div style="padding:24px;">',
     '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:24px;border:1px solid #e2e8f0;">',
     "<p style=\"margin:0 0 4px;font-size:14px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.08em;\">Gather Kitchen</p>",
-    '<h1 style="margin:0 0 16px;font-size:22px;color:#0f172a;">Order confirmed</h1>',
+    `<h1 style="margin:0 0 16px;font-size:22px;color:#0f172a;">${updated ? 'Order updated · 訂單已更新' : 'Order confirmed · 訂單已確認'}</h1>`,
     `<p style="margin:0 0 12px;color:#0f172a;font-size:16px;font-weight:700;">Pickup code: <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#0f172a;color:#ffffff;">${payload.pickupCode}</span></p>`,
     `<p style="margin:0 0 12px;color:#475569;font-size:15px;">Pickup during <strong>${payload.eventPickupWindow}</strong></p>`,
     pickupLocation,
@@ -115,21 +119,25 @@ const renderHtml = (payload: OrderEmailPayload & { cancelUrl: string | null }) =
     `<tr><td style="color:#0f172a;font-weight:700;">Total due at pickup</td><td style="text-align:right;font-weight:700;">${formatCurrency(payload.totalCents)}</td></tr>`,
     '</table>',
     pickupNote,
-    cancelLink,
+    manageLink,
     '</div></div></body></html>',
   ]
     .filter(Boolean)
     .join('');
 };
 
-const renderText = (payload: OrderEmailPayload, cancelUrl: string | null) => {
+const renderText = (
+  payload: OrderEmailPayload,
+  manageUrl: string | null,
+  updated: boolean,
+) => {
   const lines = payload.lines.map((line) => {
     const modifiers = line.modifiers.length ? ` (${line.modifiers.join(', ')})` : '';
     return `- ${line.quantity} x ${line.name}${modifiers} - ${formatCurrency(line.totalCents)}`;
   });
 
   return [
-    `Order confirmed for ${payload.eventTitle}`,
+    `${updated ? 'Order updated' : 'Order confirmed'} for ${payload.eventTitle}`,
     `Pickup code: ${payload.pickupCode}`,
     `Pickup window: ${payload.eventPickupWindow}`,
     payload.pickupLocation ? `Pickup location: ${payload.pickupLocation}` : null,
@@ -140,34 +148,38 @@ const renderText = (payload: OrderEmailPayload, cancelUrl: string | null) => {
     `Subtotal: ${formatCurrency(payload.subtotalCents)}`,
     `Total due at pickup: ${formatCurrency(payload.totalCents)}`,
     payload.pickupNote ? `Pickup note: ${payload.pickupNote}` : null,
-    cancelUrl ? `Need to cancel? ${cancelUrl}` : null,
+    manageUrl ? `Edit or cancel order / 修改或取消訂單: ${manageUrl}` : null,
   ]
     .filter(Boolean)
     .join('\n');
 };
 
-export const sendOrderConfirmationEmail = async (
+const sendOrderReceiptEmail = async (
   payload: OrderEmailPayload,
+  kind: 'confirmed' | 'updated',
 ) => {
   const resend = getResendClient();
   const from = getFromAddress();
   const restaurantRecipient =
     process.env.RESTAURANT_NOTIFICATION_EMAIL ?? from ?? null;
-  const cancelUrl = buildCancelUrl(payload.cancelToken);
+  const manageUrl = buildManageUrl(payload.cancelToken);
+  const updated = kind === 'updated';
+  const customerSubject = `${updated ? 'Order updated' : 'Order confirmed'} for ${payload.eventTitle}`;
+  const restaurantSubject = `${updated ? 'Updated order' : 'New order'} from ${payload.customerName}`;
 
   if (!resend || !from) {
-    console.log('[email] confirmation (stub)', {
+    console.log(`[email] ${kind} (stub)`, {
       to: payload.customerEmail,
-      subject: `Order confirmed for ${payload.eventTitle}`,
+      subject: customerSubject,
       pickupCode: payload.pickupCode,
       pickupLocation: payload.pickupLocation,
-      cancelUrl,
+      manageUrl,
     });
     if (restaurantRecipient) {
       console.log('[email] restaurant summary (stub)', {
         to: restaurantRecipient,
-        subject: `New order from ${payload.customerName}`,
-        cancelUrl,
+        subject: restaurantSubject,
+        manageUrl,
       });
     }
     return;
@@ -177,9 +189,9 @@ export const sendOrderConfirmationEmail = async (
     await resend.emails.send({
       from,
       to: payload.customerEmail,
-      subject: `Order confirmed for ${payload.eventTitle}`,
-      html: renderHtml({ ...payload, cancelUrl }),
-      text: renderText(payload, cancelUrl),
+      subject: customerSubject,
+      html: renderHtml({ ...payload, manageUrl }, updated),
+      text: renderText(payload, manageUrl, updated),
     });
   } catch (error) {
     console.error('[email] failed to send confirmation', error);
@@ -197,14 +209,14 @@ export const sendOrderConfirmationEmail = async (
       await resend.emails.send({
         from,
         to: restaurantRecipient,
-        subject: `New order from ${payload.customerName}`,
+        subject: restaurantSubject,
         text: [
           `Pickup code: ${payload.pickupCode}`,
           payload.pickupLocation ? `Pickup location: ${payload.pickupLocation}` : null,
           `Order total: ${formatCurrency(payload.totalCents)}`,
           `Customer: ${payload.customerName} (${payload.customerEmail})`,
           payload.pickupNote ? `Note: ${payload.pickupNote}` : null,
-          cancelUrl ? `Customer cancel link: ${cancelUrl}` : null,
+          manageUrl ? `Customer edit / cancel link: ${manageUrl}` : null,
           '',
           plainSummary,
         ]
@@ -216,6 +228,13 @@ export const sendOrderConfirmationEmail = async (
     }
   }
 };
+
+export const sendOrderConfirmationEmail = async (
+  payload: OrderEmailPayload,
+) => sendOrderReceiptEmail(payload, 'confirmed');
+
+export const sendOrderUpdateEmail = async (payload: OrderEmailPayload) =>
+  sendOrderReceiptEmail(payload, 'updated');
 
 type OrderCancellationEmailPayload = {
   customerName: string;

@@ -32,11 +32,11 @@ A production-ready Next.js 15 + TypeScript application for restaurant group orde
    RESTAURANT_TZ="America/Chicago"
    ```
    `RESEND_API_KEY`, `EMAIL_FROM`, and `RESTAURANT_NOTIFICATION_EMAIL` are optional; the app logs stubbed emails when they are not supplied.
-4. Create the database schema in Supabase:
+4. Apply every database migration in filename order. For a linked Supabase project:
    ```bash
-   psql "$SUPABASE_CONNECTION_STRING" -f supabase/migrations/0001_initial.sql
+   supabase db push
    ```
-   or paste the migration into the Supabase SQL editor.
+   Alternatively, run each file in `supabase/migrations` through the Supabase SQL editor. Migration `0008_edit_orders.sql` is required for atomic customer order edits.
 5. Seed the sample menu (optional but useful for local testing):
    ```bash
    npm run seed
@@ -61,7 +61,8 @@ category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group
 - `/events`: Public calendar showing OPEN and UPCOMING events.
 - `/menu`: Customer menu with modifier dialogs, cart drawer, and checkout redirect when an event is open.
 - `/checkout`: Validates customer details and places the order via Supabase service role pricing.
-- `/success`: Lightweight confirmation page with pickup code.
+- `/success`: Confirmation page with pickup code for new and updated orders.
+- `/cancel/[token]`: Pickup-code protected order management for editing or cancelling an order.
 - `/admin` + `/admin/events` + `/admin/menu`: Staff tools for events and item visibility.
 - `/admin/menu-import`: YAML/CSV importer with diff summary.
 - `/kitchen`: Tablet-friendly dashboard with realtime updates and aggregate counts.
@@ -93,7 +94,7 @@ category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group
 
 ## Emails
 
-Order confirmations are sent to the customer and mirrored to `RESTAURANT_NOTIFICATION_EMAIL` when Resend credentials are available. Without credentials the app logs stub messages to the server console.
+Order confirmations are sent to the customer and mirrored to `RESTAURANT_NOTIFICATION_EMAIL` when Resend credentials are available. The confirmation link lets the customer edit or cancel while the order remains eligible, and a fresh confirmation is sent after edits. Without credentials the app logs stub messages to the server console.
 
 ## Deployment
 

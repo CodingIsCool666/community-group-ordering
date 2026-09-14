@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { checkRateLimit } from '@/lib/rate-limit';
 import {
   buildCancelSummary,
+  buildVerifiedOrderEditDetails,
   doesPickupCodeMatch,
   isCancellableStatus,
   isEventCancellable,
@@ -36,6 +37,7 @@ const defaultDeps = {
   isEventCancellable,
   doesPickupCodeMatch,
   buildCancelSummary,
+  buildVerifiedOrderEditDetails,
   checkRateLimit,
   getClientIp: defaultGetClientIp,
 };
@@ -74,9 +76,10 @@ export const processVerifyRequest = async (
   }
 
   const summary = deps.buildCancelSummary(order);
+  const editDetails = deps.buildVerifiedOrderEditDetails(order);
   return {
     status: 200,
-    body: { data: summary },
+    body: { data: summary, edit: editDetails },
     summary,
   };
 };

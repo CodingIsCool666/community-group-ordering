@@ -59,6 +59,7 @@ type CartActions = {
   }) => void;
   updateQuantity: (lineId: string, quantity: number) => void;
   removeLine: (lineId: string) => void;
+  replaceLines: (eventId: string, lines: CartLine[]) => void;
   clear: () => void;
 };
 
@@ -116,6 +117,15 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
       const lines = state.lines.filter((line) => line.lineId !== lineId);
       writeScopedLines(state.eventId, lines);
       return { lines };
+    }),
+  replaceLines: (eventId, lines) =>
+    set(() => {
+      writeScopedLines(eventId, lines);
+      return {
+        eventId,
+        hydrated: true,
+        lines,
+      };
     }),
   clear: () =>
     set((state) => {
