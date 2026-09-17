@@ -172,6 +172,29 @@ const CategoryHeader = ({ category }: { category: MenuCategoryRecord }) => {
   );
 };
 
+const MinimumQuantityField = ({ value }: { value?: number | null }) => {
+  const t = useTranslations();
+  return (
+    <label className="space-y-1 text-sm font-semibold text-slate-700">
+      {t('Minimum quantity (optional)')}
+      <input
+        name="min_quantity"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={2147483647}
+        step={1}
+        defaultValue={value ?? ''}
+        placeholder={t('No minimum')}
+        className="w-full rounded-lg border border-slate-200 px-3 py-2 text-base"
+      />
+      <span className="block text-sm font-normal text-slate-500">
+        {t('Leave blank to allow single items. Applies to each selection, including different options.')}
+      </span>
+    </label>
+  );
+};
+
 const ItemCard = ({ item }: { item: MenuItemRecord }) => {
   const t = useTranslations();
   const [editing, setEditing] = useState(false);
@@ -241,6 +264,11 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
                 {t('SKU {{sku}}', { sku: item.sku })}
               </p>
             )}
+            {(item.min_quantity ?? 1) > 1 && (
+              <p className="text-sm text-amber-800">
+                {t('Minimum {{count}} per selection', { count: item.min_quantity! })}
+              </p>
+            )}
           </div>
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -298,6 +326,7 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
               />
             </label>
+            <MinimumQuantityField value={item.min_quantity} />
             <label className="space-y-1 text-sm font-semibold text-slate-700 md:col-span-2">
               {t('Description')}
               <textarea
@@ -409,6 +438,7 @@ const NewItemForm = ({ category }: { category: MenuCategoryRecord }) => {
             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
           />
         </label>
+        <MinimumQuantityField />
         <label className="space-y-1 text-sm font-semibold text-slate-700 md:col-span-2">
           {t('Description')}
           <textarea

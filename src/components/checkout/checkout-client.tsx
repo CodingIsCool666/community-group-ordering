@@ -10,7 +10,9 @@ import {
   calculateCartSubtotal,
   calculateLineTotal,
   getScopedCartLines,
+  findQuantityViolation,
 } from '@/lib/cart';
+import { getMinimumQuantity, MINIMUM_QUANTITY_ERROR } from '@/lib/minimum-quantity';
 import { useCartStore } from '@/lib/state/cart-store';
 import { formatCurrency } from '@/lib/utils';
 import { SERVICE_FEE } from '@/lib/config';
@@ -76,6 +78,7 @@ export const CheckoutClient = ({
     [menu, lines],
   );
   const total = subtotal + SERVICE_FEE;
+  const quantityViolation = findQuantityViolation(menu, lines);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
@@ -142,6 +145,11 @@ export const CheckoutClient = ({
   const onSubmit = handleSubmit(async (values) => {
     const scopedState = useCartStore.getState();
     const submissionLines = getScopedCartLines(scopedState, eventId);
+    const invalidItem = findQuantityViolation(menu, submissionLines);
+    if (invalidItem) {
+      setError(t(MINIMUM_QUANTITY_ERROR, { item: invalidItem.name, minimum: getMinimumQuantity(invalidItem) }));
+      return;
+    }
     if (!submissionLines.length) {
       const message = t('Your cart is empty.');
       setError(message);
@@ -203,7 +211,7 @@ export const CheckoutClient = ({
       );
       if (!response.ok) {
         const payload = await response.json();
-        throw new Error(payload.error ?? t('Unable to submit order.'));
+        throw new Error(t(payload.errorKey ?? payload.error ?? 'Unable to submit order.', payload.errorParams));
       }
       const payload = await response.json();
 
@@ -253,7 +261,7 @@ export const CheckoutClient = ({
     }
   });
 
-  const checkoutDisabled = loading || !lines.length;
+  const checkoutDisabled = loading || !lines.length || Boolean(quantityViolation);
 
   return (
     <>
@@ -351,12 +359,12 @@ export const CheckoutClient = ({
               </label>
             </div>
           </div>
-          {error && (
+          {(error || quantityViolation) && (
             <div
               role="alert"
               className="rounded-[calc(var(--radius)/1.4)] border border-rose-200 bg-rose-50 px-4 py-3 text-base text-rose-700"
             >
-              {error}
+              {error ?? (quantityViolation && t(MINIMUM_QUANTITY_ERROR, { item: quantityViolation.name, minimum: getMinimumQuantity(quantityViolation) }))}
             </div>
           )}
           <div className="hidden items-center justify-between gap-3 border-t border-slate-200 pt-4 lg:flex">

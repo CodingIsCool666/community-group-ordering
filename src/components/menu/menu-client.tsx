@@ -11,6 +11,7 @@ import {
   CartSelection,
   calculateCartSubtotal,
   calculateLineTotal,
+  findQuantityViolation,
   getScopedCartLines,
 } from '@/lib/cart';
 import { useCartStore } from '@/lib/state/cart-store';
@@ -20,7 +21,12 @@ import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { HelperText, Label, ErrorText, Textarea } from '@/components/ui/input';
 import { useTranslations } from '@/components/language-provider';
-import MobileFooterBar from '@/components/layout/MobileFooterBar';
+import { StickyFooterPortal } from '@/components/layout/StickyFooterPortal';
+import {
+  getMinimumQuantity,
+  meetsMinimumQuantity,
+  MINIMUM_QUANTITY_ERROR,
+} from '@/lib/minimum-quantity';
 import { GroupActivityPreview } from '@/components/group-activity/group-activity-preview';
 import { useGroupActivity } from '@/components/group-activity/use-group-activity';
 import {
@@ -150,92 +156,77 @@ const MenuItemCard = ({
   onSelect: () => void;
   t: Translator;
 }) => {
-  const disabled = !orderingEnabled;
+  const minimum = getMinimumQuantity(item);
   return (
-    <Card
-      padding="sm"
-      className="group flex h-full flex-row gap-3 border border-slate-200 transition-transform duration-200 hover:border-slate-300 hover:shadow-[var(--shadow-pop)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--ring)] sm:flex-col sm:gap-5 sm:hover:-translate-y-0.5"
+    <button
+      type="button"
+      onClick={onSelect}
+      disabled={!orderingEnabled}
+      aria-label={t('Choose {{item}}', { item: item.name })}
+      aria-describedby={`${item.id}-price${minimum > 1 ? ` ${item.id}-minimum-preview` : ''}`}
+      className="group flex w-full items-start gap-4 border-b border-slate-200 bg-white py-5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed sm:h-full sm:flex-col-reverse sm:justify-end sm:overflow-hidden sm:rounded-[var(--radius)] sm:border sm:p-4"
     >
-      <div className="w-24 shrink-0 overflow-hidden rounded-[calc(var(--radius)/1.2)] sm:w-full">
-        {item.image_url ? (
-          <div className="relative h-24 w-full overflow-hidden sm:aspect-[4/3] sm:h-auto">
-            <Image
-              src={item.image_url}
-              alt={item.name}
-              fill
-              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-              sizes="(max-width: 640px) 100vw, 640px"
-              priority={false}
-            />
-          </div>
-        ) : (
-          <div className="flex h-24 w-full items-center justify-center rounded-[calc(var(--radius)/1.2)] bg-[var(--muted)] text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 sm:aspect-[4/3] sm:h-auto">
-            {item.name.slice(0, 2)}
-          </div>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <div className="min-w-0 space-y-1 sm:space-y-1.5">
-            <p className="hidden text-sm font-semibold text-slate-500 sm:block sm:text-xs sm:uppercase sm:tracking-[0.2em]">
-              {categoryName}
-            </p>
-            <h3 className="text-base font-semibold leading-snug text-slate-900 sm:text-lg sm:leading-snug">
-              {item.name}
-            </h3>
-            {orderedCount > 0 ? (
-              <span
-                className={cn(
-                  'inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold',
-                  popular
-                    ? 'border-amber-300 bg-amber-100 text-amber-900'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800',
-                )}
-              >
-                {popular ? (
-                  <Flame className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <UsersRound className="h-4 w-4" aria-hidden="true" />
-                )}
-                {popular ? `${t('Popular')} · ` : ''}
-                {t('{{count}} ordered already', { count: orderedCount })}
-              </span>
-            ) : null}
-            {item.description ? (
-              <p className="line-clamp-2 text-base leading-snug text-slate-600 sm:line-clamp-none sm:leading-relaxed">
-                {item.description}
-              </p>
-            ) : null}
-          </div>
-          <span className="self-start rounded-full bg-slate-100 px-3 py-1 text-base font-semibold text-slate-700 sm:self-auto sm:px-4 sm:py-1.5 sm:leading-none">
-            {formatCurrency(item.price_cents)}
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-full">
+        <span className="hidden text-sm text-slate-500 sm:block">
+          {categoryName}
+        </span>
+        <span className="text-base font-semibold leading-snug text-slate-900 sm:text-lg">
+          {item.name}
+        </span>
+        <span id={`${item.id}-price`} className="text-base font-medium text-slate-900">
+          {formatCurrency(item.price_cents)}
+        </span>
+        {item.description ? (
+          <span className="line-clamp-2 text-base leading-snug text-slate-500">
+            {item.description}
           </span>
-        </div>
-        {item.options?.length ? (
-          <HelperText className="text-sm uppercase tracking-[0.14em] text-slate-500 sm:tracking-[0.2em]">
-            {item.options.length === 1
-              ? t('One modifier available')
-              : t('{{count}} modifiers available', { count: item.options.length })}
-          </HelperText>
         ) : null}
-        <div className="mt-auto flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          {!orderingEnabled && (
-            <ErrorText className="text-sm font-semibold uppercase tracking-[0.2em]">
-              {t('Ordering closed')}
-            </ErrorText>
-          )}
-          <Button
-            variant="primary"
-            size="md"
-            className="min-h-11 w-full justify-center sm:w-auto"
-            onClick={onSelect}
-            disabled={disabled}
+        {minimum > 1 ? (
+          <span id={`${item.id}-minimum-preview`} className="text-sm font-medium text-[var(--primary)]">
+            {t('Minimum {{count}} per selection', { count: minimum })}
+          </span>
+        ) : null}
+        {orderedCount > 0 ? (
+          <span
+            className={cn(
+              'inline-flex w-fit items-center gap-1 text-sm font-medium',
+              popular ? 'text-amber-800' : 'text-emerald-800',
+            )}
           >
-            {disabled ? t('Closed') : t('Add')}
-          </Button>
-        </div>
-      </div>
-    </Card>
+            {popular ? (
+              <Flame className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <UsersRound className="h-4 w-4" aria-hidden="true" />
+            )}
+            {popular ? `${t('Popular')} · ` : ''}
+            {t('{{count}} ordered already', { count: orderedCount })}
+          </span>
+        ) : null}
+        {!orderingEnabled ? (
+          <span className="text-sm text-slate-500">{t('Ordering closed')}</span>
+        ) : null}
+      </span>
+      <span className="relative block h-28 w-28 shrink-0 sm:aspect-[4/3] sm:h-auto sm:w-full">
+        {item.image_url ? (
+          <Image
+            src={item.image_url}
+            alt=""
+            fill
+            className="rounded-[var(--radius)] object-cover"
+            sizes="(max-width: 639px) 112px, (max-width: 1023px) 45vw, 320px"
+          />
+        ) : (
+          <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-[var(--radius)] bg-[var(--muted)] text-lg font-medium text-slate-500">
+            {item.name.slice(0, 2)}
+          </span>
+        )}
+        {orderingEnabled ? (
+          <span aria-hidden="true" className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-md group-hover:bg-slate-100">
+            <Plus className="h-5 w-5" />
+          </span>
+        ) : null}
+      </span>
+    </button>
   );
 };
 
@@ -268,7 +259,7 @@ const MenuComposer = ({
   useEffect(() => {
     if (!composer?.item) return;
     setSelectionState(createInitialSelections(composer.item));
-    setQuantity(1);
+    setQuantity(getMinimumQuantity(composer.item));
     setNote('');
   }, [composer]);
 
@@ -285,6 +276,8 @@ const MenuComposer = ({
   }, [item, selectionsList]);
 
   const unitPrice = item ? item.price_cents + modifierTotal : 0;
+  const minimum = item ? getMinimumQuantity(item) : 1;
+  const quantityValid = item ? meetsMinimumQuantity(item, quantity) : false;
   const lineTotal = unitPrice * quantity;
   const selectionSummary = useMemo(() => {
     if (!item) return [];
@@ -318,7 +311,7 @@ const MenuComposer = ({
   };
 
   const handleAdd = () => {
-    if (!valid || !orderingEnabled) return;
+    if (!valid || !quantityValid || !orderingEnabled) return;
     const payload = {
       item,
       quantity,
@@ -336,9 +329,9 @@ const MenuComposer = ({
       open={Boolean(composer)}
       onClose={onClose}
       variant={isDesktop ? 'center' : 'bottom'}
-      title={item.name}
-      description={item.description ?? undefined}
-      className="space-y-4 px-4 pb-5 pt-4 text-sm sm:space-y-5 sm:px-6 sm:pb-6 sm:text-base lg:text-base"
+      title={<span className="block pr-12">{item.name}</span>}
+      description={item.description ? <span className="block pr-12">{item.description}</span> : undefined}
+      className="space-y-4 px-4 pb-5 pt-4 text-base sm:space-y-5 sm:px-6 sm:pb-6"
     >
       <Button
         variant="ghost"
@@ -361,7 +354,12 @@ const MenuComposer = ({
           />
         </div>
       )}
-      <div className="flex flex-col items-start gap-3 rounded-[calc(var(--radius)/1.4)] bg-[var(--muted)] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-4">
+      {minimum > 1 ? (
+        <p id={`${item.id}-minimum`} className="rounded-[var(--radius)] bg-blue-50 px-3 py-3 text-base text-blue-900">
+          {t('Order at least {{count}} of this item per selection.', { count: minimum })}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] bg-slate-50 px-3 py-3">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
             {composer.categoryName}
@@ -375,18 +373,20 @@ const MenuComposer = ({
             variant="outline"
             size="icon"
             aria-label={t('Decrease quantity')}
+            disabled={quantity <= 1}
             onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
           >
             <Minus className="h-4 w-4" />
           </Button>
-          <span className="w-10 text-center text-base font-semibold text-slate-900">
+          <span aria-live="polite" className="min-w-6 text-center text-base font-semibold text-slate-900">
             {quantity}
           </span>
           <Button
             variant="outline"
             size="icon"
             aria-label={t('Increase quantity')}
-            onClick={() => setQuantity((prev) => Math.min(20, prev + 1))}
+            onClick={() => setQuantity((prev) => Math.min(2147483647, prev + 1))}
+            disabled={quantity >= 2147483647}
           >
             <Plus className="h-4 w-4" />
           </Button>
@@ -472,16 +472,20 @@ const MenuComposer = ({
           {t('Optional. We will do our best to accommodate requests.')}
         </HelperText>
       </div>
-      {(!valid || !orderingEnabled) && (
-        <ErrorText className="text-sm">
-          {orderingEnabled
-            ? t('Select required options to continue.')
-            : t('Ordering is closed for this window.')}
-        </ErrorText>
+      {(!valid || !quantityValid || !orderingEnabled) && (
+        <div role="alert">
+          <ErrorText className="text-sm">
+            {!orderingEnabled
+              ? t('Ordering is closed for this window.')
+              : !quantityValid
+                ? t(MINIMUM_QUANTITY_ERROR, { item: item.name, minimum })
+                : t('Select required options to continue.')}
+          </ErrorText>
+        </div>
       )}
       <div
         className={cn(
-          'mt-4 flex flex-col gap-4 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between',
+          'mt-4 flex items-center justify-between gap-4 border-t border-slate-200 pt-4',
           isDesktop
             ? ''
             : 'sticky bottom-0 left-0 right-0 -mx-4 bg-white px-4 py-3 shadow-[var(--shadow-pop)] sm:-mx-6 sm:px-6 sm:py-4',
@@ -497,8 +501,9 @@ const MenuComposer = ({
         </div>
         <Button
           onClick={handleAdd}
-          disabled={!valid || !orderingEnabled}
-          className="w-full flex-1 justify-center sm:w-auto"
+          disabled={!valid || !quantityValid || !orderingEnabled}
+          aria-describedby={minimum > 1 ? `${item.id}-minimum` : undefined}
+          className="flex-1 justify-center"
         >
           {orderingEnabled ? t('Add to cart') : t('Ordering closed')}
         </Button>
@@ -538,7 +543,9 @@ const CartContent = ({
     [menu, lines],
   );
 
-  const checkoutDisabled = !orderingEnabled || !lines.length;
+  const quantityViolation = findQuantityViolation(menu, lines);
+  const itemCount = lines.reduce((count, line) => count + line.quantity, 0);
+  const checkoutDisabled = !orderingEnabled || !lines.length || Boolean(quantityViolation);
   const checkoutHref = eventId
     ? `/checkout?event=${encodeURIComponent(eventId)}${editingOrder ? '&editing=1' : ''}`
     : '/checkout';
@@ -557,12 +564,12 @@ const CartContent = ({
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            {t('Your cart')}
-          </p>
+          {layout === 'drawer' ? (
+            <p className="text-base font-semibold text-slate-900">{t('Your cart')}</p>
+          ) : null}
           <p className="text-base text-slate-500">
             {lines.length
-              ? `${lines.length} ${lines.length === 1 ? t('item') : t('items')}`
+              ? `${itemCount} ${itemCount === 1 ? t('item') : t('items')}`
               : t('Build your order to checkout.')}
           </p>
         </div>
@@ -588,6 +595,7 @@ const CartContent = ({
             if (!item) return null;
             const lineTotal = calculateLineTotal(menu, line);
             const selectionLabels = getLineSelectionLabels(item, line.selections);
+            const minimum = getMinimumQuantity(item);
             return (
               <Card
                 key={line.lineId}
@@ -611,6 +619,11 @@ const CartContent = ({
                         {t('Note: {{text}}', { text: line.note })}
                       </p>
                     )}
+                    {minimum > 1 ? (
+                      <p className={cn('text-sm', line.quantity < minimum ? 'text-rose-700' : 'text-slate-500')}>
+                        {t('Minimum {{count}} per selection', { count: minimum })}
+                      </p>
+                    ) : null}
                   </div>
                   <span className="text-base font-semibold text-slate-900">
                     {formatCurrency(lineTotal)}
@@ -626,7 +639,8 @@ const CartContent = ({
                         variant="outline"
                         size="icon"
                         aria-label={t('Decrease quantity')}
-                        onClick={() => updateQuantity(line.lineId, line.quantity - 1)}
+                        disabled={line.quantity <= minimum}
+                        onClick={() => updateQuantity(line.lineId, Math.max(minimum, line.quantity - 1))}
                       >
                         <Minus className="h-4 w-4" />
                       </Button>
@@ -637,7 +651,8 @@ const CartContent = ({
                         variant="outline"
                         size="icon"
                         aria-label={t('Increase quantity')}
-                        onClick={() => updateQuantity(line.lineId, line.quantity + 1)}
+                        disabled={line.quantity >= 2147483647}
+                        onClick={() => updateQuantity(line.lineId, Math.max(minimum, line.quantity + 1))}
                       >
                         <Plus className="h-4 w-4" />
                       </Button>
@@ -650,7 +665,7 @@ const CartContent = ({
                       variant: 'ghost',
                       size: 'sm',
                       className:
-                        'w-full justify-center border-slate-200 text-slate-600 hover:border-rose-200 hover:text-rose-600 sm:w-auto',
+                        'ml-auto justify-center border-slate-200 text-slate-600 hover:border-rose-200 hover:text-rose-600',
                     })}
                   >
                     {t('Remove')}
@@ -662,6 +677,16 @@ const CartContent = ({
         )}
       </div>
       <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">
+        {quantityViolation ? (
+          <div role="alert">
+            <ErrorText>
+              {t(MINIMUM_QUANTITY_ERROR, {
+                item: quantityViolation.name,
+                minimum: getMinimumQuantity(quantityViolation),
+              })}
+            </ErrorText>
+          </div>
+        ) : null}
         <div className="flex justify-between text-base font-semibold">
           <span className="text-slate-600">{t('Subtotal')}</span>
           <span className="text-slate-900">{formatCurrency(subtotal)}</span>
@@ -687,7 +712,7 @@ const CartContent = ({
               checkoutDisabled && 'pointer-events-none cursor-not-allowed opacity-60',
             )}
           >
-            {checkoutDisabled ? t('Ordering closed') : t('Go to checkout')}
+            {!orderingEnabled ? t('Ordering closed') : t('Go to checkout')}
           </Link>
           {lines.length > 0 && (
             <Button
@@ -712,64 +737,29 @@ const CartContent = ({
 const CartBar = ({
   subtotal,
   linesCount,
-  orderingEnabled,
   onOpenCart,
   t,
-  eventId,
-  editingOrder,
 }: {
   subtotal: number;
   linesCount: number;
-  orderingEnabled: boolean;
   onOpenCart: () => void;
   t: Translator;
-  eventId?: string | null;
-  editingOrder?: boolean;
 }) => {
   if (!linesCount) return null;
-  const disabled = !orderingEnabled;
-  const checkoutHref = eventId
-    ? `/checkout?event=${encodeURIComponent(eventId)}${editingOrder ? '&editing=1' : ''}`
-    : '/checkout';
   return (
-    <MobileFooterBar className="md:hidden">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between text-slate-900 dark:text-white">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-300">
-            {t('Cart total')}
-          </p>
-          <p className="text-xl font-semibold">
-            {formatCurrency(subtotal)}
-          </p>
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:flex-row">
-          <Button
-            variant="subtle"
-            size="sm"
-            onClick={onOpenCart}
-            className="w-full justify-center rounded-full sm:w-auto"
-          >
-            {t('View cart')}
-          </Button>
-          <Link
-            href={disabled ? '#' : checkoutHref}
-            aria-disabled={disabled}
-            tabIndex={disabled ? -1 : undefined}
-            className={cn(
-              buttonClasses({
-                variant: disabled ? 'outline' : 'primary',
-                size: 'md',
-                className: 'w-full justify-center gap-2 rounded-full sm:w-auto',
-              }),
-              disabled && 'pointer-events-none cursor-not-allowed opacity-60',
-            )}
-          >
-            <ShoppingCart className="h-4 w-4" aria-hidden />
-            {t('Checkout')}
-          </Link>
-        </div>
+    <StickyFooterPortal>
+      <div className="app-footer-fixed pointer-events-none flex justify-center px-4 pb-4 pt-2 lg:hidden">
+        <button
+          type="button"
+          onClick={onOpenCart}
+          className="pointer-events-auto flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full bg-slate-900 px-5 py-3 text-base font-semibold text-white shadow-lg transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]"
+        >
+          <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{t('View cart')} · {linesCount}</span>
+          <span className="border-l border-white/30 pl-3">{formatCurrency(subtotal)}</span>
+        </button>
       </div>
-    </MobileFooterBar>
+    </StickyFooterPortal>
   );
 };
 
@@ -822,6 +812,7 @@ export const MenuClient = ({
   }, [isDesktop]);
 
   const showCartBar = !isDesktop && lines.length > 0 && !cartSheetOpen && !composer;
+  const itemCount = lines.reduce((count, line) => count + line.quantity, 0);
 
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
 
@@ -834,12 +825,12 @@ export const MenuClient = ({
     liveRegionRef.current.textContent = t(
       'Cart updated. {{count}} {{itemsLabel}}, subtotal {{total}}.',
       {
-        count: lines.length,
-        itemsLabel: lines.length === 1 ? t('item') : t('items'),
+        count: itemCount,
+        itemsLabel: itemCount === 1 ? t('item') : t('items'),
         total: formatCurrency(subtotal),
       }
     );
-  }, [lines.length, subtotal, t]);
+  }, [lines.length, itemCount, subtotal, t]);
 
   const handleAddLine = ({
     item,
@@ -852,6 +843,7 @@ export const MenuClient = ({
     note?: string;
     selections: CartSelection[];
   }) => {
+    if (!orderingEnabled || !meetsMinimumQuantity(item, quantity)) return;
     const cartState = useCartStore.getState();
     if (!cartState.hydrated || cartState.eventId !== (eventId ?? null)) {
       scopeEvent(eventId ?? null);
@@ -879,15 +871,7 @@ export const MenuClient = ({
   };
 
   const handleItemSelect = (item: MenuItem, categoryName: string) => {
-    if ((item.options ?? []).length > 0) {
-      setComposer({ item, categoryName });
-      return;
-    }
-    handleAddLine({
-      item,
-      quantity: 1,
-      selections: [],
-    });
+    if (orderingEnabled) setComposer({ item, categoryName });
   };
 
   return (
@@ -902,7 +886,7 @@ export const MenuClient = ({
         </section>
       ) : null}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className={cn('space-y-8', showCartBar && 'pb-36')}>
+        <div className={cn('min-w-0 space-y-6', showCartBar && 'pb-20')}>
           {hasItems ? (
             <>
               {orderingEnabled && eventId && activity ? (
@@ -910,16 +894,16 @@ export const MenuClient = ({
               ) : null}
               <nav
                 aria-label={t('Categories')}
-                className="sticky top-[72px] z-20 -mx-4 border-y border-slate-200 bg-[var(--bg)] px-4 py-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
+                className="sticky top-[calc(72px+env(safe-area-inset-top))] z-20 -mx-4 border-b border-slate-200 bg-[var(--bg)] px-4 lg:static lg:mx-0 lg:px-0"
               >
-                <div className="flex flex-wrap gap-2">
+                <div className="flex gap-5 overflow-x-auto overscroll-x-contain py-1">
                   {categories
                     .filter((category) => category.items.length > 0)
                     .map((category) => (
                       <a
                         key={category.id}
                         href={`#category-${category.id}`}
-                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-base font-semibold text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap border-b-2 border-transparent text-base font-semibold text-slate-600 hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
                       >
                         {category.name}
                       </a>
@@ -931,18 +915,18 @@ export const MenuClient = ({
                   key={category.id}
                   id={`category-${category.id}`}
                   aria-labelledby={`category-heading-${category.id}`}
-                  className="scroll-mt-36 space-y-4 sm:scroll-mt-28"
+                  className="scroll-mt-36 space-y-2 lg:scroll-mt-28"
                 >
                   <header className="space-y-1">
-                    <p
+                    <h2
                       id={`category-heading-${category.id}`}
-                      className="text-base font-semibold uppercase tracking-[0.18em] text-slate-500 sm:text-lg sm:tracking-[0.2em]"
+                      className="text-xl font-semibold text-slate-900"
                     >
                       {category.name}
-                    </p>
+                    </h2>
                   </header>
                   {category.items.length ? (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
+                    <div className="grid grid-cols-1 bg-white px-3 sm:grid-cols-2 sm:gap-4 sm:bg-transparent sm:px-0">
                       {category.items.map((item) => (
                         <MenuItemCard
                           key={item.id}
@@ -1028,12 +1012,9 @@ export const MenuClient = ({
       {showCartBar && (
         <CartBar
           subtotal={subtotal}
-          linesCount={lines.length}
-          orderingEnabled={orderingEnabled}
+          linesCount={itemCount}
           onOpenCart={() => setCartSheetOpen(true)}
           t={t}
-          eventId={eventId}
-          editingOrder={editingOrder}
         />
       )}
     </>

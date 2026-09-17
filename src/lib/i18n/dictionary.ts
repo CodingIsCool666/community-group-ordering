@@ -1,6 +1,46 @@
 export type TranslationEntry = Partial<Record<'en' | 'zh-Hant' | 'zh-Hans', string>>;
 
 export const dictionary: Record<string, TranslationEntry> = {
+  "Minimum quantity (optional)": {
+    en: "Minimum quantity (optional)",
+    "zh-Hant": "最低訂購數量（選填）",
+    "zh-Hans": "最低订购数量（选填）",
+  },
+  "No minimum": {
+    en: "No minimum",
+    "zh-Hant": "不設最低數量",
+    "zh-Hans": "不设最低数量",
+  },
+  "Leave blank to allow single items. Applies to each selection, including different options.": {
+    en: "Leave blank to allow single items. Applies to each selection, including different options.",
+    "zh-Hant": "留空即可單件訂購。最低數量適用於每種選項組合，不同選項需分別達到最低數量。",
+    "zh-Hans": "留空即可单件订购。最低数量适用于每种选项组合，不同选项需分别达到最低数量。",
+  },
+  "Enter a whole-number minimum of 1 or more, or leave it blank.": {
+    en: "Enter a whole-number minimum of 1 or more, or leave it blank.",
+    "zh-Hant": "請輸入 1 或以上的整數，或留空。",
+    "zh-Hans": "请输入 1 或以上的整数，或留空。",
+  },
+  "Minimum {{count}} per selection": {
+    en: "Minimum {{count}} per selection",
+    "zh-Hant": "每種選項組合至少訂購 {{count}} 份",
+    "zh-Hans": "每种选项组合至少订购 {{count}} 份",
+  },
+  "Order at least {{count}} of this item per selection.": {
+    en: "Order at least {{count}} of this item per selection.",
+    "zh-Hant": "此餐點每種選項組合至少需訂購 {{count}} 份。",
+    "zh-Hans": "此餐点每种选项组合至少需订购 {{count}} 份。",
+  },
+  "{{item}} requires at least {{minimum}} per selection.": {
+    en: "{{item}} requires at least {{minimum}} per selection.",
+    "zh-Hant": "「{{item}}」每種選項組合至少需訂購 {{minimum}} 份。",
+    "zh-Hans": "“{{item}}”每种选项组合至少需订购 {{minimum}} 份。",
+  },
+  "Choose {{item}}": {
+    en: "Choose {{item}}",
+    "zh-Hant": "選擇{{item}}",
+    "zh-Hans": "选择{{item}}",
+  },
   "1. Pick a window": {
     en: "How to order",
     "zh-Hant": "如何下訂單",

@@ -19,15 +19,7 @@ const fetchMenuCategories = async () => {
         name,
         sort_order,
         menu_items (
-          id,
-          category_id,
-          name,
-          description,
-          price_cents,
-          active,
-          sku,
-          sort_order,
-          image_url
+          *
         )
       `,
       )

@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "verify": "npm run lint && npm run typecheck && npm run test:unit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:menu": "playwright test --config playwright.menu.config.ts"
   },
   "dependencies": {
     "@react-email/render": "^1.3.2",

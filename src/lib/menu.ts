@@ -29,14 +29,7 @@ const MENU_SELECT = `
       name,
       sort_order,
       menu_items (
-        id,
-        name,
-        description,
-        price_cents,
-        sku,
-        image_url,
-        active,
-        sort_order,
+        *,
         item_options (
           id,
           name,

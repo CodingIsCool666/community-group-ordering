@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { MinimumQuantityError } from '@/lib/minimum-quantity';
 import {
   editOrder,
   editOrderSchema,
@@ -73,6 +74,12 @@ export const createEditHandler =
       console.info('[orders] edited', { orderId: id });
       return NextResponse.json(result.body, { status: result.status });
     } catch (error) {
+      if (error instanceof MinimumQuantityError) {
+        return NextResponse.json(
+          { error: error.message, errorKey: error.errorKey, errorParams: error.errorParams },
+          { status: 400 },
+        );
+      }
       if (error instanceof OrderEditConflictError) {
         return NextResponse.json({ error: error.message }, { status: 409 });
       }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createOrder, fetchOrdersForEvent } from '@/lib/orders-service';
 import { isAdminSession, verifyAdminPasscode } from '@/lib/auth';
+import { MinimumQuantityError } from '@/lib/minimum-quantity';
 
 const adminAuthorized = async (request: Request) => {
   if (await isAdminSession()) return true;
@@ -17,6 +18,12 @@ export async function POST(request: Request) {
     const result = await createOrder(body);
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
+    if (error instanceof MinimumQuantityError) {
+      return NextResponse.json(
+        { error: error.message, errorKey: error.errorKey, errorParams: error.errorParams },
+        { status: 400 },
+      );
+    }
     const message =
       error instanceof Error ? error.message : 'Unable to submit order.';
     return NextResponse.json({ error: message }, { status: 400 });

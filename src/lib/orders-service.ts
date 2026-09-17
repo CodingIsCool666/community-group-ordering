@@ -7,6 +7,7 @@ import { sendOrderConfirmationEmail } from './email';
 import { broadcastKitchenEvent } from './realtime';
 import { formatWindowRange } from './time';
 import { syncOrderEventStatuses } from './events';
+import { assertMinimumQuantity } from './minimum-quantity';
 
 type MenuItemRow =
   Database['public']['Tables']['menu_items']['Row'] & {
@@ -181,6 +182,7 @@ export const createOrder = async (input: CreateOrderInput) => {
     if (!item || !item.active) {
       throw new Error('Menu item unavailable.');
     }
+    assertMinimumQuantity(item, line.qty);
     item.item_options?.forEach((option) => {
       const selections = line.selected_option_value_ids.filter((valueId) =>
         option.item_option_values?.some((val) => val.id === valueId),

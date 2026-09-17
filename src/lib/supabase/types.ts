@@ -71,6 +71,7 @@ export type Database = {
           name: string;
           description: string | null;
           price_cents: number;
+          min_quantity?: number | null;
           sku: string | null;
           image_url: string | null;
           active: boolean;
@@ -83,6 +84,7 @@ export type Database = {
           name: string;
           description?: string | null;
           price_cents: number;
+          min_quantity?: number | null;
           sku?: string | null;
           image_url?: string | null;
           active?: boolean;
@@ -95,6 +97,7 @@ export type Database = {
           name?: string;
           description?: string | null;
           price_cents?: number;
+          min_quantity?: number | null;
           sku?: string | null;
           image_url?: string | null;
           active?: boolean;

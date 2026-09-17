@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
 import { translateServer } from '@/lib/i18n/server';
+import { minimumQuantitySchema } from '@/lib/minimum-quantity-schema';
 
 const MENU_IMAGE_BUCKET =
   process.env.NEXT_PUBLIC_SUPABASE_MENU_IMAGE_BUCKET ?? 'menu-images';
@@ -43,6 +44,7 @@ const menuItemSchema = z.object({
   name: z.string().min(1),
   description: z.string().max(500).optional().nullable(),
   price: z.string().min(1),
+  min_quantity: minimumQuantitySchema,
   sku: z.string().max(50).optional().nullable(),
   image_url: z.string().url().optional().or(z.literal('')).or(z.null()),
 });
@@ -283,13 +285,18 @@ export const createMenuItemAction = async (
     name: formData.get('name'),
     description: formData.get('description'),
     price: formData.get('price'),
+    min_quantity: formData.get('min_quantity'),
     sku: formData.get('sku'),
     image_url: typeof imageUrlInput === 'string' ? imageUrlInput.trim() : null,
   });
 
   if (!payload.success) {
     return {
-      error: await translateServer('Provide all required fields.'),
+      error: await translateServer(
+        payload.error.issues.some((issue) => issue.path[0] === 'min_quantity')
+          ? 'Enter a whole-number minimum of 1 or more, or leave it blank.'
+          : 'Provide all required fields.',
+      ),
     };
   }
 
@@ -328,6 +335,7 @@ export const createMenuItemAction = async (
     name: payload.data.name.trim(),
     description: payload.data.description?.trim() || null,
     price_cents,
+    min_quantity: payload.data.min_quantity,
     sku: payload.data.sku?.trim() || null,
     image_url,
     active: true,
@@ -355,6 +363,7 @@ export const updateMenuItemAction = async (
     name: formData.get('name'),
     description: formData.get('description'),
     price: formData.get('price'),
+    min_quantity: formData.get('min_quantity'),
     sku: formData.get('sku'),
     image_url: formData.get('image_url'),
     remove_image: formData.get('remove_image'),
@@ -362,7 +371,11 @@ export const updateMenuItemAction = async (
 
   if (!payload.success) {
     return {
-      error: await translateServer('Provide all required fields.'),
+      error: await translateServer(
+        payload.error.issues.some((issue) => issue.path[0] === 'min_quantity')
+          ? 'Enter a whole-number minimum of 1 or more, or leave it blank.'
+          : 'Provide all required fields.',
+      ),
     };
   }
 
@@ -397,6 +410,7 @@ export const updateMenuItemAction = async (
       name: payload.data.name.trim(),
       description: payload.data.description?.trim() || null,
       price_cents,
+      min_quantity: payload.data.min_quantity,
       sku: payload.data.sku?.trim() || null,
       image_url,
     } as never)

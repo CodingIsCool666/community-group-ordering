@@ -7,6 +7,7 @@ import { broadcastKitchenEvent } from '@/lib/realtime';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
 import type { Database } from '@/lib/supabase/types';
 import { formatWindowRange } from '@/lib/time';
+import { assertMinimumQuantity } from '@/lib/minimum-quantity';
 import {
   doesPickupCodeMatch,
   isCancellableStatus,
@@ -121,6 +122,7 @@ const prepareOrderContents = async (
   items.forEach((line) => {
     const item = itemsById.get(line.item_id);
     if (!item || !item.active) throw new Error('Menu item unavailable.');
+    assertMinimumQuantity(item, line.qty);
 
     const selectedIds = new Set(line.selected_option_value_ids);
     if (selectedIds.size !== line.selected_option_value_ids.length) {

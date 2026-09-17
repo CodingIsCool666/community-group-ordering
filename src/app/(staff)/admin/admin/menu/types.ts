@@ -4,6 +4,7 @@ export type MenuItemRecord = {
   name: string;
   description: string | null;
   price_cents: number;
+  min_quantity?: number | null;
   active: boolean;
   sku: string | null;
   sort_order: number;

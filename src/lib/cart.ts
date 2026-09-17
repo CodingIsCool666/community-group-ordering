@@ -1,4 +1,5 @@
 import { MenuCategory, MenuItem } from './menu';
+import { meetsMinimumQuantity } from './minimum-quantity';
 
 export type CartSelection = {
   optionId: string;
@@ -122,6 +123,14 @@ export const calculateLineTotal = (menu: MenuCategory[], line: CartLine) => {
 
 export const calculateCartSubtotal = (menu: MenuCategory[], cart: CartState) =>
   cart.lines.reduce((sum, line) => sum + calculateLineTotal(menu, line), 0);
+
+export const findQuantityViolation = (menu: MenuCategory[], lines: CartLine[]) => {
+  for (const line of lines) {
+    const item = findMenuItem(menu, line.itemId);
+    if (item && !meetsMinimumQuantity(item, line.quantity)) return item;
+  }
+  return null;
+};
 
 export const buildLineId = (line: Omit<CartLine, 'lineId'>) => {
   const sortedSelections = [...line.selections].sort((a, b) =>

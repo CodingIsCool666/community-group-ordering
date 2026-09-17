@@ -69,7 +69,8 @@ category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group
 
 ## Mobile UX Patterns Used
 
-- Safe-area aware bottom bars for the menu cart and checkout submission flows.
+- A compact, safe-area aware floating cart pill on the menu; checkout retains its submission bar.
+- Compact mobile dish rows, horizontally scrolling categories, and item detail sheets with quantity controls.
 - Responsive customer pages (`mx-auto max-w-screen-sm px-4`) with single-column layouts that scale gracefully.
 - Bottom sheet + desktop modal pairing for menu customization, plus collapsible mobile cart drawer.
 - Sticky segmented control on the kitchen dashboard (`Pending → Preparing → Ready → Picked up`) with realtime highlights and audible chimes for new orders.
@@ -87,6 +88,11 @@ category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group
 ## Testing
 
 - Lint: `npm run lint`
+- Lint, TypeScript, and unit regressions: `npm run verify`
+- Isolated mobile menu/minimum-quantity tests: `npm run test:menu`
+  - Starts the app on port 4400 and a local database stand-in on port 4401; never creates real orders or sends emails.
+  - Install Chromium with `npx playwright install chromium`, or set `PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome.
+  - Covers 320px, 390px, 820px, and desktop layouts, both Chinese locales, stale carts, and edit-order navigation.
 - Type check + build: `npm run build`
 - Playwright end-to-end smoke tests: `npm run test:e2e`
   - Requires the dev server running (`npm run dev`), seeded data, and `PLAYWRIGHT_E2E=true` in the environment to opt-in.
@@ -95,6 +101,12 @@ category,category_sort,item_id,item_name,item_desc,price,sku,item_sort,opt_group
 ## Emails
 
 Order confirmations are sent to the customer and mirrored to `RESTAURANT_NOTIFICATION_EMAIL` when Resend credentials are available. The confirmation link lets the customer edit or cancel while the order remains eligible, and a fresh confirmation is sent after edits. Without credentials the app logs stub messages to the server console.
+
+## Optional minimum quantities
+
+Apply `supabase/migrations/0009_menu_minimum_quantity.sql` before deploying this feature. Existing items remain unrestricted (one or more).
+
+In **Admin → Menu**, set **Minimum quantity (optional)** when adding or editing an item. Leave it blank to remove the minimum. For example, 4 requires at least four units per cart selection; different options or special-instruction selections must each meet the minimum. Customers see the rule in the menu and item detail sheet. The cart, checkout, new-order API, and order-edit API all enforce it. Existing orders are unchanged, but edits must meet the current menu rules.
 
 ## Deployment
 
