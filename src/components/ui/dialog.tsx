@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -23,6 +24,8 @@ export type DialogProps = {
   variant?: DialogVariant;
   className?: string;
   contentProps?: HTMLAttributes<HTMLDivElement>;
+  /** Opt-in entrance/exit motion; existing dialogs keep their immediate lifecycle. */
+  animate?: boolean;
   children: ReactNode;
 };
 
@@ -65,6 +68,7 @@ export function Dialog({
   variant = 'center',
   className,
   contentProps,
+  animate = false,
   children,
 }: DialogProps) {
   const portalId = useId();
@@ -72,13 +76,35 @@ export function Dialog({
   const descriptionId = `${portalId}-description`;
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  const [retained, setRetained] = useState(open);
+  const present = open || (animate && retained);
 
-  const handleClose = useCallback(() => {
-    onClose();
+  useEffect(() => {
+    onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
-    if (!open) return;
+    if (open) {
+      setRetained(true);
+      return;
+    }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || reducedMotion) {
+      setRetained(false);
+      return;
+    }
+    // Retain the overlay, scroll lock, and focus trap through its exit animation.
+    const timer = window.setTimeout(() => setRetained(false), 180);
+    return () => window.clearTimeout(timer);
+  }, [open, animate]);
+
+  const handleClose = useCallback(() => {
+    onCloseRef.current();
+  }, []);
+
+  useEffect(() => {
+    if (!present) return;
     previouslyFocused.current = document.activeElement as HTMLElement;
     const root = document.documentElement;
     const body = document.body;
@@ -111,12 +137,9 @@ export function Dialog({
     };
     document.addEventListener('keydown', keyListener, true);
     const node = dialogRef.current;
-    if (node) {
-      window.requestAnimationFrame(() => {
-        node.focus({ preventScroll: true });
-      });
-    }
+    const focusFrame = window.requestAnimationFrame(() => node?.focus({ preventScroll: true }));
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       root.style.overflow = previousOverflow;
       root.style.touchAction = previousTouchAction;
       root.style.overscrollBehaviorY = previousOverscrollBehavior;
@@ -128,10 +151,10 @@ export function Dialog({
       body.style.width = previousBodyWidth;
       window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
       root.style.scrollBehavior = previousScrollBehavior;
-      previouslyFocused.current?.focus?.();
+      previouslyFocused.current?.focus?.({ preventScroll: true });
       document.removeEventListener('keydown', keyListener, true);
     };
-  }, [handleClose, open]);
+  }, [handleClose, present]);
 
   const handleBackdropPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -160,7 +183,7 @@ export function Dialog({
     const last = focusable[focusable.length - 1];
     const active = document.activeElement as HTMLElement;
     if (event.shiftKey) {
-      if (!active || active === first) {
+      if (!active || active === node || active === first) {
         event.preventDefault();
         last.focus();
       }
@@ -170,7 +193,7 @@ export function Dialog({
     }
   }, []);
 
-  if (!open) return null;
+  if (!present) return null;
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return null;
   }
@@ -180,7 +203,8 @@ export function Dialog({
       <div
         role="presentation"
         aria-hidden="true"
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-200 pointer-events-auto"
+        data-state={open ? 'open' : 'closed'}
+        className={twMerge('fixed inset-0 bg-slate-900/60 backdrop-blur-sm pointer-events-auto', animate && 'dialog-motion-backdrop')}
         onPointerDown={handleBackdropPointerDown}
       />
       <div
@@ -189,10 +213,15 @@ export function Dialog({
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
+        data-state={open ? 'open' : 'closed'}
+        data-variant={variant}
+        inert={!open ? true : undefined}
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}
         className={twMerge(
-          'pointer-events-auto outline-none focus-visible:outline-none fixed z-[95] transition-transform duration-200 ease-out',
+          'pointer-events-auto outline-none focus-visible:outline-none fixed z-[95]',
+          !animate && 'transition-transform duration-200 ease-out',
+          animate && 'dialog-motion-panel',
           variantPosition[variant],
           variantContent[variant],
           variant === 'bottom'

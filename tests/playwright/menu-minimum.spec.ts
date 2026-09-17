@@ -105,6 +105,68 @@ test('editing-mode checkout navigation keeps the existing order context', async 
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Go to checkout' })).toHaveAttribute('href', `/checkout?event=${EVENT_ID}&editing=1`);
 });
 
+for (const width of [390, 1280]) {
+  test(`category chips follow navigation and scrolling at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/menu');
+    const nav = page.getByRole('navigation', { name: 'Categories', exact: true });
+    const chips = nav.getByRole('link');
+    await expect(chips.first()).toHaveAttribute('aria-current', 'location');
+    await expect(chips.first()).toHaveCSS('cursor', 'pointer');
+    expect((await chips.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await chips.nth(2).click();
+    await expect(chips.nth(2)).toHaveAttribute('aria-current', 'location');
+    await expect(page.locator('#category-category-1')).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width < 1024) {
+      await expect.poll(async () => {
+        const chip = await chips.nth(2).boundingBox();
+        const container = await nav.boundingBox();
+        return Boolean(chip && container && chip.x >= container.x && chip.x + chip.width <= container.x + container.width);
+      }).toBe(true);
+    }
+    await page.screenshot({ path: testInfo.outputPath(`category-chips-${width}.png`) });
+    await page.locator('section[id^="category-"]').first().evaluate((section) => section.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await expect(chips.first()).toHaveAttribute('aria-current', 'location');
+  });
+}
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`dialog motion preserves focus, scrolling, and quantity with ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/menu');
+    const dish = page.getByRole('button', { name: 'Choose 榨菜肉絲', exact: true });
+    await dish.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toHaveAttribute('data-state', 'open');
+    await expect(dialog).toHaveCSS('animation-name', reducedMotion === 'reduce' ? 'none' : 'menu-panel-in');
+    await expect(page.locator('body')).toHaveCSS('position', 'fixed');
+    await dialog.getByRole('button', { name: 'Increase quantity' }).click();
+    await dialog.getByRole('button', { name: 'Increase quantity' }).click();
+    await expect(dialog.getByRole('button', { name: 'Increase quantity' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+    await expect(dish).toBeFocused();
+    await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
+    await dish.click();
+    await expect(dialog.getByRole('button', { name: 'Decrease quantity' })).toBeDisabled();
+    // Shift+Tab from the panel must wrap inside it, never back to the menu.
+    await dialog.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(dialog.getByRole('button', { name: 'Add to cart', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+    const cart = page.getByRole('button', { name: /View cart · 1/ });
+    await expect(cart).toHaveCSS('animation-name', reducedMotion === 'reduce' ? 'none' : 'menu-rise-in');
+    await cart.click();
+    await dialog.getByRole('button', { name: 'Close cart' }).click();
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+    await expect(cart).toBeFocused();
+    await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
+  });
+}
+
 test('admin can save a minimum and clear it back to optional', async ({ page, context }) => {
   const token = createHash('sha256').update('menu-fixture-passcode').update('fixture-service-key').digest('hex');
   await context.addCookies([{ name: 'admin_session', value: token, url: 'http://127.0.0.1:4400' }]);

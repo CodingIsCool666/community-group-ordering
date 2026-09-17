@@ -28,6 +28,7 @@ import {
   MINIMUM_QUANTITY_ERROR,
 } from '@/lib/minimum-quantity';
 import { GroupActivityPreview } from '@/components/group-activity/group-activity-preview';
+import { CategoryNav } from './category-nav';
 import { useGroupActivity } from '@/components/group-activity/use-group-activity';
 import {
   getPopularItemIds,
@@ -164,7 +165,7 @@ const MenuItemCard = ({
       disabled={!orderingEnabled}
       aria-label={t('Choose {{item}}', { item: item.name })}
       aria-describedby={`${item.id}-price${minimum > 1 ? ` ${item.id}-minimum-preview` : ''}`}
-      className="group flex w-full items-start gap-4 border-b border-slate-200 bg-white py-5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed sm:h-full sm:flex-col-reverse sm:justify-end sm:overflow-hidden sm:rounded-[var(--radius)] sm:border sm:p-4"
+      className="menu-dish-card group flex w-full items-start gap-4 border-b border-slate-200 bg-white py-5 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)] disabled:cursor-not-allowed sm:h-full sm:flex-col-reverse sm:justify-end sm:overflow-hidden sm:rounded-[var(--radius)] sm:border sm:p-4"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-full">
         <span className="hidden text-sm text-slate-500 sm:block">
@@ -221,7 +222,7 @@ const MenuItemCard = ({
           </span>
         )}
         {orderingEnabled ? (
-          <span aria-hidden="true" className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-md group-hover:bg-slate-100">
+          <span aria-hidden="true" className="menu-add-icon absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-md group-hover:bg-slate-100">
             <Plus className="h-5 w-5" />
           </span>
         ) : null}
@@ -232,6 +233,7 @@ const MenuItemCard = ({
 
 type MenuComposerProps = {
   composer: ComposerState;
+  open: boolean;
   orderingEnabled: boolean;
   onClose: () => void;
   onAdd: (payload: {
@@ -246,6 +248,7 @@ type MenuComposerProps = {
 
 const MenuComposer = ({
   composer,
+  open,
   orderingEnabled,
   onClose,
   onAdd,
@@ -311,7 +314,7 @@ const MenuComposer = ({
   };
 
   const handleAdd = () => {
-    if (!valid || !quantityValid || !orderingEnabled) return;
+    if (!open || !valid || !quantityValid || !orderingEnabled) return;
     const payload = {
       item,
       quantity,
@@ -326,12 +329,13 @@ const MenuComposer = ({
   return (
     <Dialog
       key={item.id}
-      open={Boolean(composer)}
+      open={open}
+      animate
       onClose={onClose}
       variant={isDesktop ? 'center' : 'bottom'}
       title={<span className="block pr-12">{item.name}</span>}
       description={item.description ? <span className="block pr-12">{item.description}</span> : undefined}
-      className="space-y-4 px-4 pb-5 pt-4 text-base sm:space-y-5 sm:px-6 sm:pb-6"
+      className="menu-dialog space-y-4 px-4 pb-5 pt-4 text-base sm:space-y-5 sm:px-6 sm:pb-6"
     >
       <Button
         variant="ghost"
@@ -379,7 +383,7 @@ const MenuComposer = ({
             <Minus className="h-4 w-4" />
           </Button>
           <span aria-live="polite" className="min-w-6 text-center text-base font-semibold text-slate-900">
-            {quantity}
+            <span key={quantity} className="menu-value-update inline-block">{quantity}</span>
           </span>
           <Button
             variant="outline"
@@ -737,25 +741,27 @@ const CartContent = ({
 const CartBar = ({
   subtotal,
   linesCount,
+  visible,
   onOpenCart,
   t,
 }: {
   subtotal: number;
   linesCount: number;
+  visible: boolean;
   onOpenCart: () => void;
   t: Translator;
 }) => {
   if (!linesCount) return null;
   return (
     <StickyFooterPortal>
-      <div className="app-footer-fixed pointer-events-none flex justify-center px-4 pb-4 pt-2 lg:hidden">
+      <div className={cn('app-footer-fixed pointer-events-none justify-center px-4 pb-4 pt-2 lg:hidden', visible ? 'flex' : 'hidden')}>
         <button
           type="button"
           onClick={onOpenCart}
-          className="pointer-events-auto flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full bg-slate-900 px-5 py-3 text-base font-semibold text-white shadow-lg transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]"
+          className="menu-cart-pill pointer-events-auto flex min-h-14 max-w-full items-center justify-center gap-3 rounded-full bg-slate-900 px-5 py-3 text-base font-semibold text-white shadow-lg hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]"
         >
           <ShoppingCart className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{t('View cart')} · {linesCount}</span>
+          <span>{t('View cart')} · <span key={linesCount} className="menu-value-update inline-block">{linesCount}</span></span>
           <span className="border-l border-white/30 pl-3">{formatCurrency(subtotal)}</span>
         </button>
       </div>
@@ -771,6 +777,7 @@ export const MenuClient = ({
   editingOrder = false,
 }: MenuClientProps) => {
   const [composer, setComposer] = useState<ComposerState>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [cartSheetOpen, setCartSheetOpen] = useState(false);
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const t = useTranslations();
@@ -796,6 +803,7 @@ export const MenuClient = ({
   );
 
   const hasItems = categories.some((category) => category.items.length > 0);
+  const visibleCategories = useMemo(() => categories.filter((category) => category.items.length > 0), [categories]);
   const popularItemIds = useMemo(
     () => new Set(activity ? getPopularItemIds(activity, 3) : []),
     [activity],
@@ -811,7 +819,7 @@ export const MenuClient = ({
     }
   }, [isDesktop]);
 
-  const showCartBar = !isDesktop && lines.length > 0 && !cartSheetOpen && !composer;
+  const showCartBar = !isDesktop && lines.length > 0 && !cartSheetOpen && !composerOpen;
   const itemCount = lines.reduce((count, line) => count + line.quantity, 0);
 
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
@@ -871,7 +879,10 @@ export const MenuClient = ({
   };
 
   const handleItemSelect = (item: MenuItem, categoryName: string) => {
-    if (orderingEnabled) setComposer({ item, categoryName });
+    if (orderingEnabled) {
+      setComposer({ item, categoryName });
+      setComposerOpen(true);
+    }
   };
 
   return (
@@ -892,30 +903,13 @@ export const MenuClient = ({
               {orderingEnabled && eventId && activity ? (
                 <GroupActivityPreview activity={activity} eventId={eventId} />
               ) : null}
-              <nav
-                aria-label={t('Categories')}
-                className="sticky top-[calc(72px+env(safe-area-inset-top))] z-20 -mx-4 border-b border-slate-200 bg-[var(--bg)] px-4 lg:static lg:mx-0 lg:px-0"
-              >
-                <div className="flex gap-5 overflow-x-auto overscroll-x-contain py-1">
-                  {categories
-                    .filter((category) => category.items.length > 0)
-                    .map((category) => (
-                      <a
-                        key={category.id}
-                        href={`#category-${category.id}`}
-                        className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap border-b-2 border-transparent text-base font-semibold text-slate-600 hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-                      >
-                        {category.name}
-                      </a>
-                    ))}
-                </div>
-              </nav>
+              <CategoryNav categories={visibleCategories} />
               {categories.map((category) => (
                 <section
                   key={category.id}
                   id={`category-${category.id}`}
                   aria-labelledby={`category-heading-${category.id}`}
-                  className="scroll-mt-36 space-y-2 lg:scroll-mt-28"
+                  className="scroll-mt-[calc(10rem+env(safe-area-inset-top))] space-y-2 lg:scroll-mt-28"
                 >
                   <header className="space-y-1">
                     <h2
@@ -985,14 +979,17 @@ export const MenuClient = ({
       </div>
       <MenuComposer
         composer={composer}
+        open={composerOpen}
         orderingEnabled={orderingEnabled}
-        onClose={() => setComposer(null)}
+        onClose={() => setComposerOpen(false)}
         onAdd={handleAddLine}
         isDesktop={isDesktop}
         t={t}
       />
       {!isDesktop && (
         <Dialog
+          animate
+          className="menu-dialog"
           open={cartSheetOpen}
           onClose={() => setCartSheetOpen(false)}
           title={t('Your cart')}
@@ -1009,10 +1006,11 @@ export const MenuClient = ({
           />
         </Dialog>
       )}
-      {showCartBar && (
+      {!isDesktop && lines.length > 0 && (
         <CartBar
           subtotal={subtotal}
           linesCount={itemCount}
+          visible={showCartBar}
           onOpenCart={() => setCartSheetOpen(true)}
           t={t}
         />

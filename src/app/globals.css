@@ -240,6 +240,115 @@ html.line-inapp .app-footer-fixed {
   }
 }
 
+/* Menu interactions stay local to the ordering UI, with no layout animation. */
+.menu-category-chip,
+.menu-dish-card,
+.menu-add-icon,
+.menu-cart-pill,
+.menu-dialog button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+}
+
+.menu-category-chip,
+.menu-dish-card:not(:disabled),
+.menu-cart-pill {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-category-chip,
+  .menu-dish-card,
+  .menu-add-icon,
+  .menu-cart-pill,
+  .menu-dialog button {
+    transition-property: background-color, border-color, color, box-shadow, transform;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .menu-category-chip:active,
+  .menu-cart-pill:active,
+  .menu-dialog button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  .menu-dish-card:not(:disabled):active {
+    transform: scale(0.99);
+  }
+
+  .menu-cart-pill {
+    animation: menu-rise-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .menu-value-update {
+    animation: menu-value-in 180ms ease-out;
+  }
+
+  .dialog-motion-backdrop[data-state='open'] {
+    animation: menu-backdrop-in 220ms ease-out both;
+  }
+
+  .dialog-motion-backdrop[data-state='closed'] {
+    animation: menu-backdrop-in 160ms ease-in reverse both;
+  }
+
+  .dialog-motion-panel {
+    --dialog-travel: 10px;
+    --dialog-scale: 0.98;
+  }
+
+  .dialog-motion-panel[data-state='open'] {
+    animation: menu-panel-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dialog-motion-panel[data-state='closed'] {
+    animation: menu-panel-in 160ms ease-in reverse both;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .dialog-motion-panel[data-variant='bottom'] {
+      --dialog-travel: 32px;
+      --dialog-scale: 1;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .menu-category-chip:hover:not(:active),
+    .menu-cart-pill:hover:not(:active) {
+      transform: translateY(-2px);
+    }
+
+    .menu-dish-card:not(:disabled):hover .menu-add-icon {
+      transform: scale(1.08);
+    }
+  }
+}
+
+@keyframes menu-rise-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes menu-value-in {
+  from { opacity: 0.4; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes menu-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menu-panel-in {
+  from { opacity: 0; transform: translateY(var(--dialog-travel)) scale(var(--dialog-scale)); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
