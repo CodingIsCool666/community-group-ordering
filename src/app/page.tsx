@@ -54,7 +54,7 @@ export default async function HomePage() {
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {openEvents.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-8 text-center text-base text-slate-600">
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-8 text-center text-base text-slate-600 whitespace-pre-line">
               {t('No ordering windows are open right now. Check the calendar for the next pickup.')}
             </div>
           )}

@@ -129,6 +129,9 @@ const formatRelativeTime = (timestamp: string, locale: string) => {
   return formatter.format(diffDays, 'day');
 };
 
+const normalizeOrderSearch = (value: string) =>
+  value.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+
 type StatusAction = {
   label: string;
   target: OrderStatus;
@@ -484,34 +487,41 @@ export default function KitchenClient({
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
   const normalizedPhoneSearch = normalizePhoneNumber(searchTerm);
+  const normalizedOrderNumberSearch = normalizeOrderSearch(searchTerm);
+
+  const matchesSearchTerm = useCallback(
+    (order: OrderWithItems) => {
+      const name = order.customer_name?.toLowerCase() ?? '';
+      const phoneDigits = normalizePhoneNumber(order.customer_phone ?? '');
+      const pickupCode = normalizeOrderSearch(order.pickup_code ?? '');
+      const shortOrderId = normalizeOrderSearch(order.id.slice(0, 8));
+      const fullOrderId = normalizeOrderSearch(order.id);
+
+      const matchesName =
+        normalizedSearch.length > 0 && name.includes(normalizedSearch);
+      const matchesPhone =
+        normalizedPhoneSearch.length > 0 &&
+        phoneDigits.includes(normalizedPhoneSearch);
+      const matchesOrderNumber =
+        normalizedOrderNumberSearch.length > 0 &&
+        (pickupCode.includes(normalizedOrderNumberSearch) ||
+          shortOrderId.includes(normalizedOrderNumberSearch) ||
+          fullOrderId.includes(normalizedOrderNumberSearch));
+
+      return matchesName || matchesPhone || matchesOrderNumber;
+    },
+    [normalizedOrderNumberSearch, normalizedPhoneSearch, normalizedSearch],
+  );
 
   const filteredOrders = useMemo(() => {
     if (!normalizedSearch) return data.orders;
-    return data.orders.filter((order) => {
-      const name = order.customer_name?.toLowerCase() ?? '';
-      const phoneDigits = normalizePhoneNumber(order.customer_phone ?? '');
-      const matchesName =
-        normalizedSearch.length > 0 && name.includes(normalizedSearch);
-      const matchesPhone =
-        normalizedPhoneSearch.length > 0 &&
-        phoneDigits.includes(normalizedPhoneSearch);
-      return matchesName || matchesPhone;
-    });
-  }, [data.orders, normalizedPhoneSearch, normalizedSearch]);
+    return data.orders.filter(matchesSearchTerm);
+  }, [data.orders, matchesSearchTerm, normalizedSearch]);
 
   const filteredRecentlyCancelled = useMemo(() => {
     if (!normalizedSearch) return recentlyCancelled;
-    return recentlyCancelled.filter((order) => {
-      const name = order.customer_name?.toLowerCase() ?? '';
-      const phoneDigits = normalizePhoneNumber(order.customer_phone ?? '');
-      const matchesName =
-        normalizedSearch.length > 0 && name.includes(normalizedSearch);
-      const matchesPhone =
-        normalizedPhoneSearch.length > 0 &&
-        phoneDigits.includes(normalizedPhoneSearch);
-      return matchesName || matchesPhone;
-    });
-  }, [normalizedPhoneSearch, normalizedSearch, recentlyCancelled]);
+    return recentlyCancelled.filter(matchesSearchTerm);
+  }, [matchesSearchTerm, normalizedSearch, recentlyCancelled]);
 
   const paidOrders = useMemo(
     () =>
@@ -625,7 +635,7 @@ export default function KitchenClient({
                   id="order-search"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder={t('Search by name or phone')}
+                  placeholder={t('Search by name, phone, or order number')}
                   className="!pl-10 !pr-10 text-sm font-semibold text-slate-700"
                 />
                 {searchTerm ? (

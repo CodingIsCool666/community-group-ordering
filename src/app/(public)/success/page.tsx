@@ -13,8 +13,6 @@ export default async function SuccessPage({ searchParams }: Props) {
   const params = await searchParams;
   const pickupCode =
     typeof params?.code === 'string' ? params.code.trim() : undefined;
-  const orderId =
-    typeof params?.orderId === 'string' ? params.orderId.trim() : undefined;
   const fallbackEventName =
     typeof params?.eventName === 'string' ? params.eventName : undefined;
   const fallbackPickupWindow =
@@ -24,7 +22,6 @@ export default async function SuccessPage({ searchParams }: Props) {
     <main className="container mx-auto w-full max-w-screen-md px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
       <SuccessDetails
         pickupCode={pickupCode}
-        orderId={orderId}
         fallbackEventName={fallbackEventName}
         fallbackPickupWindow={fallbackPickupWindow}
       />

@@ -551,9 +551,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "目前没有开放下单的时段。下方列出即将到来的时间。",
   },
   "No ordering windows are open right now. Check the calendar for the next pickup.": {
-    en: "No ordering windows are open right now. Check the calendar for the next pickup.",
-    "zh-Hant": "目前還沒有開放的下單時段。",
-    "zh-Hans": "目前还没有开放的下单时段。",
+    en: "No ordering windows are open right now. Saturday pickups\nNorth (North Community Center): 12:45 AM - 2:00 PM\nSouth (South Community Center): 2:30 PM - 3:00 PM\nWhen it's your turn to pick up, just provide your pickup code",
+    "zh-Hant": "目前還沒有開放的下單時段。\n週六取貨\nNorth (North Community Center): 12:45 AM - 2:00 PM\nSouth (South Community Center): 2:30 PM - 3:00 PM\n取貨的朋友報出你的取貨碼即可。",
+    "zh-Hans": "目前还没有开放的下单时段。\n周六取货\nNorth (North Community Center): 12:45 AM - 2:00 PM\nSouth (South Community Center): 2:30 PM - 3:00 PM\n取货的朋友报出你的取货码即可。",
   },
   "No orders in this column.": {
     en: "No orders in this column.",
@@ -1195,9 +1195,9 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Amount due": { en: "Amount due", "zh-Hant": "應付金額", "zh-Hans": "应付金额" },
   "Bring this code with a photo ID or confirmation email when you arrive.": {
-    en: "Bring this code with a photo ID or confirmation email when you arrive.",
-    "zh-Hant": "取餐時請攜帶此代碼與照片身分證或確認信。",
-    "zh-Hans": "取餐时请携带此代码与照片身份证或确认信。",
+    en: "When you arrive, please provide your pickup code.",
+    "zh-Hant": "取餐時報號碼即可。",
+    "zh-Hans": "取餐时报号码即可。",
   },
   "Cancelled orders": {
     en: "Cancelled orders",
@@ -1679,10 +1679,10 @@ export const dictionary: Record<string, TranslationEntry> = {
   },
   "Order number": { en: "Order number", "zh-Hant": "訂單編號", "zh-Hans": "订单编号" },
   "Searching...": { en: "Searching...", "zh-Hant": "查詢中...", "zh-Hans": "查询中..." },
-  "Search by name or phone": {
-    en: "Search by name or phone",
-    "zh-Hant": "依姓名或電話搜尋",
-    "zh-Hans": "按姓名或电话搜索",
+  "Search by name, phone, or order number": {
+    en: "Search by name, phone, or order number",
+    "zh-Hant": "依姓名、電話或訂單編號搜尋",
+    "zh-Hans": "按姓名、电话或订单编号搜索",
   },
   "Clear search": { en: "Clear search", "zh-Hant": "清除搜尋", "zh-Hans": "清除搜索" },
 };

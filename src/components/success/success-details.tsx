@@ -29,19 +29,12 @@ type StoredOrderSummary = {
 
 type SuccessDetailsProps = {
   pickupCode?: string;
-  orderId?: string;
   fallbackEventName?: string;
   fallbackPickupWindow?: string;
 };
 
-const truncateId = (value?: string) => {
-  if (!value) return '';
-  return value.slice(0, 8).toUpperCase();
-};
-
 const SuccessDetails = ({
   pickupCode,
-  orderId,
   fallbackEventName,
   fallbackPickupWindow,
 }: SuccessDetailsProps) => {
@@ -78,6 +71,9 @@ const SuccessDetails = ({
                   {SUCCESS_BANNER_TEXT}
                 </div>
               )}
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+                {t('Pickup code')}
+              </p>
               <span className="rounded-[var(--radius)] bg-white px-6 py-3 font-mono text-3xl font-bold tracking-[0.3em] text-slate-900 shadow-[var(--shadow-soft)]">
                 {pickupCode}
               </span>
@@ -88,14 +84,6 @@ const SuccessDetails = ({
             </p>
           )}
         </div>
-        {orderId && (
-          <p className="mt-4 text-sm uppercase tracking-[0.2em] text-slate-500">
-            {t('Reference')}{' '}
-            <span className="font-mono font-semibold text-slate-700">
-              {truncateId(orderId)}
-            </span>
-          </p>
-        )}
       </section>
 
       <section className="card space-y-4">
