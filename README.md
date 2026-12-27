@@ -1,4 +1,10 @@
-﻿# Group Ordering App
+# Community Group Ordering
+
+**[Dumpling Order source](https://github.com/CodingIsCool666/community-group-ordering/tree/dumpling-order)** · **[Portfolio commit links and test results](EVIDENCE.md)**
+
+The files on this branch show the earlier ordering app. For the revised kitchen workflow, [migration 0012](https://github.com/CodingIsCool666/community-group-ordering/blob/d82cee0b862a1fb630961825e4779f62c02fa070/supabase/migrations/0012_add_window_item_limits.sql#L187-L188) and the [last-bag test](https://github.com/CodingIsCool666/community-group-ordering/blob/d82cee0b862a1fb630961825e4779f62c02fa070/tests/integration/event-inventory.test.mjs#L154-L174), open the Dumpling Order branch. The [evidence appendix](EVIDENCE.md) maps all ten printed IDs to public commits.
+
+## Earlier ordering app
 
 A production-ready Next.js 15 + TypeScript application for restaurant group ordering. Staff can import menus, configure ordering events, collect customer orders, and monitor the kitchen dashboard with Supabase Realtime updates.
 
