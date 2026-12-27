@@ -886,6 +886,7 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "切换菜单项目",
   },
   "Total": { en: "Total", "zh-Hant": "總計", "zh-Hans": "总计" },
+  "Total bags": { en: "Total bags", "zh-Hant": "\u7e3d\u888b\u6578", "zh-Hans": "\u603b\u888b\u6570" },
   "Total dishes": { en: "Total dishes", "zh-Hant": "菜品總數", "zh-Hans": "菜品总数" },
   "Total orders": { en: "Total orders", "zh-Hant": "訂單總數", "zh-Hans": "订单总数" },
   "Unable to import menu.": {
@@ -1684,5 +1685,20 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "依姓名、電話或訂單編號搜尋",
     "zh-Hans": "按姓名、电话或订单编号搜索",
   },
+  "Duplicate order detected": {
+    en: "Duplicate order detected",
+    "zh-Hant": "\u5075\u6e2c\u5230\u91cd\u8907\u8a02\u55ae",
+    "zh-Hans": "\u68c0\u6d4b\u5230\u91cd\u590d\u8ba2\u5355",
+  },
+  "An order with this same name and phone number already exists for this pickup window. Do you want to place another order?": {
+    en: "An order with this same name and phone number already exists for this pickup window. Do you want to place another order?",
+    "zh-Hant": "\u6b64\u53d6\u9910\u6642\u6bb5\u5df2\u5b58\u5728\u76f8\u540c\u59d3\u540d\u8207\u96fb\u8a71\u7684\u8a02\u55ae\u3002\u60a8\u8981\u518d\u6b21\u4e0b\u55ae\u55ce\uff1f",
+    "zh-Hans": "\u6b64\u53d6\u9910\u65f6\u6bb5\u5df2\u5b58\u5728\u76f8\u540c\u59d3\u540d\u4e0e\u7535\u8bdd\u7684\u8ba2\u5355\u3002\u60a8\u8981\u518d\u6b21\u4e0b\u5355\u5417\uff1f",
+  },
+  "Yes": { en: "Yes", "zh-Hant": "\u662f", "zh-Hans": "\u662f" },
+  "No": { en: "No", "zh-Hant": "\u5426", "zh-Hans": "\u5426" },
+  "Nickname (optional)": { en: "Nickname (optional)", "zh-Hant": "\u66b1\u7a31\uff08\u9078\u586b\uff09", "zh-Hans": "\u6635\u79f0\uff08\u9009\u586b\uff09" },
+  "Shown in admin kitchen only": { en: "Shown in admin kitchen only", "zh-Hant": "\u50c5\u5728\u5f8c\u53f0\u5eda\u623f\u986f\u793a", "zh-Hans": "\u4ec5\u5728\u540e\u53f0\u53a8\u623f\u663e\u793a" },
+  "Kitchen nickname: {{nickname}}": { en: "Kitchen nickname: {{nickname}}", "zh-Hant": "\u5eda\u623f\u66b1\u7a31\uff1a{{nickname}}", "zh-Hans": "\u53a8\u623f\u6635\u79f0\uff1a{{nickname}}" },
   "Clear search": { en: "Clear search", "zh-Hant": "清除搜尋", "zh-Hans": "清除搜索" },
 };

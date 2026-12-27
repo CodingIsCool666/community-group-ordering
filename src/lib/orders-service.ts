@@ -8,6 +8,7 @@ import { broadcastKitchenEvent } from './realtime';
 import { formatWindowRange } from './time';
 import { syncOrderEventStatuses } from './events';
 import { formatPhoneNumber, normalizePhoneNumber } from './phone';
+import { isMissingColumnError } from './supabase/utils';
 
 type MenuItemRow =
   Database['public']['Tables']['menu_items']['Row'] & {
@@ -50,9 +51,17 @@ const createOrderSchema = z.object({
     )
     .transform((value) => formatPhoneNumber(value)),
   notes: trimOptional(z.string()),
+  allow_duplicate_order: z.boolean().optional().default(false),
 });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
+export class DuplicateOrderError extends Error {
+  constructor() {
+    super('Duplicate order detected.');
+    this.name = 'DuplicateOrderError';
+  }
+}
 
 const withinWindow = (event: OrderEventRow, timestamp = new Date()) =>
   new Date(event.start_at) <= timestamp && new Date(event.end_at) >= timestamp;
@@ -142,6 +151,27 @@ export const createOrder = async (input: CreateOrderInput) => {
   }
   if (eventRecord.status !== 'OPEN' || !withinWindow(eventRecord)) {
     throw new Error('Ordering window is closed for this event.');
+  }
+
+  if (!payload.allow_duplicate_order) {
+    const { data: existingOrders, error: existingOrdersError } = await supabase
+      .from('orders')
+      .select('customer_name')
+      .eq('event_id', payload.event_id)
+      .eq('customer_phone', payload.customer_phone)
+      .neq('status', 'CANCELLED')
+      .limit(25);
+    if (existingOrdersError) {
+      raiseSupabaseError(existingOrdersError, 'Unable to validate order.');
+    }
+    const normalizedName = payload.customer_name.trim().toLowerCase();
+    const alreadyOrdered = (existingOrders ?? []).some(
+      (order: { customer_name?: string | null }) =>
+        order.customer_name?.trim().toLowerCase() === normalizedName,
+    );
+    if (alreadyOrdered) {
+      throw new DuplicateOrderError();
+    }
   }
 
   const itemIds = payload.items.map((item) => item.item_id);
@@ -395,6 +425,44 @@ export const fetchOrdersForEvent = async (eventId: string) => {
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (data ?? []) as OrderWithItems[];
+};
+
+export const fetchMenuItemNicknamesForOrders = async (orders: OrderWithItems[]) => {
+  const itemIds = Array.from(
+    new Set(
+      orders
+        .flatMap((order) => order.order_items.map((item) => item.item_id))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+
+  if (!itemIds.length) {
+    return {} as Record<string, string>;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const supabase = getSupabaseServiceClient() as any;
+  const { data, error } = await supabase
+    .from('menu_items')
+    .select('id, nickname')
+    .in('id', itemIds);
+  if (error) {
+    if (isMissingColumnError(error, 'nickname')) {
+      return {};
+    }
+    throw error;
+  }
+
+  const nicknames: Record<string, string> = {};
+  (data ?? []).forEach((item: { id?: string; nickname?: string | null }) => {
+    const id = item.id ?? '';
+    const nickname = item.nickname?.trim() ?? '';
+    if (id && nickname) {
+      nicknames[id] = nickname;
+    }
+  });
+
+  return nicknames;
 };
 
 export const summarizeOrders = (orders: OrderWithItems[]) => {

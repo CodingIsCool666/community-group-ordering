@@ -69,6 +69,7 @@ export type Database = {
           id: string;
           category_id: string | null;
           name: string;
+          nickname: string | null;
           description: string | null;
           price_cents: number;
           sku: string | null;
@@ -81,6 +82,7 @@ export type Database = {
           id?: string;
           category_id?: string | null;
           name: string;
+          nickname?: string | null;
           description?: string | null;
           price_cents: number;
           sku?: string | null;
@@ -93,6 +95,7 @@ export type Database = {
           id?: string;
           category_id?: string | null;
           name?: string;
+          nickname?: string | null;
           description?: string | null;
           price_cents?: number;
           sku?: string | null;

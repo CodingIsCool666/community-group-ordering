@@ -5,6 +5,7 @@ import {
 } from '@/lib/events';
 import {
   fetchOrdersForEvent,
+  fetchMenuItemNicknamesForOrders,
   summarizeOrders,
 } from '@/lib/orders-service';
 import KitchenClient from './kitchen-client';
@@ -65,6 +66,7 @@ export default async function KitchenPage({ searchParams }: Props) {
   }
   const orders = await fetchOrdersForEvent(event.id);
   const aggregates = summarizeOrders(orders);
+  const itemNicknames = await fetchMenuItemNicknamesForOrders(orders);
 
   return (
     <main className="mx-auto w-full max-w-screen-lg px-4 pb-24 pt-10">
@@ -74,6 +76,7 @@ export default async function KitchenPage({ searchParams }: Props) {
         initialData={{
           orders,
           aggregates,
+          itemNicknames,
         }}
       />
     </main>

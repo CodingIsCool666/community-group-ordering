@@ -2,6 +2,7 @@ export type MenuItemRecord = {
   id: string;
   category_id: string;
   name: string;
+  nickname: string | null;
   description: string | null;
   price_cents: number;
   active: boolean;

@@ -4,7 +4,7 @@ import {
   getSupabaseServiceClient,
 } from './supabaseClient';
 import { Database } from './supabase/types';
-import { isSchemaCacheError } from './supabase/utils';
+import { isMissingColumnError, isSchemaCacheError } from './supabase/utils';
 
 export type MenuOptionValue =
   Database['public']['Tables']['item_option_values']['Row'];
@@ -25,6 +25,35 @@ export type MenuCategory =
   };
 
 const MENU_SELECT = `
+      id,
+      name,
+      sort_order,
+      menu_items (
+        id,
+        name,
+        nickname,
+        description,
+        price_cents,
+        sku,
+        image_url,
+        active,
+        sort_order,
+        item_options (
+          id,
+          name,
+          type,
+          required,
+          item_option_values (
+            id,
+            label,
+            price_delta_cents,
+            sort_order
+          )
+        )
+      )
+    `;
+
+const MENU_SELECT_FALLBACK = `
       id,
       name,
       sort_order,
@@ -57,25 +86,47 @@ type SupabaseClient =
   | ReturnType<typeof getSupabaseServiceClient>;
 
 const fetchMenuWithClient = async (supabase: SupabaseClient) => {
-  const { data, error } = await supabase
-    .from('menu_categories')
-    .select(MENU_SELECT)
-    .order('sort_order', { ascending: true })
-    .order('sort_order', { ascending: true, referencedTable: 'menu_items' })
-    .order('sort_order', {
-      ascending: true,
-      referencedTable: 'menu_items.item_options',
-    })
-    .order('sort_order', {
-      ascending: true,
-      referencedTable: 'menu_items.item_options.item_option_values',
-    });
+  const runQuery = (selectSql: string) =>
+    supabase
+      .from('menu_categories')
+      .select(selectSql)
+      .order('sort_order', { ascending: true })
+      .order('sort_order', { ascending: true, referencedTable: 'menu_items' })
+      .order('sort_order', {
+        ascending: true,
+        referencedTable: 'menu_items.item_options',
+      })
+      .order('sort_order', {
+        ascending: true,
+        referencedTable: 'menu_items.item_options.item_option_values',
+      });
 
-  if (error) {
-    if (isSchemaCacheError(error)) return [];
-    throw error;
+  const { data, error } = await runQuery(MENU_SELECT);
+
+  if (!error) {
+    return (data ?? []) as MenuCategory[];
   }
-  return (data ?? []) as MenuCategory[];
+
+  if (isMissingColumnError(error, 'nickname')) {
+    const { data: fallbackData, error: fallbackError } = await runQuery(
+      MENU_SELECT_FALLBACK,
+    );
+    if (fallbackError) {
+      if (isSchemaCacheError(fallbackError)) return [];
+      throw fallbackError;
+    }
+
+    return ((fallbackData ?? []) as MenuCategory[]).map((category) => ({
+      ...category,
+      menu_items: (category.menu_items ?? []).map((item) => ({
+        ...item,
+        nickname: null,
+      })),
+    }));
+  }
+
+  if (isSchemaCacheError(error)) return [];
+  throw error;
 };
 
 export const fetchMenu = async () => {

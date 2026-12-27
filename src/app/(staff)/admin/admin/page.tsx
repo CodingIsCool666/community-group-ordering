@@ -13,14 +13,37 @@ type EventItemTotal = {
 
 export const dynamic = 'force-dynamic';
 
+const isTransientFetchError = (error: unknown) => {
+  if (!error || typeof error !== 'object') return false;
+  const message = String((error as { message?: string }).message ?? '').toLowerCase();
+  return message.includes('fetch failed') || message.includes('network');
+};
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export default async function AdminDashboardPage() {
   const supabase = createSupabaseServiceClient();
 
-  const [perEventResponse, eventsResponse, locale] = await Promise.all([
-    supabase.rpc('admin_event_item_totals'),
-    supabase.from('order_events').select('id,name').order('name'),
+  const runDashboardQueries = () =>
+    Promise.all([
+      supabase.rpc('admin_event_item_totals'),
+      supabase.from('order_events').select('id,name').order('name'),
+    ]);
+
+  const [locale, initialQueries] = await Promise.all([
     getRequestLocale(),
+    runDashboardQueries(),
   ]);
+  let [perEventResponse, eventsResponse] = initialQueries;
+
+  // Retry once for transient Supabase network failures.
+  if (
+    isTransientFetchError(perEventResponse.error) ||
+    isTransientFetchError(eventsResponse.error)
+  ) {
+    await delay(300);
+    [perEventResponse, eventsResponse] = await runDashboardQueries();
+  }
   const t = createTranslator(locale);
 
   if (perEventResponse.error || eventsResponse.error) {

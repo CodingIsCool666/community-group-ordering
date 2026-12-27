@@ -19,12 +19,31 @@ import { Button } from '@/components/ui/button';
 import MobileFooterBar from '@/components/layout/MobileFooterBar';
 import { Input, Textarea, Label, ErrorText, HelperText } from '@/components/ui/input';
 import { buttonClasses } from '@/components/ui/button-classes';
+import { Dialog } from '@/components/ui/dialog';
 import { formatPhoneNumber, normalizePhoneNumber } from '@/lib/phone';
 
 type CheckoutFormValues = {
   customer_name: string;
   customer_phone: string;
   notes?: string;
+};
+
+type CheckoutOrderRequest = {
+  event_id: string;
+  customer_name: string;
+  customer_phone: string;
+  notes?: string;
+  items: Array<{
+    item_id: string;
+    qty: number;
+    selected_option_value_ids: string[];
+    notes?: string;
+  }>;
+};
+
+type SubmitOrderResponse = {
+  orderId?: string;
+  pickupCode?: string;
 };
 
 type CheckoutClientProps = {
@@ -70,6 +89,8 @@ export const CheckoutClient = ({
   const total = subtotal + SERVICE_FEE;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pendingDuplicateOrder, setPendingDuplicateOrder] =
+    useState<CheckoutOrderRequest | null>(null);
   const liveRegionRef = useRef<HTMLDivElement | null>(null);
 
   const menuIndex = useMemo(() => {
@@ -111,6 +132,76 @@ export const CheckoutClient = ({
     reValidateMode: 'onChange',
   });
 
+  const finishOrderSubmission = (payload: SubmitOrderResponse) => {
+    if (typeof window !== 'undefined') {
+      const summaryPayload = {
+        eventName,
+        eventPickupWindow,
+        eventPickupStart,
+        eventPickupEnd,
+        subtotal,
+        serviceFee: SERVICE_FEE,
+        total,
+        lines: summaryLines,
+        timestamp: Date.now(),
+      };
+      sessionStorage.setItem(
+        'gather-order-summary',
+        JSON.stringify(summaryPayload),
+      );
+    }
+
+    clear();
+    toast.success(t('Order placed!'));
+    const searchParams = new URLSearchParams();
+    if (payload.pickupCode) searchParams.set('code', payload.pickupCode);
+    if (payload.orderId) searchParams.set('orderId', payload.orderId);
+    searchParams.set('eventName', eventName);
+    searchParams.set('pickupWindow', eventPickupWindow);
+    searchParams.set('pickupStart', eventPickupStart);
+    searchParams.set('pickupEnd', eventPickupEnd);
+    const query = searchParams.toString();
+    router.push(`/success${query ? `?${query}` : ''}`);
+  };
+
+  const submitOrderRequest = async (
+    requestBody: CheckoutOrderRequest,
+    options: { allowDuplicateOrder: boolean },
+  ): Promise<{ duplicate: boolean; payload?: SubmitOrderResponse }> => {
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ...requestBody,
+        allow_duplicate_order: options.allowDuplicateOrder,
+      }),
+    });
+
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+      code?: string;
+      orderId?: string;
+      pickupCode?: string;
+    };
+
+    if (!response.ok) {
+      if (response.status === 409 && payload.code === 'DUPLICATE_ORDER') {
+        return { duplicate: true };
+      }
+      throw new Error(payload.error ?? t('Unable to submit order.'));
+    }
+
+    return {
+      duplicate: false,
+      payload: {
+        orderId: payload.orderId,
+        pickupCode: payload.pickupCode,
+      },
+    };
+  };
+
   const onSubmit = handleSubmit(async (values) => {
     if (!lines.length) {
       const message = t('Your cart is empty.');
@@ -126,7 +217,7 @@ export const CheckoutClient = ({
     try {
       const formattedPhone = formatPhoneNumber(values.customer_phone);
       const trimmedNotes = values.notes?.trim();
-      const requestBody = {
+      const requestBody: CheckoutOrderRequest = {
         event_id: eventId,
         customer_name: values.customer_name.trim(),
         customer_phone: formattedPhone,
@@ -140,48 +231,16 @@ export const CheckoutClient = ({
           notes: line.note,
         })),
       };
-      const response = await fetch('/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
+      const result = await submitOrderRequest(requestBody, {
+        allowDuplicateOrder: false,
       });
-      if (!response.ok) {
-        const payload = await response.json();
-        throw new Error(payload.error ?? t('Unable to submit order.'));
+      if (result.duplicate) {
+        setPendingDuplicateOrder(requestBody);
+        return;
       }
-      const payload = await response.json();
-
-      if (typeof window !== 'undefined') {
-        const summaryPayload = {
-          eventName,
-          eventPickupWindow,
-          eventPickupStart,
-          eventPickupEnd,
-          subtotal,
-          serviceFee: SERVICE_FEE,
-          total,
-          lines: summaryLines,
-          timestamp: Date.now(),
-        };
-        sessionStorage.setItem(
-          'gather-order-summary',
-          JSON.stringify(summaryPayload),
-        );
+      if (result.payload) {
+        finishOrderSubmission(result.payload);
       }
-
-      clear();
-      toast.success(t('Order placed!'));
-      const searchParams = new URLSearchParams();
-      if (payload.pickupCode) searchParams.set('code', payload.pickupCode);
-      if (payload.orderId) searchParams.set('orderId', payload.orderId);
-      searchParams.set('eventName', eventName);
-      searchParams.set('pickupWindow', eventPickupWindow);
-      searchParams.set('pickupStart', eventPickupStart);
-      searchParams.set('pickupEnd', eventPickupEnd);
-      const query = searchParams.toString();
-      router.push(`/success${query ? `?${query}` : ''}`);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : t('Something went wrong.');
@@ -194,6 +253,39 @@ export const CheckoutClient = ({
       setLoading(false);
     }
   });
+
+  const handleDeclineDuplicateOrder = () => {
+    if (loading) return;
+    setPendingDuplicateOrder(null);
+  };
+
+  const handleConfirmDuplicateOrder = async () => {
+    if (!pendingDuplicateOrder) return;
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await submitOrderRequest(pendingDuplicateOrder, {
+        allowDuplicateOrder: true,
+      });
+      if (result.duplicate) {
+        throw new Error(t('Unable to submit order.'));
+      }
+      if (result.payload) {
+        setPendingDuplicateOrder(null);
+        finishOrderSubmission(result.payload);
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : t('Something went wrong.');
+      setError(message);
+      toast.error(message);
+      if (liveRegionRef.current) {
+        liveRegionRef.current.textContent = message;
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const checkoutDisabled = loading || !lines.length;
 
@@ -403,6 +495,34 @@ export const CheckoutClient = ({
           {loading ? t('Submitting...') : t('Place order')}
         </Button>
       </MobileFooterBar>
+
+      <Dialog
+        open={Boolean(pendingDuplicateOrder)}
+        onClose={handleDeclineDuplicateOrder}
+        title={t('Duplicate order detected')}
+        description={t(
+          'An order with this same name and phone number already exists for this pickup window. Do you want to place another order?',
+        )}
+        variant="center"
+      >
+        <div className="flex items-center justify-end gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleDeclineDuplicateOrder}
+            disabled={loading}
+          >
+            {t('No')}
+          </Button>
+          <Button
+            type="button"
+            onClick={handleConfirmDuplicateOrder}
+            disabled={loading}
+          >
+            {loading ? t('Submitting...') : t('Yes')}
+          </Button>
+        </div>
+      </Dialog>
 
       <div
         aria-live="polite"

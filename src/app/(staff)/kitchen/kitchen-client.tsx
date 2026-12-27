@@ -21,6 +21,7 @@ type KitchenData = {
     itemCounts: Record<string, { name: string; count: number }>;
     optionCounts: Record<string, { label: string; count: number }>;
   };
+  itemNicknames: Record<string, string>;
 };
 
 type KitchenClientProps = {
@@ -32,8 +33,11 @@ type KitchenClientProps = {
 type OrderStatus = OrderWithItems['status'];
 type Translator = (key: string, params?: Record<string, string | number>) => string;
 
-const DESKTOP_STATUSES: OrderStatus[] = ['PENDING', 'READY', 'PAID', 'PICKED_UP'];
-const MOBILE_STATUSES: OrderStatus[] = ['PENDING', 'READY', 'PAID', 'PICKED_UP'];
+const normalizeKitchenStatus = (status: OrderStatus): OrderStatus =>
+  status === 'PREPARING' || status === 'READY' ? 'PENDING' : status;
+
+const DESKTOP_STATUSES: OrderStatus[] = ['PENDING', 'PAID', 'PICKED_UP'];
+const MOBILE_STATUSES: OrderStatus[] = ['PENDING', 'PAID', 'PICKED_UP'];
 const statusStyles: Record<
   OrderStatus,
   { panel: string; badge: string; highlight: string }
@@ -149,30 +153,8 @@ const buildActionsForStatus = (
   options: { isPaid?: boolean } = {},
 ): StatusAction[] => {
   const isPaid = options.isPaid ?? false;
-  switch (status) {
-    case 'PENDING':
-      return [
-        { label: t('Mark ready'), target: 'READY', variant: 'primary' },
-        ...(isPaid
-          ? [
-              {
-                label: t('Mark unpaid'),
-                target: 'PENDING',
-                variant: 'ghost',
-                paid: false,
-              } as StatusAction,
-            ]
-          : [
-              {
-                label: t('Mark paid'),
-                target: 'PENDING',
-                variant: 'ghost',
-                paid: true,
-              } as StatusAction,
-            ]),
-        { label: t('Cancel'), target: 'CANCELLED', variant: 'danger' },
-      ];
-    case 'READY': {
+  switch (normalizeKitchenStatus(status)) {
+    case 'PENDING': {
       const pickupLabel = isPaid ? t('Picked up') : t('Paid & picked up');
       return [
         {
@@ -186,7 +168,7 @@ const buildActionsForStatus = (
           ? [
               {
                 label: t('Mark unpaid'),
-                target: 'READY',
+                target: 'PENDING',
                 variant: 'ghost',
                 paid: false,
               } as StatusAction,
@@ -194,18 +176,16 @@ const buildActionsForStatus = (
           : [
               {
                 label: t('Mark paid'),
-                target: 'READY',
+                target: 'PENDING',
                 variant: 'ghost',
                 paid: true,
               } as StatusAction,
             ]),
-        { label: t('Back to pending'), target: 'PENDING', variant: 'ghost' },
         { label: t('Cancel'), target: 'CANCELLED', variant: 'danger' },
       ];
     }
     case 'PICKED_UP':
       return [
-        { label: t('Back to ready'), target: 'READY', variant: 'ghost' },
         { label: t('Reopen'), target: 'PENDING', variant: 'ghost' },
         ...(isPaid
           ? [
@@ -231,7 +211,6 @@ const buildActionsForStatus = (
     case 'CANCELLED':
       return [
         { label: t('Reopen'), target: 'PENDING', variant: 'ghost' },
-        { label: t('Ready'), target: 'READY', variant: 'ghost' },
         { label: t('Picked up'), target: 'PICKED_UP', variant: 'ghost' },
       ];
     default:
@@ -295,13 +274,9 @@ export default function KitchenClient({
 
   const translateStatus = useCallback(
     (status: OrderStatus) => {
-      switch (status) {
+      switch (normalizeKitchenStatus(status)) {
         case 'PENDING':
           return t('Pending');
-        case 'PREPARING':
-          return t('Preparing');
-        case 'READY':
-          return t('Ready');
         case 'PICKED_UP':
           return t('Picked up');
         case 'PAID':
@@ -365,7 +340,10 @@ export default function KitchenClient({
         }
         const payload = await response.json();
         if (payload?.data) {
-          handleSummary(payload.data);
+          handleSummary({
+            ...payload.data,
+            itemNicknames: payload.data.itemNicknames ?? {},
+          });
         }
       } catch (error) {
         toast.error(error instanceof Error ? error.message : t('Unable to sync orders.'));
@@ -422,7 +400,9 @@ export default function KitchenClient({
         throw new Error(payload.error ?? t('Unable to update order.'));
       }
       const previousOrder = dataRef.current.orders.find((order) => order.id === orderId);
-      const previousStatus = previousOrder?.status;
+      const previousStatus = previousOrder
+        ? normalizeKitchenStatus(previousOrder.status)
+        : undefined;
       const previousPaid = Boolean(previousOrder?.paid_at);
       const nextPaid =
         typeof options?.paid === 'boolean' ? options.paid : previousPaid;
@@ -445,6 +425,7 @@ export default function KitchenClient({
         const nextSummary = {
           orders: updatedOrders,
           aggregates: summarizeOrdersClient(updatedOrders),
+          itemNicknames: previous.itemNicknames,
         };
         dataRef.current = nextSummary;
         return nextSummary;
@@ -541,12 +522,11 @@ export default function KitchenClient({
       CANCELLED: [],
     };
     filteredOrders.forEach((order) => {
+      const normalizedStatus = normalizeKitchenStatus(order.status);
       const normalized =
-        order.status === 'PREPARING'
-          ? ('READY' as OrderStatus)
-          : order.status === 'PAID'
-            ? ('PENDING' as OrderStatus)
-            : order.status;
+        normalizedStatus === 'PAID'
+          ? ('PENDING' as OrderStatus)
+          : normalizedStatus;
       map[normalized] = [...(map[normalized] ?? []), order];
     });
     return map;
@@ -565,7 +545,7 @@ export default function KitchenClient({
   const pinnedCounts = {
     total: filteredOrders.filter((order) => order.status !== 'CANCELLED').length,
     pending: ordersByStatus.PENDING.length,
-    ready: ordersByStatus.READY.length,
+    paid: paidOrders.length,
     pickedUp: ordersByStatus.PICKED_UP.length,
     cancelled: archivedOrders.length,
   };
@@ -672,9 +652,9 @@ export default function KitchenClient({
           accent="border-amber-200 bg-amber-50 text-amber-700"
         />
         <SummaryCard
-          label={translateStatus('READY')}
-          value={pinnedCounts.ready}
-          accent="border-emerald-200 bg-emerald-50 text-emerald-700"
+          label={translateStatus('PAID')}
+          value={pinnedCounts.paid}
+          accent="border-cyan-200 bg-cyan-50 text-cyan-700"
         />
         <SummaryCard
           label={translateStatus('PICKED_UP')}
@@ -739,6 +719,7 @@ export default function KitchenClient({
                   t={t}
                   locale={locale}
                   highlightedIds={highlightedIds}
+                  itemNicknames={data.itemNicknames}
                 />
               ))
             : displayedStatus && (
@@ -754,6 +735,7 @@ export default function KitchenClient({
                   t={t}
                   locale={locale}
                   highlightedIds={highlightedIds}
+                  itemNicknames={data.itemNicknames}
                 />
               )}
 
@@ -773,6 +755,7 @@ export default function KitchenClient({
                     t={t}
                     locale={locale}
                     highlighted={highlightedIds.includes(order.id)}
+                    itemNicknames={data.itemNicknames}
                   />
                 ))}
               </div>
@@ -787,6 +770,7 @@ export default function KitchenClient({
                 <AggregatesPanel
                   itemCounts={aggregates.itemCounts}
                   optionCounts={aggregates.optionCounts}
+                  itemNicknames={data.itemNicknames}
                   t={t}
                 />
               </div>
@@ -799,6 +783,7 @@ export default function KitchenClient({
               <AggregatesPanel
                 itemCounts={aggregates.itemCounts}
                 optionCounts={aggregates.optionCounts}
+                itemNicknames={data.itemNicknames}
                 t={t}
               />
             </div>
@@ -823,6 +808,7 @@ const StatusColumn = ({
   t,
   locale,
   highlightedIds,
+  itemNicknames,
 }: {
   status: OrderStatus;
   orders: OrderWithItems[];
@@ -835,6 +821,7 @@ const StatusColumn = ({
   t: Translator;
   locale: string;
   highlightedIds: string[];
+  itemNicknames: Record<string, string>;
 }) => {
   const styles = statusStyles[status];
   return (
@@ -859,18 +846,15 @@ const StatusColumn = ({
           </p>
         ) : (
           orders.map((order) => {
+            const normalizedOrderStatus = normalizeKitchenStatus(order.status);
             const actionStatus =
-              order.status === 'PREPARING'
-                ? ('READY' as OrderStatus)
-                : status === 'PENDING'
-                  ? ('PENDING' as OrderStatus)
-                  : order.status;
+              status === 'PAID' || status === 'PENDING'
+                ? ('PENDING' as OrderStatus)
+                : normalizedOrderStatus;
             const cardStatus =
               status === 'PAID'
                 ? ('PAID' as OrderStatus)
-                : order.status === 'PREPARING'
-                  ? ('READY' as OrderStatus)
-                  : order.status;
+                : normalizedOrderStatus;
             const paid = isOrderPaid(order);
             return (
               <OrderCard
@@ -882,6 +866,7 @@ const StatusColumn = ({
                 t={t}
                 locale={locale}
                 highlighted={highlightedIds.includes(order.id)}
+                itemNicknames={itemNicknames}
                 actions={buildActionsForStatus(actionStatus, t, { isPaid: paid })}
               />
             );
@@ -900,6 +885,7 @@ const OrderCard = ({
   t,
   locale,
   highlighted,
+  itemNicknames,
   actions,
 }: {
   order: OrderWithItems;
@@ -913,11 +899,13 @@ const OrderCard = ({
   t: Translator;
   locale: string;
   highlighted: boolean;
+  itemNicknames: Record<string, string>;
   actions?: StatusAction[];
 }) => {
   const styles = statusStyles[status];
   const relativeTime = formatRelativeTime(order.created_at, locale);
   const paid = isOrderPaid(order);
+  const totalBags = order.order_items.reduce((sum, item) => sum + item.qty, 0);
   const actionList =
     actions ?? buildActionsForStatus(status, t, { isPaid: paid });
 
@@ -960,9 +948,9 @@ const OrderCard = ({
               styles.badge,
             )}
           >
-            {translateStatus(order.status)}
+            {translateStatus(status)}
           </span>
-          {paid && order.status !== 'PAID' && (
+          {paid && status !== 'PAID' && (
             <span className="rounded-full bg-cyan-600 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
               {t('Paid')}
             </span>
@@ -981,7 +969,9 @@ const OrderCard = ({
                 <p className="font-semibold text-slate-900">
                   {t('{{quantity}} \u00d7 {{item}}', {
                     quantity: item.qty,
-                    item: item.item_name_snapshot,
+                    item:
+                      (item.item_id ? itemNicknames[item.item_id] : undefined) ??
+                      item.item_name_snapshot,
                   })}
                 </p>
                 {item.order_item_options.length > 0 && (
@@ -998,6 +988,10 @@ const OrderCard = ({
             </div>
           </div>
         ))}
+      </div>
+      <div className="flex items-center justify-between text-sm text-slate-700">
+        <span>{t('Total bags')}</span>
+        <span className="font-semibold text-slate-900">{totalBags}</span>
       </div>
       <div className="flex items-center justify-between text-sm font-semibold text-slate-900">
         <span>{t('Total')}</span>
@@ -1029,10 +1023,12 @@ const OrderCard = ({
 const AggregatesPanel = ({
   itemCounts,
   optionCounts,
+  itemNicknames,
   t,
 }: {
   itemCounts: Record<string, { name: string; count: number }>;
   optionCounts: Record<string, { label: string; count: number }>;
+  itemNicknames: Record<string, string>;
   t: Translator;
 }) => {
   const hasItemCounts = Object.keys(itemCounts).length > 0;
@@ -1050,7 +1046,7 @@ const AggregatesPanel = ({
                 key={key}
                 className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm"
               >
-                <span>{value.name ?? key}</span>
+                <span>{itemNicknames[key] ?? value.name ?? key}</span>
                 <span className="font-mono font-semibold text-slate-700">
                   {value.count}
                 </span>

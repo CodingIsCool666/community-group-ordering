@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
 import { translateServer } from '@/lib/i18n/server';
+import { isMissingColumnError } from '@/lib/supabase/utils';
 
 const MENU_IMAGE_BUCKET =
   process.env.NEXT_PUBLIC_SUPABASE_MENU_IMAGE_BUCKET ?? 'menu-images';
@@ -31,6 +32,7 @@ const menuCategorySchema = z.object({
 const menuItemSchema = z.object({
   category_id: z.string().uuid(),
   name: z.string().min(1),
+  nickname: z.string().max(80).optional().nullable(),
   description: z.string().max(500).optional().nullable(),
   price: z.string().min(1),
   sku: z.string().max(50).optional().nullable(),
@@ -238,6 +240,7 @@ export const createMenuItemAction = async (
   const payload = menuItemSchema.safeParse({
     category_id: formData.get('category_id'),
     name: formData.get('name'),
+    nickname: formData.get('nickname'),
     description: formData.get('description'),
     price: formData.get('price'),
     sku: formData.get('sku'),
@@ -280,16 +283,27 @@ export const createMenuItemAction = async (
   const image_url =
     uploadedUrl || (payload.data.image_url ? payload.data.image_url : null);
 
-  const { error } = await client.from('menu_items').insert({
+  const insertPayload = {
     category_id: payload.data.category_id,
     name: payload.data.name.trim(),
+    nickname: payload.data.nickname?.trim() || null,
     description: payload.data.description?.trim() || null,
     price_cents,
     sku: payload.data.sku?.trim() || null,
     image_url,
     active: true,
     sort_order,
-  } as never);
+  };
+
+  let { error } = await client.from('menu_items').insert(insertPayload as never);
+  if (error && isMissingColumnError(error, 'nickname')) {
+    const fallbackPayload = { ...insertPayload };
+    delete (fallbackPayload as { nickname?: string | null }).nickname;
+    const fallbackInsert = await client
+      .from('menu_items')
+      .insert(fallbackPayload as never);
+    error = fallbackInsert.error;
+  }
 
   if (error) {
     return { error: error.message ?? (await translateServer('Unable to save menu item.')) };
@@ -310,6 +324,7 @@ export const updateMenuItemAction = async (
     id: formData.get('item_id'),
     category_id: formData.get('category_id'),
     name: formData.get('name'),
+    nickname: formData.get('nickname'),
     description: formData.get('description'),
     price: formData.get('price'),
     sku: formData.get('sku'),
@@ -348,16 +363,28 @@ export const updateMenuItemAction = async (
   }
 
   const client = getSupabaseServiceClient();
-  const { error } = await client
+  const updatePayload = {
+    name: payload.data.name.trim(),
+    nickname: payload.data.nickname?.trim() || null,
+    description: payload.data.description?.trim() || null,
+    price_cents,
+    sku: payload.data.sku?.trim() || null,
+    image_url,
+  };
+
+  let { error } = await client
     .from('menu_items')
-    .update({
-      name: payload.data.name.trim(),
-      description: payload.data.description?.trim() || null,
-      price_cents,
-      sku: payload.data.sku?.trim() || null,
-      image_url,
-    } as never)
+    .update(updatePayload as never)
     .eq('id', payload.data.id);
+  if (error && isMissingColumnError(error, 'nickname')) {
+    const fallbackPayload = { ...updatePayload };
+    delete (fallbackPayload as { nickname?: string | null }).nickname;
+    const fallbackUpdate = await client
+      .from('menu_items')
+      .update(fallbackPayload as never)
+      .eq('id', payload.data.id);
+    error = fallbackUpdate.error;
+  }
 
   if (error) {
     return { error: error.message ?? (await translateServer('Unable to update menu item.')) };

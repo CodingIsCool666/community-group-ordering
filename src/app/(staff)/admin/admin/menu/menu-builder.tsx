@@ -233,6 +233,11 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
             {item.description && (
               <p className="text-sm text-slate-600">{item.description}</p>
             )}
+            {item.nickname && (
+              <p className="text-xs uppercase tracking-wide text-cyan-700">
+                {t('Kitchen nickname: {{nickname}}', { nickname: item.nickname })}
+              </p>
+            )}
             <p className="text-sm font-semibold text-slate-800">
               {formatCurrency(item.price_cents)}
             </p>
@@ -295,6 +300,15 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
                 name="price"
                 defaultValue={(item.price_cents / 100).toFixed(2)}
                 required
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="space-y-1 text-sm font-semibold text-slate-700">
+              {t('Nickname (optional)')}
+              <input
+                name="nickname"
+                defaultValue={item.nickname ?? ''}
+                placeholder={t('Shown in admin kitchen only')}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
               />
             </label>
@@ -406,6 +420,14 @@ const NewItemForm = ({ category }: { category: MenuCategoryRecord }) => {
             name="price"
             required
             placeholder="9.95"
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+          />
+        </label>
+        <label className="space-y-1 text-sm font-semibold text-slate-700">
+          {t('Nickname (optional)')}
+          <input
+            name="nickname"
+            placeholder={t('Shown in admin kitchen only')}
             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
           />
         </label>

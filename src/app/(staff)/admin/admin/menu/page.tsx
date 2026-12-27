@@ -1,17 +1,30 @@
 import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
-import { isSchemaCacheError } from '@/lib/supabase/utils';
+import { isMissingColumnError, isSchemaCacheError } from '@/lib/supabase/utils';
 import { MenuCategoryEditor, NewCategoryForm } from './menu-builder';
 import type { MenuCategoryRecord } from './types';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 
-const fetchMenuCategories = async () => {
-  const supabase = getSupabaseServiceClient();
-  const { data, error } = await supabase
-    .from('menu_categories')
-    .select(
-      `
+const MENU_CATEGORY_SELECT_WITH_NICKNAME = `
+      id,
+      name,
+      sort_order,
+      menu_items (
+        id,
+        category_id,
+        name,
+        nickname,
+        description,
+        price_cents,
+        active,
+        sku,
+        sort_order,
+        image_url
+      )
+    `;
+
+const MENU_CATEGORY_SELECT_FALLBACK = `
       id,
       name,
       sort_order,
@@ -26,22 +39,60 @@ const fetchMenuCategories = async () => {
         sort_order,
         image_url
       )
-    `,
-    )
-    .order('sort_order', { ascending: true })
-    .order('sort_order', { ascending: true, referencedTable: 'menu_items' });
+    `;
 
-  if (error) {
-    if (isSchemaCacheError(error)) {
-      return { categories: [], schemaMissing: true as const };
-    }
-    throw error;
+const fetchMenuCategories = async () => {
+  const supabase = getSupabaseServiceClient();
+  const runQuery = (selectSql: string) =>
+    supabase
+      .from('menu_categories')
+      .select(selectSql)
+      .order('sort_order', { ascending: true })
+      .order('sort_order', { ascending: true, referencedTable: 'menu_items' });
+
+  const { data, error } = await runQuery(MENU_CATEGORY_SELECT_WITH_NICKNAME);
+
+  if (!error) {
+    return {
+      categories: (data ?? []) as MenuCategoryRecord[],
+      schemaMissing: false as const,
+    };
   }
 
-  return {
-    categories: (data ?? []) as MenuCategoryRecord[],
-    schemaMissing: false as const,
-  };
+  if (isMissingColumnError(error, 'nickname')) {
+    const { data: fallbackData, error: fallbackError } = await runQuery(
+      MENU_CATEGORY_SELECT_FALLBACK,
+    );
+
+    if (fallbackError) {
+      if (isSchemaCacheError(fallbackError)) {
+        return { categories: [], schemaMissing: true as const };
+      }
+      throw fallbackError;
+    }
+
+    const categories = ((fallbackData ?? []) as Array<Record<string, unknown>>).map(
+      (category) => ({
+        ...category,
+        menu_items: ((category.menu_items as Array<Record<string, unknown>> | null) ?? [])
+          .map((item) => ({
+            ...item,
+            nickname: null,
+          })),
+      }),
+    ) as MenuCategoryRecord[];
+
+    return {
+      categories,
+      schemaMissing: false as const,
+    };
+  }
+
+  if (isSchemaCacheError(error)) {
+    return { categories: [], schemaMissing: true as const };
+  }
+
+  throw error;
 };
 
 export default async function AdminMenuPage() {
