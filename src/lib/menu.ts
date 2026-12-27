@@ -1,0 +1,113 @@
+import { unstable_cache } from 'next/cache';
+import {
+  getSupabaseServerClient,
+  getSupabaseServiceClient,
+} from './supabaseClient';
+import { Database } from './supabase/types';
+import { isSchemaCacheError } from './supabase/utils';
+
+export type MenuOptionValue =
+  Database['public']['Tables']['item_option_values']['Row'];
+export type MenuOption =
+  Database['public']['Tables']['item_options']['Row'] & {
+    item_option_values?: MenuOptionValue[];
+    values?: MenuOptionValue[];
+  };
+export type MenuItem =
+  Database['public']['Tables']['menu_items']['Row'] & {
+    item_options?: MenuOption[];
+    options?: MenuOption[];
+  };
+export type MenuCategory =
+  Database['public']['Tables']['menu_categories']['Row'] & {
+    menu_items?: MenuItem[];
+    items?: MenuItem[];
+  };
+
+const MENU_SELECT = `
+      id,
+      name,
+      sort_order,
+      menu_items (
+        id,
+        name,
+        description,
+        price_cents,
+        sku,
+        image_url,
+        active,
+        sort_order,
+        item_options (
+          id,
+          name,
+          type,
+          required,
+          item_option_values (
+            id,
+            label,
+            price_delta_cents,
+            sort_order
+          )
+        )
+      )
+    `;
+
+type SupabaseClient =
+  | Awaited<ReturnType<typeof getSupabaseServerClient>>
+  | ReturnType<typeof getSupabaseServiceClient>;
+
+const fetchMenuWithClient = async (supabase: SupabaseClient) => {
+  const { data, error } = await supabase
+    .from('menu_categories')
+    .select(MENU_SELECT)
+    .order('sort_order', { ascending: true })
+    .order('sort_order', { ascending: true, referencedTable: 'menu_items' })
+    .order('sort_order', {
+      ascending: true,
+      referencedTable: 'menu_items.item_options',
+    })
+    .order('sort_order', {
+      ascending: true,
+      referencedTable: 'menu_items.item_options.item_option_values',
+    });
+
+  if (error) {
+    if (isSchemaCacheError(error)) return [];
+    throw error;
+  }
+  return (data ?? []) as MenuCategory[];
+};
+
+export const fetchMenu = async () => {
+  const supabase = await getSupabaseServerClient();
+  return fetchMenuWithClient(supabase);
+};
+
+const fetchMenuWithService = async () => {
+  const supabase = getSupabaseServiceClient();
+  return fetchMenuWithClient(supabase);
+};
+
+export const fetchMenuCached = unstable_cache(
+  fetchMenuWithService,
+  ['public-menu'],
+  { revalidate: 120 },
+);
+
+export const getActiveMenu = (categories: MenuCategory[]) =>
+  categories
+    .map((category) => ({
+      ...category,
+      items: (category.menu_items ?? category.items ?? [])
+        .filter((item) => item.active)
+        .map((item) => ({
+          ...item,
+          options:
+            item.item_options?.map((option) => ({
+              ...option,
+              values: option.item_option_values ?? [],
+            })) ?? [],
+        })),
+    }))
+    .filter((category) => category.items.length > 0);
+
