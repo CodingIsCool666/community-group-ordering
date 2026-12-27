@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: event inventory migration on actual PostgreSQL
+    # Subtest: 18 sold + 3 fails atomically; + 2 fills a limit of 20
+    ok 1 - 18 sold + 3 fails atomically; + 2 fills a limit of 20
+      ---
+      duration_ms: 16.9074
+      type: 'test'
+      ...
+    # Subtest: option variants share one item limit and count units, not orders
+    ok 2 - option variants share one item limit and count units, not orders
+      ---
+      duration_ms: 6.7099
+      type: 'test'
+      ...
+    # Subtest: each event has an independent 20-unit allowance
+    ok 3 - each event has an independent 20-unit allowance
+      ---
+      duration_ms: 5.9957
+      type: 'test'
+      ...
+    # Subtest: null is unlimited and zero starts sold out
+    ok 4 - null is unlimited and zero starts sold out
+      ---
+      duration_ms: 3.5649
+      type: 'test'
+      ...
+    # Subtest: paid and picked-up orders consume capacity; cancellation releases it
+    ok 5 - paid and picked-up orders consume capacity; cancellation releases it
+      ---
+      duration_ms: 5.8878
+      type: 'test'
+      ...
+    # Subtest: a cancellation request alone does not release capacity
+    ok 6 - a cancellation request alone does not release capacity
+      ---
+      duration_ms: 3.0716
+      type: 'test'
+      ...
+    # Subtest: reopening checks capacity and clears cancellation timestamps only on success
+    ok 7 - reopening checks capacity and clears cancellation timestamps only on success
+      ---
+      duration_ms: 7.0049
+      type: 'test'
+      ...
+    # Subtest: simultaneous checkout connections compete for the final unit without orphan rows
+    ok 8 - simultaneous checkout connections compete for the final unit without orphan rows
+      ---
+      duration_ms: 205.4223
+      type: 'test'
+      ...
+    # Subtest: failure inserting an option rolls back the order, items, and inventory
+    ok 9 - failure inserting an option rolls back the order, items, and inventory
+      ---
+      duration_ms: 3.4099
+      type: 'test'
+      ...
+    # Subtest: duplicate protection can be explicitly bypassed but inventory cannot
+    ok 10 - duplicate protection can be explicitly bypassed but inventory cannot
+      ---
+      duration_ms: 4.0095
+      type: 'test'
+      ...
+    # Subtest: closed and missing events reject checkout
+    ok 11 - closed and missing events reject checkout
+      ---
+      duration_ms: 2.94
+      type: 'test'
+      ...
+    # Subtest: reducing a limit below previous sales clamps availability to zero
+    ok 12 - reducing a limit below previous sales clamps availability to zero
+      ---
+      duration_ms: 3.0792
+      type: 'test'
+      ...
+    # Subtest: negative caps and invalid quantities are rejected
+    ok 13 - negative caps and invalid quantities are rejected
+      ---
+      duration_ms: 4.6297
+      type: 'test'
+      ...
+    # Subtest: concurrent windows can have different 10 and 20-unit limits for the same item
+    ok 14 - concurrent windows can have different 10 and 20-unit limits for the same item
+      ---
+      duration_ms: 37.8419
+      type: 'test'
+      ...
+    # Subtest: an unlimited override differs from inheriting the menu default
+    ok 15 - an unlimited override differs from inheriting the menu default
+      ---
+      duration_ms: 7.3388
+      type: 'test'
+      ...
+    # Subtest: setting a window limit to zero preserves submitted orders and only closes that window
+    ok 16 - setting a window limit to zero preserves submitted orders and only closes that window
+      ---
+      duration_ms: 4.5235
+      type: 'test'
+      ...
+    # Subtest: reopening cancelled orders obeys the window override and keeps cancellation on failure
+    ok 17 - reopening cancelled orders obeys the window override and keeps cancellation on failure
+      ---
+      duration_ms: 5.4402
+      type: 'test'
+      ...
+    # Subtest: window limit batches keep omitted items and reject invalid changes atomically
+    ok 18 - window limit batches keep omitted items and reject invalid changes atomically
+      ---
+      duration_ms: 9.6958
+      type: 'test'
+      ...
+    # Subtest: window cap changes serialize with checkout and the waiting checkout sees the new cap
+    ok 19 - window cap changes serialize with checkout and the waiting checkout sees the new cap
+      ---
+      duration_ms: 193.8832
+      type: 'test'
+      ...
+    # Subtest: only service_role can execute inventory functions
+    ok 20 - only service_role can execute inventory functions
+      ---
+      duration_ms: 6.4515
+      type: 'test'
+      ...
+    1..20
+ok 1 - event inventory migration on actual PostgreSQL
+  ---
+  duration_ms: 6980.8546
+  type: 'test'
+  ...
+1..1
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7494.906
