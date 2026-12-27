@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { FormEvent, useActionState, useEffect, useState } from 'react';
+import { ChevronDown, ImageOff, Plus } from 'lucide-react';
+import { FormEvent, useActionState, useEffect, useId, useState } from 'react';
 import {
   createMenuCategoryAction,
   createMenuItemAction,
@@ -15,6 +16,7 @@ import {
 import type { MenuCategoryRecord, MenuItemRecord } from './types';
 import { formatCurrency } from '@/lib/utils';
 import { useTranslations } from '@/components/language-provider';
+import { MAX_EVENT_QUANTITY_LIMIT } from '@/lib/event-quantity-limit';
 
 const initialActionState: MenuActionState = {};
 
@@ -22,19 +24,46 @@ const FormMessage = ({ state }: { state: MenuActionState }) => {
   const t = useTranslations();
   if (state.error) {
     return (
-      <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-red-600">
+      <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
         {state.error}
       </p>
     );
   }
   if (state.success) {
     return (
-      <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-600">
+      <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
         {t('Saved')}
       </p>
     );
   }
   return null;
+};
+
+const QuantityLimitField = ({ value = null }: { value?: number | null }) => {
+  const t = useTranslations();
+  const id = useId();
+
+  return (
+    <div className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
+      <label htmlFor={id}>{t('Default quantity limit per window (optional)')}</label>
+      <input
+        id={id}
+        name="event_quantity_limit"
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={MAX_EVENT_QUANTITY_LIMIT}
+        step={1}
+        defaultValue={value ?? ''}
+        placeholder={t('Unlimited')}
+        aria-describedby={`${id}-help`}
+        className="input block min-w-0 font-normal"
+      />
+      <p id={`${id}-help`} className="text-sm font-normal text-slate-600">
+        {t('Leave blank for unlimited. Set 0 for sold out by default. Set different window limits under Events → Item limits.')}
+      </p>
+    </div>
+  );
 };
 
 export const NewCategoryForm = () => {
@@ -52,36 +81,30 @@ export const NewCategoryForm = () => {
   }, [state.success]);
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
-      <h2 className="text-xl font-semibold text-slate-900">{t('Add a new category')}</h2>
-      <p className="mt-1 text-sm text-slate-600">
-        {t(
-          'Organise dishes into sections that match how guests read your menu (e.g. Breakfast, Drinks, Desserts).',
-        )}
-      </p>
+    <section className="card p-4 sm:p-5">
       <form
         id="new-category-form"
         action={formAction}
-        className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+        className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
-        <label className="flex-1 text-sm font-semibold text-slate-700">
+        <label className="min-w-0 flex-1 text-sm font-semibold text-slate-700">
           {t('Category name')}
           <input
             name="name"
             required
-            placeholder={t('E.g. Sandwiches')}
-            className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="mt-1 input block min-w-0 font-normal"
           />
         </label>
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-10 items-center justify-center rounded-full bg-slate-900 px-5 text-sm font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-60"
+          className="btn btn-primary min-h-12 text-sm"
         >
+          <Plus size={18} aria-hidden />
           {pending ? t('Saving...') : t('Add category')}
         </button>
       </form>
-      <div className="mt-3">
+      <div className="mt-3 empty:hidden">
         <FormMessage state={state} />
       </div>
     </section>
@@ -118,36 +141,33 @@ const CategoryHeader = ({ category }: { category: MenuCategoryRecord }) => {
   };
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          {t('Category')}
-        </p>
-        <div className="mt-1 flex items-center gap-3">
-          <h3 className="text-2xl font-semibold text-slate-900">{category.name}</h3>
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">{category.name}</h2>
           <button
             type="button"
             onClick={() => setEditing((prev) => !prev)}
-            className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600 hover:bg-slate-100"
+            className="btn px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
           >
             {editing ? t('Cancel') : t('Rename')}
           </button>
         </div>
         {editing && (
           <form action={formAction} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
-            <label className="flex-1 text-sm font-semibold text-slate-700">
+            <label className="min-w-0 flex-1 text-sm font-semibold text-slate-700">
               {t('Category name')}
               <input
                 name="name"
                 defaultValue={category.name}
                 required
-                className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="mt-1 input block min-w-0 font-normal"
               />
             </label>
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex h-10 items-center justify-center rounded-full bg-slate-900 px-5 text-sm font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-60"
+              className="btn btn-primary min-h-12 text-sm"
             >
               {pending ? t('Saving...') : t('Save name')}
             </button>
@@ -159,11 +179,11 @@ const CategoryHeader = ({ category }: { category: MenuCategoryRecord }) => {
           </div>
         )}
       </div>
-      <form action={deleteMenuCategoryAction} className="flex justify-end" onSubmit={handleDelete}>
+      <form action={deleteMenuCategoryAction} className="ml-auto" onSubmit={handleDelete}>
         <input type="hidden" name="category_id" value={category.id} />
         <button
           type="submit"
-          className="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-red-600 hover:bg-red-50"
+          className="btn px-3 py-2 text-sm text-red-700 hover:bg-red-50"
         >
           {t('Delete category')}
         </button>
@@ -176,6 +196,7 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
   const t = useTranslations();
   const [editing, setEditing] = useState(false);
   const [removeImage, setRemoveImage] = useState(false);
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const [state, formAction, pending] = useActionState(
     async (prevState: MenuActionState, formData: FormData) => {
       formData.set('item_id', item.id);
@@ -205,27 +226,29 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
-      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div className="flex flex-1 gap-4">
-          {item.image_url ? (
+    <div className="rounded-2xl py-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
+          {item.image_url && item.image_url !== failedPhoto ? (
             <Image
               src={item.image_url}
+              onError={() => setFailedPhoto(item.image_url)}
               alt={item.name}
               width={96}
               height={96}
-              className="h-24 w-24 rounded-2xl object-cover"
+              className="size-16 shrink-0 rounded-xl object-cover sm:size-20 sm:rounded-2xl"
             />
           ) : (
-            <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-slate-100 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-              {t('No photo')}
+            <div className="grid size-16 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-500 sm:size-20 sm:rounded-2xl">
+              <ImageOff size={21} strokeWidth={1.5} aria-hidden />
+              <span className="sr-only">{t('No photo')}</span>
             </div>
           )}
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h4 className="text-lg font-semibold text-slate-900">{item.name}</h4>
+              <h3 className="text-base font-semibold text-slate-900">{item.name}</h3>
               {!item.active && (
-                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
                   {t('Hidden')}
                 </span>
               )}
@@ -234,31 +257,32 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
               <p className="text-sm text-slate-600">{item.description}</p>
             )}
             {item.nickname && (
-              <p className="text-xs uppercase tracking-wide text-cyan-700">
+              <p className="text-sm text-slate-600">
                 {t('Kitchen nickname: {{nickname}}', { nickname: item.nickname })}
               </p>
             )}
             <p className="text-sm font-semibold text-slate-800">
               {formatCurrency(item.price_cents)}
             </p>
+            <p className="text-xs text-slate-600">
+              {t('Default per window: {{limit}}', {
+                limit: item.event_quantity_limit ?? t('Unlimited'),
+              })}
+            </p>
             {item.sku && (
-              <p className="text-xs uppercase tracking-wide text-slate-400">
+              <p className="text-xs text-slate-500">
                 {t('SKU {{sku}}', { sku: item.sku })}
               </p>
             )}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <form action={toggleMenuItemAction}>
             <input type="hidden" name="item_id" value={item.id} />
             <input type="hidden" name="active" value={item.active ? 'false' : 'true'} />
             <button
               type="submit"
-              className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${
-                item.active
-                  ? 'border border-slate-300 text-slate-700 hover:bg-slate-100'
-                  : 'bg-slate-900 text-white hover:bg-slate-800'
-              }`}
+              className={item.active ? 'btn btn-ghost px-3 py-2 text-sm' : 'btn btn-primary px-3 py-2 text-sm'}
             >
               {item.active ? t('Hide') : t('Show')}
             </button>
@@ -266,7 +290,7 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
           <button
             type="button"
             onClick={() => setEditing((prev) => !prev)}
-            className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600 hover:bg-slate-100"
+            className="btn px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
           >
             {editing ? t('Cancel edit') : t('Edit details')}
           </button>
@@ -274,7 +298,7 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
             <input type="hidden" name="item_id" value={item.id} />
             <button
               type="submit"
-              className="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-red-600 hover:bg-red-50"
+              className="btn px-3 py-2 text-sm text-red-700 hover:bg-red-50"
             >
               {t('Delete')}
             </button>
@@ -285,73 +309,74 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
       {editing && (
         <form action={formAction} className="mt-4 grid gap-4 border-t border-slate-100 pt-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="space-y-1 text-sm font-semibold text-slate-700">
+            <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
               {t('Dish name')}
               <input
                 name="name"
                 defaultValue={item.name}
                 required
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="input block min-w-0 font-normal"
               />
             </label>
-            <label className="space-y-1 text-sm font-semibold text-slate-700">
+            <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
               {t('Price')}
               <input
                 name="price"
                 defaultValue={(item.price_cents / 100).toFixed(2)}
                 required
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="input block min-w-0 font-normal"
               />
             </label>
-            <label className="space-y-1 text-sm font-semibold text-slate-700">
+            <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
               {t('Nickname (optional)')}
               <input
                 name="nickname"
                 defaultValue={item.nickname ?? ''}
                 placeholder={t('Shown in admin kitchen only')}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="input block min-w-0 font-normal"
               />
             </label>
-            <label className="space-y-1 text-sm font-semibold text-slate-700 md:col-span-2">
+            <QuantityLimitField value={item.event_quantity_limit} />
+            <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700 md:col-span-2">
               {t('Description')}
               <textarea
                 name="description"
                 defaultValue={item.description ?? ''}
                 rows={2}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="input block min-w-0 font-normal"
               />
             </label>
-            <label className="space-y-1 text-sm font-semibold text-slate-700">
+            <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
               {t('SKU (optional)')}
               <input
                 name="sku"
                 defaultValue={item.sku ?? ''}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="input block min-w-0 font-normal"
               />
             </label>
-            <label className="space-y-1 text-sm font-semibold text-slate-700">
+            <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
               {t('Image URL (optional)')}
               <input
                 name="image_url"
                 defaultValue={item.image_url ?? ''}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="input block min-w-0 font-normal"
                 placeholder="https://example.com/dish.jpg"
               />
             </label>
-            <label className="space-y-1 text-sm font-semibold text-slate-700">
+            <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
               {t('Upload new image')}
               <input
                 name="image_file"
                 type="file"
                 accept="image/*"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="input block min-w-0 font-normal"
               />
-              <span className="block text-xs font-normal text-slate-500">
+              <span className="block text-sm font-normal text-slate-600">
                 {t('Uploading replaces the current picture.')}
               </span>
             </label>
             {item.image_url && (
-              <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-red-600">
+              <label className="flex items-center gap-2 text-sm font-medium text-red-700">
                 <input
                   type="checkbox"
                   onChange={(event) => setRemoveImage(event.target.checked)}
@@ -365,7 +390,7 @@ const ItemCard = ({ item }: { item: MenuItemRecord }) => {
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex items-center justify-center rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-60"
+              className="btn btn-primary min-h-12 text-sm"
             >
               {pending ? t('Saving...') : t('Save changes')}
             </button>
@@ -398,73 +423,72 @@ const NewItemForm = ({ category }: { category: MenuCategoryRecord }) => {
     <form
       id={`new-item-${category.id}`}
       action={formAction}
-      className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-5"
+      className="pt-2"
     >
-      <h4 className="text-lg font-semibold text-slate-900">{t('Add a dish')}</h4>
       <p className="mt-1 text-sm text-slate-600">
         {t('Give every item a clear description and price so guests know exactly what to expect.')}
       </p>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <label className="space-y-1 text-sm font-semibold text-slate-700">
+        <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
           {t('Dish name')}
           <input
             name="name"
             required
-            placeholder={t('E.g. Roast Turkey Sandwich')}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="input block min-w-0 font-normal"
           />
         </label>
-        <label className="space-y-1 text-sm font-semibold text-slate-700">
+        <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
           {t('Price')}
           <input
             name="price"
             required
             placeholder="9.95"
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="input block min-w-0 font-normal"
           />
         </label>
-        <label className="space-y-1 text-sm font-semibold text-slate-700">
+        <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
           {t('Nickname (optional)')}
           <input
             name="nickname"
             placeholder={t('Shown in admin kitchen only')}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="input block min-w-0 font-normal"
           />
         </label>
-        <label className="space-y-1 text-sm font-semibold text-slate-700 md:col-span-2">
+        <QuantityLimitField />
+        <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700 md:col-span-2">
           {t('Description')}
           <textarea
             name="description"
             rows={3}
             placeholder={t('Tell guests about ingredients, portion size, or serving style.')}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="input block min-w-0 font-normal"
           />
         </label>
-        <label className="space-y-1 text-sm font-semibold text-slate-700">
+        <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
           {t('SKU (optional)')}
           <input
             name="sku"
             placeholder={t('Internal reference')}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="input block min-w-0 font-normal"
           />
         </label>
-        <label className="space-y-1 text-sm font-semibold text-slate-700">
+        <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
           {t('Image URL (optional)')}
           <input
             name="image_url"
             placeholder="https://example.com/dish.jpg"
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="input block min-w-0 font-normal"
           />
         </label>
-        <label className="space-y-1 text-sm font-semibold text-slate-700">
+        <label className="min-w-0 space-y-1 text-sm font-semibold text-slate-700">
           {t('Upload image')}
           <input
             name="image_file"
             type="file"
             accept="image/*"
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            className="input block min-w-0 font-normal"
           />
-          <span className="block text-xs font-normal text-slate-500">
+          <span className="block text-sm font-normal text-slate-600">
             {t('Uploading creates a public image link automatically.')}
           </span>
         </label>
@@ -473,7 +497,7 @@ const NewItemForm = ({ category }: { category: MenuCategoryRecord }) => {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center justify-center rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-60"
+          className="btn btn-primary min-h-12 text-sm"
         >
           {pending ? t('Saving...') : t('Add dish')}
         </button>
@@ -488,11 +512,11 @@ export const MenuCategoryEditor = ({ category }: { category: MenuCategoryRecord 
   const items = category.menu_items ?? [];
 
   return (
-    <section className="space-y-5 rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
+    <section className="card p-4 sm:p-6">
       <CategoryHeader category={category} />
-      <div className="space-y-4">
+      <div className="mt-3 divide-y divide-slate-200 border-y border-slate-200">
         {items.length === 0 && (
-          <p className="text-sm text-slate-500">
+          <p className="py-4 text-sm text-slate-500">
             {t('No dishes yet. Use the form below to add the first item to this category.')}
           </p>
         )}
@@ -500,7 +524,14 @@ export const MenuCategoryEditor = ({ category }: { category: MenuCategoryRecord 
           <ItemCard key={item.id} item={item} />
         ))}
       </div>
-      <NewItemForm category={category} />
+      <details className="group mt-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl text-base font-semibold text-[var(--primary)] [&::-webkit-details-marker]:hidden">
+          <Plus size={18} aria-hidden />
+          {t('Add a dish')}
+          <ChevronDown size={18} aria-hidden className="ml-auto transition-transform group-open:rotate-180" />
+        </summary>
+        <NewItemForm category={category} />
+      </details>
     </section>
   );
 };

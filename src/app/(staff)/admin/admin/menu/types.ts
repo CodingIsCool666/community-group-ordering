@@ -9,6 +9,7 @@ export type MenuItemRecord = {
   sku: string | null;
   sort_order: number;
   image_url: string | null;
+  event_quantity_limit: number | null;
 };
 
 export type MenuCategoryRecord = {

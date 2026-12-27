@@ -4,6 +4,8 @@ export type InAppBrowserDetection = {
   isInstagram: boolean;
   isFacebook: boolean;
   isTikTok: boolean;
+  isWeChat: boolean;
+  isWhatsApp: boolean;
 };
 
 export const detectInAppBrowser = (userAgent: string): InAppBrowserDetection => {
@@ -12,11 +14,21 @@ export const detectInAppBrowser = (userAgent: string): InAppBrowserDetection => 
   const isInstagram = /Instagram/i.test(ua);
   const isFacebook = /FBAN|FBAV/i.test(ua);
   const isTikTok = /TikTok/i.test(ua);
+  const isWeChat = /MicroMessenger/i.test(ua);
+  const isWhatsApp = /WhatsApp/i.test(ua);
   return {
-    isInApp: isLine || isInstagram || isFacebook || isTikTok,
+    isInApp:
+      isLine ||
+      isInstagram ||
+      isFacebook ||
+      isTikTok ||
+      isWeChat ||
+      isWhatsApp,
     isLine,
     isInstagram,
     isFacebook,
     isTikTok,
+    isWeChat,
+    isWhatsApp,
   };
 };

@@ -23,12 +23,12 @@ const CancelMessage = ({
   description: string;
   backLabel: string;
 }) => (
-  <main className="container mx-auto w-full max-w-screen-sm px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+  <main className="page-shell max-w-xl py-8 sm:py-14">
     <section className="card space-y-4 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+      <p className="text-base font-medium text-slate-600">
         {label}
       </p>
-      <h1 className="text-3xl font-semibold text-slate-900">{title}</h1>
+      <h1 className="display-type text-3xl">{title}</h1>
       <p className="text-sm text-slate-600">{description}</p>
       <div className="pt-2">
         <Link
@@ -95,7 +95,7 @@ export default async function CancelPage({ params }: PageProps) {
     }
 
     return (
-      <main className="container mx-auto w-full max-w-screen-sm px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+      <main className="page-shell max-w-xl py-8 sm:py-14">
         <CancelClient token={token} />
       </main>
     );

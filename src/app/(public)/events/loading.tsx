@@ -1,19 +1,16 @@
 export default function EventsLoading() {
   return (
-    <main className="mx-auto w-full max-w-screen-sm px-4 pb-24 pt-10">
-      <div className="space-y-6 animate-pulse">
-        <div className="card h-40 bg-slate-200/50" />
-        <div className="space-y-3">
-          <div className="h-4 w-32 rounded-full bg-slate-200/70" />
-          <div className="space-y-3">
-            {[...Array(3)].map((_, index) => (
-              <div
-                key={index}
-                className="card h-32 border border-slate-200/60 bg-slate-100"
-              />
-            ))}
+    <main aria-busy="true" className="page-shell space-y-8 py-8 motion-safe:animate-pulse">
+      <div className="h-10 w-3/4 max-w-md rounded-full bg-slate-200" />
+      <div className="h-7 w-44 rounded-full bg-slate-200" />
+      <div className="pickup-list divide-y divide-slate-200">
+        {[0, 1].map((key) => (
+          <div key={key} className="space-y-5 py-7">
+            <div className="h-6 w-2/3 max-w-sm rounded-full bg-slate-200" />
+            <div className="h-4 w-3/4 rounded-full bg-slate-100" />
+            <div className="h-12 rounded-full bg-slate-200 md:hidden" />
           </div>
-        </div>
+        ))}
       </div>
     </main>
   );

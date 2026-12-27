@@ -1,12 +1,10 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from '@/components/language-provider';
 import { formatCurrency } from '@/lib/utils';
 import { HelperText } from '@/components/ui/input';
-
-const SUCCESS_BANNER_TEXT =
-  '如要 Zelle 付款，請註明地點 + 訂單號碼。例如：North 013';
+import { Check, Wallet } from 'lucide-react';
 
 type StoredOrderSummary = {
   eventName: string;
@@ -58,25 +56,23 @@ const SuccessDetails = ({
     summary?.eventPickupWindow ?? fallbackPickupWindow ?? t('See confirmation email for details.');
 
   return (
-    <div className="mx-auto flex w-full max-w-screen-sm flex-col space-y-8">
-      <section className="card border border-emerald-200 bg-emerald-50/80 text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-600">
-          {t('Order confirmed')}
-        </p>
-        <div className="mt-4 flex flex-col items-center gap-3">
+    <div className="space-y-6 [overflow-wrap:anywhere]">
+      <section className="text-center">
+        <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-800">
+          <Check size={28} strokeWidth={2.5} aria-hidden="true" />
+        </span>
+        <h1 className="display-type text-3xl sm:text-4xl">{t('Order confirmed')}</h1>
+        <div className="mt-6 flex flex-col items-center gap-2">
           {pickupCode ? (
             <>
-              {SUCCESS_BANNER_TEXT && (
-                <div className="w-full rounded-[calc(var(--radius)/1.5)] border border-rose-200 bg-rose-50 px-4 py-3 text-left text-[1.75rem] font-semibold leading-tight text-rose-700">
-                  {SUCCESS_BANNER_TEXT}
-                </div>
-              )}
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
-                {t('Pickup code')}
-              </p>
-              <span className="rounded-[var(--radius)] bg-white px-6 py-3 font-mono text-3xl font-bold tracking-[0.3em] text-slate-900 shadow-[var(--shadow-soft)]">
+              <p className="font-medium text-slate-600">{t('Pickup code')}</p>
+              <span className="text-5xl leading-tight font-bold tracking-widest text-[var(--primary)] tabular-nums">
                 {pickupCode}
               </span>
+              <div className="mt-4 flex w-full items-start gap-3 rounded-2xl bg-[var(--tint)] p-4 text-left text-base leading-relaxed text-slate-800">
+                <Wallet className="mt-0.5 shrink-0 text-[var(--primary)]" size={20} aria-hidden="true" />
+                {t('Pickup payment instructions')}
+              </div>
             </>
           ) : (
             <p className="text-base text-slate-600">
@@ -88,7 +84,7 @@ const SuccessDetails = ({
 
       <section className="card space-y-4">
         <header className="space-y-1">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <p className="text-base font-semibold text-slate-700">
             {t('Event')}
           </p>
           <h2 className="text-xl font-semibold text-slate-900 break-words">{eventName}</h2>
@@ -101,7 +97,7 @@ const SuccessDetails = ({
 
       <section className="card space-y-4">
         <header>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <p className="text-base font-semibold text-slate-700">
             {t('Order summary')}
           </p>
         </header>
@@ -111,11 +107,11 @@ const SuccessDetails = ({
               {summary.lines.map((line) => (
                 <div
                   key={line.lineId}
-                  className="rounded-[calc(var(--radius)/1.6)] border border-slate-200 bg-white px-4 py-3 shadow-sm"
+                  className="py-2"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="text-base font-semibold text-slate-900">
+                      <p className="text-base font-semibold text-balance text-slate-900 [word-break:keep-all] [overflow-wrap:anywhere]">
                         {line.quantity} × {line.name}
                       </p>
                       {line.selections.length > 0 && (
@@ -131,7 +127,7 @@ const SuccessDetails = ({
                         </p>
                       )}
                     </div>
-                    <span className="text-base font-semibold text-slate-900">
+                    <span className="shrink-0 font-semibold tabular-nums text-slate-900">
                       {formatCurrency(line.total)}
                     </span>
                   </div>

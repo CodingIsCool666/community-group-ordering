@@ -168,9 +168,9 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5 sm:space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold text-slate-900">{t('Admin Dashboard')}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t('Admin Dashboard')}</h1>
         <p className="text-sm text-slate-600">
           {t(
             'Review item totals per event and across selected events. Export CSV for quick reporting.',
@@ -178,13 +178,10 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
         </p>
       </header>
 
-      <section className="space-y-4 rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
+      <section className="card space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Event Filters')}
-            </p>
-            <h2 className="text-xl font-semibold text-slate-900">
+            <h2 className="mb-1 text-xl font-semibold text-slate-900">
               {t('Select events to include')}
             </h2>
             <p className="text-sm text-slate-600">
@@ -195,14 +192,14 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
             <button
               type="button"
               onClick={selectAll}
-              className="no-print rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+              className="no-print btn btn-ghost px-4 py-2 text-sm"
             >
               {t('Select all')}
             </button>
             <button
               type="button"
               onClick={clearSelection}
-              className="no-print rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+              className="no-print btn btn-ghost px-4 py-2 text-sm"
             >
               {t('Clear')}
             </button>
@@ -214,11 +211,11 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
             return (
               <label
                 key={event.id}
-                className="flex cursor-pointer select-none items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-700 transition hover:border-slate-400"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 select-none transition-colors hover:border-slate-400 has-checked:border-[var(--tint)] has-checked:bg-[var(--tint)] has-checked:text-[var(--primary)]"
               >
                 <input
                   type="checkbox"
-                  className="h-4 w-4"
+                  className="size-4 shrink-0 accent-[var(--primary)]"
                   checked={checked}
                   onChange={() => toggleEvent(event.id)}
                 />
@@ -232,13 +229,10 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
         </div>
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
+      <section className="card space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Section A')}
-            </p>
-            <h2 className="text-xl font-semibold text-slate-900">
+            <h2 className="mb-1 text-xl font-semibold text-slate-900">
               {t('Per-event item totals')}
             </h2>
             <p className="text-sm text-slate-600">
@@ -251,6 +245,7 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
             filename="per_event_item_totals.csv"
             rows={perEventCsv}
             label={t('Export CSV')}
+            className="btn btn-ghost rounded-full px-4 py-2 text-sm"
           />
         </div>
 
@@ -259,7 +254,7 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
             {t('Select at least one event to view per-event totals.')}
           </p>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {selectedEvents.map((event) => {
               const payload = eventsById.get(event.id);
 
@@ -267,7 +262,7 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
                 return (
                   <div
                     key={event.id}
-                    className="flex flex-col rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500"
+                    className="flex min-w-0 flex-col rounded-2xl bg-slate-50 p-4 text-sm text-slate-600"
                   >
                     <span className="font-semibold text-slate-700">{event.name}</span>
                     <span className="mt-2">{t('No orders recorded.')}</span>
@@ -284,19 +279,19 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
               return (
                 <div
                   key={event.id}
-                  className="flex flex-col rounded-2xl border border-slate-400 bg-white px-4 pb-4 pt-3 shadow-sm transition"
+                  className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200"
                 >
-                  <div className="border-b border-slate-200 pb-3">
+                  <div className="border-b border-slate-200 px-3 py-3">
                     <h3 className="text-base font-semibold text-slate-800">{payload.name}</h3>
-                    <p className="mt-1 text-xs uppercase tracking-wide text-slate-500">
+                    <p className="mt-1 text-sm text-slate-600">
                       {t('Qty')}: <span className="tabular-nums">{eventTotalQty}</span> &middot;{' '}
                       {t('Revenue')}:{' '}
                       <span className="tabular-nums">{formatCurrency(eventTotalCents)}</span>
                     </p>
                   </div>
-                  <div className="flex-1 overflow-hidden">
-                    <table className="w-full min-w-[240px] text-sm">
-                      <thead className="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <div className="flex-1 overflow-x-auto">
+                    <table className="w-full min-w-[240px] text-sm [&_:is(td,th):not(:first-child)]:whitespace-nowrap">
+                      <thead className="bg-slate-100 text-left text-sm font-medium text-slate-600">
                         <tr>
                           <th className="px-3 py-2">{t('Item')}</th>
                           <th className="px-3 py-2 text-right">{t('Qty')}</th>
@@ -317,7 +312,7 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
                         ))}
                       </tbody>
                       <tfoot>
-                        <tr className="border-t border-slate-300 bg-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-700">
+                        <tr className="border-t border-slate-300 bg-slate-100 text-sm font-semibold text-slate-800">
                           <td className="px-3 py-2 text-right">{t('Total')}</td>
                           <td className="px-3 py-2 text-right tabular-nums">{eventTotalQty}</td>
                           <td className="px-3 py-2 text-right tabular-nums">
@@ -334,19 +329,16 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
         )}
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
+      <section className="card space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Section B')}
-            </p>
-            <h2 className="text-xl font-semibold text-slate-900">
+            <h2 className="mb-1 text-xl font-semibold text-slate-900">
               {t('Totals across selected events')}
             </h2>
             <p className="text-sm text-slate-600">
               {t('Combined quantity and revenue for menu items across selected events.')}
             </p>
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+            <p className="text-sm text-slate-600">
               {t('Selected: {{selected}} / {{total}}', {
                 selected: selectedIds.length,
                 total: events.length,
@@ -362,6 +354,7 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
             filename="selected_events_item_totals.csv"
             rows={aggregatedCsv}
             label={t('Export CSV')}
+            className="btn btn-ghost rounded-full px-4 py-2 text-sm"
           />
         </div>
 
@@ -375,8 +368,8 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
           </p>
         ) : (
           <div className="overflow-auto rounded-2xl border border-slate-200">
-            <table className="min-w-[360px] w-full text-sm">
-              <thead className="bg-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <table className="w-full min-w-[240px] text-sm [&_:is(td,th):not(:first-child)]:whitespace-nowrap">
+              <thead className="bg-slate-100 text-left text-sm font-medium text-slate-600">
                 <tr>
                   <th className="px-4 py-2">{t('Item')}</th>
                   <th className="px-4 py-2 text-right">{t('Qty')}</th>
@@ -395,7 +388,7 @@ export const DashboardClient = ({ events, rows }: DashboardClientProps) => {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t border-slate-300 bg-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <tr className="border-t border-slate-300 bg-slate-100 text-sm font-semibold text-slate-800">
                   <td className="px-4 py-2 text-right">{t('Combined total')}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{aggregatedTotals.qty}</td>
                   <td className="px-4 py-2 text-right tabular-nums">

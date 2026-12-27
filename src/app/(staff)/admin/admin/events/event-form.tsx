@@ -1,6 +1,8 @@
 'use client';
 
 import { useActionState } from 'react';
+import type { OrderEvent } from '@/lib/events';
+import { formatForDateTimeInput } from '@/lib/time';
 import { useFormStatus } from 'react-dom';
 import { createEventAction, type EventFormState } from './actions';
 import { useTranslations } from '@/components/language-provider';
@@ -19,12 +21,61 @@ const SubmitButton = ({
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex items-center justify-center rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-50"
+      className="btn btn-primary w-full sm:w-auto"
     >
       {pending ? pendingLabel : idleLabel}
     </button>
   );
 };
+
+const timeFields = [
+  ['start_at', 'Order window start *'],
+  ['end_at', 'Order window end *'],
+  ['pickup_start', 'Pickup start *'],
+  ['pickup_end', 'Pickup end *'],
+] as const;
+
+export function EventFields({ event }: { event?: OrderEvent }) {
+  const t = useTranslations();
+
+  return (
+    <div className="grid min-w-0 gap-4 md:grid-cols-2">
+      <label className="label space-y-2 md:col-span-2">
+        {t('Name *')}
+        <input name="name" required defaultValue={event?.name} className="input mt-1 font-normal" />
+      </label>
+      {timeFields.map(([name, label]) => (
+        <label key={name} className="label min-w-0">
+          {t(label)}
+          <input
+            type="datetime-local"
+            name={name}
+            required
+            defaultValue={event?.[name] ? formatForDateTimeInput(event[name]) : ''}
+            className="input mt-1 min-h-12 min-w-0 px-3 font-normal"
+          />
+        </label>
+      ))}
+      <label className="label">
+        {t('Pickup location *')}
+        <input
+          name="pickup_location"
+          defaultValue={event?.pickup_location ?? ''}
+          required
+          className="input mt-1 font-normal"
+        />
+      </label>
+      <label className="label">
+        {t('Status')}
+        <select name="status" defaultValue={event?.status ?? 'UPCOMING'} className="select mt-1 font-normal">
+          <option value="UPCOMING">{t('Upcoming')}</option>
+          <option value="OPEN">{t('Open')}</option>
+          <option value="CLOSED">{t('Closed')}</option>
+        </select>
+      </label>
+    </div>
+  );
+}
 
 export default function EventForm() {
   const t = useTranslations();
@@ -32,93 +83,14 @@ export default function EventForm() {
 
   return (
     <form className="space-y-4" action={dispatch}>
-      <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          {t('Name *')}
-        </label>
-        <input
-          name="name"
-          required
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-        />
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            {t('Order window start *')}
-          </label>
-          <input
-            type="datetime-local"
-            name="start_at"
-            required
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-          />
-        </div>
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            {t('Order window end *')}
-          </label>
-          <input
-            type="datetime-local"
-            name="end_at"
-            required
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-          />
-        </div>
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            {t('Pickup start *')}
-          </label>
-          <input
-            type="datetime-local"
-            name="pickup_start"
-            required
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-          />
-        </div>
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-            {t('Pickup end *')}
-          </label>
-          <input
-            type="datetime-local"
-            name="pickup_end"
-            required
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-          />
-        </div>
-      </div>
-      <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          {t('Pickup location *')}
-        </label>
-        <input
-          name="pickup_location"
-          placeholder={t('123 Main St, Austin, TX')}
-          required
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-        />
-      </div>
-      <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          {t('Status')}
-        </label>
-        <select
-          name="status"
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-        >
-          <option value="UPCOMING">{t('Upcoming')}</option>
-          <option value="OPEN">{t('Open')}</option>
-          <option value="CLOSED">{t('Closed')}</option>
-        </select>
-      </div>
+      <EventFields />
       {state?.error && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-red-600">
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
           {state.error}
         </p>
       )}
       {state?.success && (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-600">
+        <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
           {t('Event created')}
         </p>
       )}

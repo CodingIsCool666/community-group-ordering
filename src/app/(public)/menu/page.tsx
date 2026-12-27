@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { MenuClient } from '@/components/menu/menu-client';
 import { fetchMenuCached, getActiveMenu } from '@/lib/menu';
 import { fetchOpenEventOrNullCached, fetchEventById } from '@/lib/events';
-import { formatWindowRange } from '@/lib/time';
+import { WindowDetails } from '@/components/pickup-windows';
+import { ChevronLeft } from 'lucide-react';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
+import { fetchItemAvailabilityForEvent } from '@/lib/item-availability-service';
 
 export default async function MenuPage({
   searchParams,
@@ -25,54 +27,39 @@ export default async function MenuPage({
   const [menu, candidate] = await Promise.all([menuPromise, candidatePromise]);
 
   let event = candidate && candidate.status === 'OPEN' ? candidate : null;
-  if (!event) {
+  if (!event && !requestedEventId) {
     event = await fetchOpenEventOrNullCached();
   }
   const activeMenu = getActiveMenu(menu);
+  let initialAvailability: Record<string, number | null> | null = null;
+  if (event) {
+    try {
+      initialAvailability = await fetchItemAvailabilityForEvent(event.id);
+    } catch (error) {
+      console.error('[menu] Unable to load item availability.', error);
+    }
+  }
 
   return (
-    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pt-12 pt-[env(safe-area-inset-top)] pb-[calc(var(--footer-h,64px)+env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
-      <header className="space-y-8">
+    <main className="page-shell pb-8">
+      <header className="pt-3 pb-5 sm:pt-6 sm:pb-7">
         {event ? (
-          <section className="card border border-emerald-200 bg-emerald-50/60 text-slate-800">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
-                  {t('Ordering window')}
-                </p>
-                <p className="text-xl font-semibold text-slate-900">
-                  {formatWindowRange(event.start_at, event.end_at, locale)}
-                </p>
-                <p className="text-base text-slate-600">
-                  {t('Pickup window')}{' '}
-                  <span className="font-semibold text-slate-900">
-                    {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
-                  </span>
-                </p>
-                {event.pickup_location && (
-                  <p className="text-base text-slate-600">
-                    {t('Pickup location')}{' '}
-                    <span className="font-semibold text-slate-900">
-                      {event.pickup_location}
-                    </span>
-                  </p>
-                )}
-              </div>
-              <div className="rounded-[calc(var(--radius)/1.5)] border border-emerald-200 bg-white px-4 py-4 text-base text-slate-600 shadow-sm">
-                <p className="font-semibold text-slate-800">
-                  {t('Orders lock when the window closes.')}
-                </p>
-                <p className="mt-2 leading-relaxed">
-                  {t('Need to coordinate with the team? Share this menu link and add items together.')}
-                </p>
-              </div>
+          <>
+            <div className="mb-3 flex items-center gap-3">
+              <Link href="/events" aria-label={t('Back to events')} className="glass grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-white">
+                <ChevronLeft size={22} aria-hidden="true" />
+              </Link>
+              <h1 className="display-type text-[1.65rem] [overflow-wrap:anywhere] sm:text-4xl">{event.name}</h1>
             </div>
-          </section>
+            <div className="sm:pl-14">
+              <WindowDetails event={event} locale={locale} />
+            </div>
+          </>
         ) : (
           <section className="card border border-dashed border-orange-200 bg-orange-50 text-orange-700">
-            <p className="text-base font-semibold text-orange-800">
+            <h1 className="text-lg font-semibold text-orange-800">
               {t('Ordering is currently closed.')}
-            </p>
+            </h1>
             <p className="mt-3 text-base leading-relaxed">
               {t('Check the')}{' '}
               <Link href="/events" className="font-semibold underline">
@@ -84,15 +71,15 @@ export default async function MenuPage({
         )}
       </header>
 
-      <section className="mt-6">
+      <section>
         {activeMenu.length ? (
-          <div className="mx-auto w-full max-w-screen-lg">
-            <MenuClient
-              menu={activeMenu}
-              orderingEnabled={Boolean(event)}
-              eventId={event?.id}
-            />
-          </div>
+          <MenuClient
+            key={event?.id ?? 'closed'}
+            menu={activeMenu}
+            orderingEnabled={Boolean(event)}
+            eventId={event?.id}
+            initialAvailability={initialAvailability}
+          />
         ) : (
           <div className="card border border-dashed border-slate-200 text-center text-base text-slate-500">
             {t('Menu coming soon.')}

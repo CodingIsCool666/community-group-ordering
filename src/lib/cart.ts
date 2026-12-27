@@ -17,6 +17,21 @@ export type CartState = {
   lines: CartLine[];
 };
 
+type CartScope = CartState & {
+  eventId: string | null;
+  hydrated: boolean;
+};
+
+const EMPTY_CART_LINES: CartLine[] = [];
+
+export const getScopedCartLines = (
+  scope: CartScope,
+  eventId: string | null | undefined,
+) =>
+  scope.hydrated && Boolean(eventId) && scope.eventId === eventId
+    ? scope.lines
+    : EMPTY_CART_LINES;
+
 export const findMenuItem = (
   menu: MenuCategory[],
   itemId: string,

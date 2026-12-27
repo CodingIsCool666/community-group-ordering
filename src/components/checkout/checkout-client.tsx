@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -10,6 +10,7 @@ import {
   CartSelection,
   calculateCartSubtotal,
   calculateLineTotal,
+  getScopedCartLines,
 } from '@/lib/cart';
 import { useCartStore } from '@/lib/state/cart-store';
 import { formatCurrency } from '@/lib/utils';
@@ -21,6 +22,9 @@ import { Input, Textarea, Label, ErrorText, HelperText } from '@/components/ui/i
 import { buttonClasses } from '@/components/ui/button-classes';
 import { Dialog } from '@/components/ui/dialog';
 import { formatPhoneNumber, normalizePhoneNumber } from '@/lib/phone';
+import { findUnavailableItem, useAvailability, type ItemAvailability } from '@/components/menu/use-availability';
+
+const STOCK_ERROR = 'One or more items are sold out or no longer available in the quantity selected. Please update your cart.';
 
 type CheckoutFormValues = {
   customer_name: string;
@@ -49,6 +53,7 @@ type SubmitOrderResponse = {
 type CheckoutClientProps = {
   menu: MenuCategory[];
   eventId: string;
+  initialAvailability?: ItemAvailability | null;
   eventName: string;
   eventPickupWindow: string;
   eventPickupStart: string;
@@ -73,6 +78,7 @@ const getLineSelectionLabels = (
 export const CheckoutClient = ({
   menu,
   eventId,
+  initialAvailability,
   eventName,
   eventPickupWindow,
   eventPickupStart,
@@ -80,7 +86,11 @@ export const CheckoutClient = ({
 }: CheckoutClientProps) => {
   const router = useRouter();
   const t = useTranslations();
-  const lines = useCartStore((store) => store.lines);
+  const lines = useCartStore((store) => getScopedCartLines(store, eventId));
+  const scopeEvent = useCartStore((store) => store.scopeEvent);
+  const { availability, ready: availabilityReady, failed: availabilityFailed, refresh } =
+    useAvailability(eventId, initialAvailability);
+  useEffect(() => { scopeEvent(eventId); }, [eventId, scopeEvent]);
   const clear = useCartStore((store) => store.clear);
   const subtotal = useMemo(
     () => calculateCartSubtotal(menu, { lines }),
@@ -168,6 +178,18 @@ export const CheckoutClient = ({
     requestBody: CheckoutOrderRequest,
     options: { allowDuplicateOrder: boolean },
   ): Promise<{ duplicate: boolean; payload?: SubmitOrderResponse }> => {
+    const latest = await refresh();
+    if (!latest) throw new Error(t('We could not check item availability. Please try again.'));
+    if (!getScopedCartLines(useCartStore.getState(), eventId).length) {
+      throw new Error(t('Your cart is empty.'));
+    }
+    const requestedLines = requestBody.items.map((item, index) => ({
+      lineId: String(index), itemId: item.item_id, quantity: item.qty, selections: [],
+    }));
+    if (findUnavailableItem(latest, requestedLines)) {
+      setPendingDuplicateOrder(null);
+      throw new Error(t(STOCK_ERROR));
+    }
     const response = await fetch('/api/orders', {
       method: 'POST',
       headers: {
@@ -187,10 +209,15 @@ export const CheckoutClient = ({
     };
 
     if (!response.ok) {
+      if (payload.code === 'ITEM_QUANTITY_UNAVAILABLE') {
+        setPendingDuplicateOrder(null);
+        await refresh();
+        throw new Error(t(STOCK_ERROR));
+      }
       if (response.status === 409 && payload.code === 'DUPLICATE_ORDER') {
         return { duplicate: true };
       }
-      throw new Error(payload.error ?? t('Unable to submit order.'));
+      throw new Error(t(payload.error ?? 'Unable to submit order.'));
     }
 
     return {
@@ -287,27 +314,19 @@ export const CheckoutClient = ({
     }
   };
 
-  const checkoutDisabled = loading || !lines.length;
+  const unavailableItem = availability ? findUnavailableItem(availability, lines) : undefined;
+  const visibleError = error ?? (unavailableItem ? t(STOCK_ERROR) : null);
+  const checkoutDisabled = loading || !lines.length || !availabilityReady || Boolean(unavailableItem);
 
   return (
     <>
       <form
         id="checkout-form"
         onSubmit={onSubmit}
-        className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+        className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
       >
-        <section className="card space-y-6">
-          <header className="space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Checkout')}
-            </p>
-            <h2 className="text-2xl font-semibold text-slate-900 leading-snug">
-              {eventName}
-            </h2>
-            <p className="text-base text-slate-600">
-              {t('Pickup window: {{window}}', { window: eventPickupWindow })}
-            </p>
-          </header>
+        <section className="card min-w-0 space-y-6">
+          <h2 className="text-xl font-bold">{t('Contact details')}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="customer_name">{t('Full name')}</Label>
@@ -318,38 +337,38 @@ export const CheckoutClient = ({
                 aria-invalid={Boolean(errors.customer_name)}
                 {...register('customer_name', { required: true })}
               />
-          {errors.customer_name && (
-            <ErrorText>{t('Enter your name.')}</ErrorText>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="customer_phone">{t('Phone')}</Label>
-          <Input
-            id="customer_phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            className="text-base"
-            aria-invalid={Boolean(errors.customer_phone)}
-            {...register('customer_phone', {
-              required: true,
-              validate: (value) => normalizePhoneNumber(value).length === 10,
-              onBlur: (event) => {
-                const formatted = formatPhoneNumber(event.target.value);
-                setValue('customer_phone', formatted, {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                });
-              },
-            })}
-          />
-          {errors.customer_phone && (
-            <ErrorText>{t('Enter a 10-digit phone number.')}</ErrorText>
-          )}
-          <HelperText>
-            {t('We will only call if the kitchen needs clarification.')}
-          </HelperText>
-        </div>
+              {errors.customer_name && (
+                <ErrorText>{t('Enter your name.')}</ErrorText>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="customer_phone">{t('Phone')}</Label>
+              <Input
+                id="customer_phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                className="text-base"
+                aria-invalid={Boolean(errors.customer_phone)}
+                {...register('customer_phone', {
+                  required: true,
+                  validate: (value) => normalizePhoneNumber(value).length === 10,
+                  onBlur: (event) => {
+                    const formatted = formatPhoneNumber(event.target.value);
+                    setValue('customer_phone', formatted, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                  },
+                })}
+              />
+              {errors.customer_phone && (
+                <ErrorText>{t('Enter a 10-digit phone number.')}</ErrorText>
+              )}
+              <HelperText>
+                {t('We will only call if the kitchen needs clarification.')}
+              </HelperText>
+            </div>
             <div className="space-y-2 md:col-span-2">
               <Label htmlFor="notes">{t('Pickup note')}</Label>
               <Textarea
@@ -362,17 +381,27 @@ export const CheckoutClient = ({
               <HelperText>{t('Optional. 280 characters max.')}</HelperText>
             </div>
           </div>
-          {error && (
+          {!availabilityReady && lines.length > 0 && (
+            <div role="status" className="rounded-[var(--radius)] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <p>{t(availabilityFailed ? 'Availability unavailable' : 'Checking availability…')}</p>
+              {availabilityFailed && (
+                <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
+                  {t('Try again')}
+                </Button>
+              )}
+            </div>
+          )}
+          {visibleError && (
             <div
               role="alert"
               className="rounded-[calc(var(--radius)/1.4)] border border-rose-200 bg-rose-50 px-4 py-3 text-base text-rose-700"
             >
-              {error}
+              {visibleError}
             </div>
           )}
           <div className="hidden items-center justify-between gap-3 border-t border-slate-200 pt-4 lg:flex">
             <div className="flex flex-col">
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+              <span className="text-sm font-medium text-slate-600">
                 {t('Amount due')}
               </span>
               <span className="text-lg font-semibold text-slate-900">
@@ -390,24 +419,17 @@ export const CheckoutClient = ({
             </Button>
           </div>
         </section>
-        <aside className="card space-y-4">
+        <aside className="card min-w-0 space-y-5 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Order summary')}
-            </p>
+            <h2 className="text-xl font-bold">{t('Order summary')}</h2>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-                {lines.length
-                  ? t('{{count}} items', { count: lines.length })
-                  : t('Empty')}
-              </span>
               <Link
                 href={`/menu?event=${encodeURIComponent(eventId)}`}
                 className={buttonClasses({
                   variant: 'ghost',
                   size: 'sm',
                   className:
-                    'h-9 rounded-full border-slate-200 bg-white px-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-600',
+                    'rounded-full border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700',
                 })}
               >
                 {t('Edit cart')}
@@ -423,11 +445,11 @@ export const CheckoutClient = ({
               summaryLines.map((line) => (
                 <div
                   key={line.lineId}
-                  className="rounded-[calc(var(--radius)/1.6)] border border-slate-200 bg-white px-4 py-3 shadow-sm"
+                  className="border-b border-slate-200 pb-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="text-base font-semibold text-slate-900">
+                      <p className="text-base font-semibold text-balance text-slate-900 [word-break:keep-all] [overflow-wrap:anywhere]">
                         {line.quantity} {'×'} {line.name}
                       </p>
                       {line.selections.length > 0 && (
@@ -443,7 +465,7 @@ export const CheckoutClient = ({
                         </p>
                       )}
                     </div>
-                    <span className="text-base font-semibold text-slate-900">
+                    <span className="shrink-0 font-semibold text-slate-900 tabular-nums">
                       {formatCurrency(line.total)}
                     </span>
                   </div>
@@ -478,8 +500,8 @@ export const CheckoutClient = ({
       </form>
 
       <MobileFooterBar className="lg:hidden">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+        <div className="flex flex-col pl-2">
+          <span className="text-sm font-medium text-slate-600">
             {t('Total')}
           </span>
           <span className="text-xl font-semibold text-slate-900">
@@ -490,7 +512,7 @@ export const CheckoutClient = ({
           type="submit"
           form="checkout-form"
           disabled={checkoutDisabled}
-          className="w-full justify-center"
+          className="min-w-0 flex-1 justify-center"
         >
           {loading ? t('Submitting...') : t('Place order')}
         </Button>

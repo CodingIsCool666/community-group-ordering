@@ -44,6 +44,23 @@ export type Database = {
           created_at?: string;
         };
       };
+      order_event_item_limits: {
+        Row: {
+          event_id: string;
+          item_id: string;
+          quantity_limit: number | null;
+        };
+        Insert: {
+          event_id: string;
+          item_id: string;
+          quantity_limit: number | null;
+        };
+        Update: {
+          event_id?: string;
+          item_id?: string;
+          quantity_limit?: number | null;
+        };
+      };
       menu_categories: {
         Row: {
           id: string;
@@ -75,6 +92,7 @@ export type Database = {
           sku: string | null;
           image_url: string | null;
           active: boolean;
+          event_quantity_limit: number | null;
           sort_order: number;
           created_at: string;
         };
@@ -88,6 +106,7 @@ export type Database = {
           sku?: string | null;
           image_url?: string | null;
           active?: boolean;
+          event_quantity_limit?: number | null;
           sort_order?: number;
           created_at?: string;
         };
@@ -101,6 +120,7 @@ export type Database = {
           sku?: string | null;
           image_url?: string | null;
           active?: boolean;
+          event_quantity_limit?: number | null;
           sort_order?: number;
           created_at?: string;
         };
@@ -178,6 +198,7 @@ export type Database = {
           cancel_token: string | null;
           cancel_requested_at: string | null;
           cancelled_at: string | null;
+          share_with_group: boolean;
           created_at: string;
         };
         Insert: {
@@ -197,6 +218,7 @@ export type Database = {
           cancel_token?: string | null;
           cancel_requested_at?: string | null;
           cancelled_at?: string | null;
+          share_with_group?: boolean;
           created_at?: string;
         };
         Update: {
@@ -216,6 +238,7 @@ export type Database = {
           cancel_token?: string | null;
           cancel_requested_at?: string | null;
           cancelled_at?: string | null;
+          share_with_group?: boolean;
           created_at?: string;
         };
       };
@@ -297,6 +320,31 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      set_event_item_limits: {
+        Args: { p_event_id: string; p_limits: Json };
+        Returns: undefined;
+      };
+      event_item_availability: {
+        Args: { p_event_id: string };
+        Returns: { item_id: string; available_quantity: number | null }[];
+      };
+      create_order_with_inventory: {
+        Args: {
+          p_order: Json;
+          p_items: Json;
+          p_options: Json;
+          p_allow_duplicate_order?: boolean;
+        };
+        Returns: Json;
+      };
+      update_order_with_inventory: {
+        Args: {
+          p_order_id: string;
+          p_status?: string | null;
+          p_paid?: boolean | null;
+        };
+        Returns: Json;
+      };
       admin_all_item_totals: {
         Args: Record<string, never>;
         Returns: {

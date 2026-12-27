@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -23,6 +24,8 @@ export type DialogProps = {
   variant?: DialogVariant;
   className?: string;
   contentProps?: HTMLAttributes<HTMLDivElement>;
+  /** Opt-in entrance/exit motion; existing dialogs keep their immediate lifecycle. */
+  animate?: boolean;
   children: ReactNode;
 };
 
@@ -44,7 +47,7 @@ const variantPosition: Record<DialogVariant, string> = {
   center:
     'left-1/2 top-16 -translate-x-1/2 md:top-1/2 md:-translate-y-1/2',
   bottom:
-    'inset-x-0 bottom-0 md:bottom-auto md:top-12 md:left-1/2 md:-translate-x-1/2',
+    'inset-x-0 bottom-0 mx-auto md:bottom-auto md:top-1/2 md:-translate-y-1/2',
   sidebar: 'inset-y-0 right-0',
 };
 
@@ -52,7 +55,7 @@ const variantContent: Record<DialogVariant, string> = {
   center:
     'w-full max-w-xl overflow-y-auto rounded-[var(--radius)] bg-white px-5 py-5 shadow-[var(--shadow-pop)] sm:px-6 sm:py-6 max-h-[calc(var(--app-vh)*100-4rem)]',
   bottom:
-    'w-full max-w-screen-sm overflow-y-auto rounded-t-[var(--radius)] bg-white px-5 pt-4 shadow-[var(--shadow-pop)] max-h-[calc(var(--app-vh)*100-3.5rem)] md:rounded-[var(--radius)] md:px-6 md:pt-6 md:max-h-[calc(var(--app-vh)*100-6rem)]',
+    'w-full max-w-xl overflow-y-auto rounded-t-[var(--radius)] bg-white px-5 pt-4 shadow-[var(--shadow-pop)] max-h-[calc(var(--app-vh)*100-3.5rem)] md:rounded-[var(--radius)] md:px-6 md:pt-6 md:max-h-[calc(var(--app-vh)*100-6rem)]',
   sidebar:
     'h-[calc(var(--app-vh)*100)] w-full max-w-md overflow-y-auto rounded-none bg-white px-6 py-6 shadow-[var(--shadow-pop)] md:rounded-l-[var(--radius)]',
 };
@@ -65,6 +68,7 @@ export function Dialog({
   variant = 'center',
   className,
   contentProps,
+  animate = false,
   children,
 }: DialogProps) {
   const portalId = useId();
@@ -72,13 +76,35 @@ export function Dialog({
   const descriptionId = `${portalId}-description`;
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  const [retained, setRetained] = useState(open);
+  const present = open || (animate && retained);
 
-  const handleClose = useCallback(() => {
-    onClose();
+  useEffect(() => {
+    onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
-    if (!open) return;
+    if (open) {
+      setRetained(true);
+      return;
+    }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!animate || reducedMotion) {
+      setRetained(false);
+      return;
+    }
+    // Retain the overlay, scroll lock, and focus trap through its exit animation.
+    const timer = window.setTimeout(() => setRetained(false), 180);
+    return () => window.clearTimeout(timer);
+  }, [open, animate]);
+
+  const handleClose = useCallback(() => {
+    onCloseRef.current();
+  }, []);
+
+  useEffect(() => {
+    if (!present) return;
     previouslyFocused.current = document.activeElement as HTMLElement;
     const root = document.documentElement;
     const body = document.body;
@@ -93,6 +119,7 @@ export function Dialog({
     const previousBodyRight = body.style.right;
     const previousBodyWidth = body.style.width;
     const scrollY = window.scrollY;
+    const pagePath = window.location.pathname;
     root.style.overflow = 'hidden';
     root.style.scrollBehavior = 'auto';
     root.style.touchAction = 'manipulation';
@@ -111,12 +138,9 @@ export function Dialog({
     };
     document.addEventListener('keydown', keyListener, true);
     const node = dialogRef.current;
-    if (node) {
-      window.requestAnimationFrame(() => {
-        node.focus({ preventScroll: true });
-      });
-    }
+    const focusFrame = window.requestAnimationFrame(() => node?.focus({ preventScroll: true }));
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       root.style.overflow = previousOverflow;
       root.style.touchAction = previousTouchAction;
       root.style.overscrollBehaviorY = previousOverscrollBehavior;
@@ -126,12 +150,15 @@ export function Dialog({
       body.style.left = previousBodyLeft;
       body.style.right = previousBodyRight;
       body.style.width = previousBodyWidth;
-      window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
+      // A closing cart can unmount after navigation. Keep the new page at its own position.
+      if (window.location.pathname === pagePath) {
+        window.scrollTo({ top: scrollY, left: 0, behavior: 'instant' });
+        previouslyFocused.current?.focus?.({ preventScroll: true });
+      }
       root.style.scrollBehavior = previousScrollBehavior;
-      previouslyFocused.current?.focus?.();
       document.removeEventListener('keydown', keyListener, true);
     };
-  }, [handleClose, open]);
+  }, [handleClose, present]);
 
   const handleBackdropPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -160,7 +187,7 @@ export function Dialog({
     const last = focusable[focusable.length - 1];
     const active = document.activeElement as HTMLElement;
     if (event.shiftKey) {
-      if (!active || active === first) {
+      if (!active || active === node || active === first) {
         event.preventDefault();
         last.focus();
       }
@@ -170,7 +197,7 @@ export function Dialog({
     }
   }, []);
 
-  if (!open) return null;
+  if (!present) return null;
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return null;
   }
@@ -180,7 +207,8 @@ export function Dialog({
       <div
         role="presentation"
         aria-hidden="true"
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-200 pointer-events-auto"
+        data-state={open ? 'open' : 'closed'}
+        className={twMerge('fixed inset-0 bg-slate-900/45 backdrop-blur-[6px] pointer-events-auto', animate && 'dialog-motion-backdrop')}
         onPointerDown={handleBackdropPointerDown}
       />
       <div
@@ -189,10 +217,15 @@ export function Dialog({
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
+        data-state={open ? 'open' : 'closed'}
+        data-variant={variant}
+        inert={!open ? true : undefined}
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}
         className={twMerge(
-          'pointer-events-auto outline-none focus-visible:outline-none fixed z-[95] transition-transform duration-200 ease-out',
+          'pointer-events-auto outline-none focus-visible:outline-none fixed z-[95]',
+          !animate && 'transition-transform duration-200 ease-out',
+          animate && 'dialog-motion-panel',
           variantPosition[variant],
           variantContent[variant],
           variant === 'bottom'

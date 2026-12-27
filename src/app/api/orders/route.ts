@@ -5,6 +5,7 @@ import {
   fetchOrdersForEvent,
 } from '@/lib/orders-service';
 import { isAdminSession, verifyAdminPasscode } from '@/lib/auth';
+import { EventUnavailableError, ItemQuantityUnavailableError } from '@/lib/inventory-errors';
 
 const adminAuthorized = async (request: Request) => {
   if (await isAdminSession()) return true;
@@ -21,6 +22,12 @@ export async function POST(request: Request) {
     const result = await createOrder(body);
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
+    if (error instanceof ItemQuantityUnavailableError || error instanceof EventUnavailableError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: 409 },
+      );
+    }
     if (error instanceof DuplicateOrderError) {
       return NextResponse.json(
         {

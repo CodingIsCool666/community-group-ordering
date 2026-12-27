@@ -11,7 +11,11 @@ test.describe('Kitchen dashboard', () => {
         callbacks: [],
         channel() {
           const channel = {
-            on(_type, _filter, callback) {
+            on(
+              _type: unknown,
+              _filter: unknown,
+              callback: (payload: unknown) => void,
+            ) {
               stub.callbacks.push(callback);
               return channel;
             },
@@ -24,7 +28,7 @@ test.describe('Kitchen dashboard', () => {
           };
           return channel;
         },
-        trigger(payload) {
+        trigger(payload: unknown) {
           stub.callbacks.forEach((cb) => cb(payload));
         },
       } as unknown as { callbacks: Array<(payload: unknown) => void>; channel: () => unknown; trigger: (payload: unknown) => void };

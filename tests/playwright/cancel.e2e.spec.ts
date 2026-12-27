@@ -22,7 +22,7 @@ type SeedRecord = {
 };
 
 const supabase = canSeed
-  ? createClient<Database>(supabaseUrl as string, serviceKey as string)
+  ? createClient(supabaseUrl as string, serviceKey as string)
   : null;
 
 const seedOrder = async ({

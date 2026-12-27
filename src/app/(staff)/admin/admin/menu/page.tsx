@@ -1,4 +1,6 @@
 import { assertAdminSession } from '@/lib/auth';
+import Link from 'next/link';
+import { ArrowRight, SlidersHorizontal } from 'lucide-react';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
 import { isMissingColumnError, isSchemaCacheError } from '@/lib/supabase/utils';
 import { MenuCategoryEditor, NewCategoryForm } from './menu-builder';
@@ -20,7 +22,8 @@ const MENU_CATEGORY_SELECT_WITH_NICKNAME = `
         active,
         sku,
         sort_order,
-        image_url
+        image_url,
+        event_quantity_limit
       )
     `;
 
@@ -37,9 +40,17 @@ const MENU_CATEGORY_SELECT_FALLBACK = `
         active,
         sku,
         sort_order,
-        image_url
+        image_url,
+        event_quantity_limit
       )
     `;
+
+const isMissingMenuItemColumn = (
+  error: { code?: string; message?: string },
+  column: string,
+) =>
+  isMissingColumnError(error, column) ||
+  (error.code === 'PGRST204' && Boolean(error.message?.includes(column)));
 
 const fetchMenuCategories = async () => {
   const supabase = getSupabaseServiceClient();
@@ -56,17 +67,21 @@ const fetchMenuCategories = async () => {
     return {
       categories: (data ?? []) as MenuCategoryRecord[],
       schemaMissing: false as const,
+      quantityLimitMissing: false,
     };
   }
 
-  if (isMissingColumnError(error, 'nickname')) {
+  if (isMissingMenuItemColumn(error, 'nickname')) {
     const { data: fallbackData, error: fallbackError } = await runQuery(
       MENU_CATEGORY_SELECT_FALLBACK,
     );
 
     if (fallbackError) {
+      if (isMissingMenuItemColumn(fallbackError, 'event_quantity_limit')) {
+        return { categories: [], schemaMissing: true as const, quantityLimitMissing: true };
+      }
       if (isSchemaCacheError(fallbackError)) {
-        return { categories: [], schemaMissing: true as const };
+        return { categories: [], schemaMissing: true as const, quantityLimitMissing: false };
       }
       throw fallbackError;
     }
@@ -85,11 +100,16 @@ const fetchMenuCategories = async () => {
     return {
       categories,
       schemaMissing: false as const,
+      quantityLimitMissing: false,
     };
   }
 
+  if (isMissingMenuItemColumn(error, 'event_quantity_limit')) {
+    return { categories: [], schemaMissing: true as const, quantityLimitMissing: true };
+  }
+
   if (isSchemaCacheError(error)) {
-    return { categories: [], schemaMissing: true as const };
+    return { categories: [], schemaMissing: true as const, quantityLimitMissing: false };
   }
 
   throw error;
@@ -97,7 +117,7 @@ const fetchMenuCategories = async () => {
 
 export default async function AdminMenuPage() {
   await assertAdminSession();
-  const [{ categories, schemaMissing }, locale] = await Promise.all([
+  const [{ categories, schemaMissing, quantityLimitMissing }, locale] = await Promise.all([
     fetchMenuCategories(),
     getRequestLocale(),
   ]);
@@ -106,14 +126,16 @@ export default async function AdminMenuPage() {
   if (schemaMissing) {
     return (
       <div className="space-y-6">
-        <header className="space-y-2 rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+        <header className="card space-y-2">
+          <p className="text-sm font-semibold text-[var(--primary)]">
             {t('Menu builder')}
           </p>
           <h1 className="text-3xl font-bold text-slate-900">{t('Set up your menu')}</h1>
           <p className="text-sm text-slate-600">
             {t(
-              'Supabase tables are not initialised yet. Run the SQL migration before creating menu categories and dishes.',
+              quantityLimitMissing
+                ? 'Quantity limits are not set up yet. Run the latest database migration before editing the menu.'
+                : 'Supabase tables are not initialised yet. Run the SQL migration before creating menu categories and dishes.',
             )}
           </p>
         </header>
@@ -132,48 +154,30 @@ export default async function AdminMenuPage() {
   );
 
   return (
-    <div className="space-y-8">
-      <header className="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-          {t('Menu builder')}
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900">
-          {t('Craft your menu right in the admin console')}
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {t(
-            'Add categories, upload appetising photos, and edit dishes any time. Every change here flows straight to the customer ordering experience.',
-          )}
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl bg-slate-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Categories')}
-            </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{categories.length}</p>
-            <p className="text-xs text-slate-500">
-              {t('Group dishes the way guests expect to read them.')}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-slate-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Active dishes')}
-            </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{activeItems}</p>
-            <p className="text-xs text-slate-500">
-              {t('Visible on the public menu right now.')}
-            </p>
-          </div>
-          <div className="rounded-2xl bg-slate-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Total dishes')}
-            </p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{totalItems}</p>
-            <p className="text-xs text-slate-500">
-              {t('Keep dormant dishes hidden until you need them.')}
-            </p>
-          </div>
+    <div className="space-y-5 sm:space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">{t('Menu builder')}</h1>
+          <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+            <div className="flex items-baseline gap-1.5">
+              <dt>{t('Categories')}</dt>
+              <dd className="font-semibold text-slate-900 tabular-nums">{categories.length}</dd>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <dt>{t('Active dishes')}</dt>
+              <dd className="font-semibold text-emerald-700 tabular-nums">{activeItems}</dd>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <dt>{t('Total dishes')}</dt>
+              <dd className="font-semibold text-slate-900 tabular-nums">{totalItems}</dd>
+            </div>
+          </dl>
         </div>
+        <Link href="/admin/events" className="btn btn-ghost rounded-2xl text-sm sm:rounded-full">
+          <SlidersHorizontal size={17} className="shrink-0" aria-hidden />
+          {t('Manage item limits for each ordering window')}
+          <ArrowRight size={16} className="shrink-0 text-slate-500" aria-hidden />
+        </Link>
       </header>
 
       <NewCategoryForm />

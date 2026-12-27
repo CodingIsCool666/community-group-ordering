@@ -19,7 +19,7 @@ export default async function SuccessPage({ searchParams }: Props) {
     typeof params?.pickupWindow === 'string' ? params.pickupWindow : undefined;
 
   return (
-    <main className="container mx-auto w-full max-w-screen-md px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+    <main className="page-shell max-w-2xl py-8 sm:py-12">
       <SuccessDetails
         pickupCode={pickupCode}
         fallbackEventName={fallbackEventName}

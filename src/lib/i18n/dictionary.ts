@@ -1,7 +1,7 @@
 export type TranslationEntry = Partial<Record<'en' | 'zh-Hant' | 'zh-Hans', string>>;
 
 export const dictionary: Record<string, TranslationEntry> = {
-  "1. Pick a window": {
+  "Order help": {
     en: "How to order",
     "zh-Hant": "如何下訂單",
     "zh-Hans": "如何下订单",
@@ -41,12 +41,12 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "123 Main St，奧斯汀，德州",
     "zh-Hans": "123 Main St，奥斯汀，德州",
   },
-  "2. Choose your dishes": {
-    en: "Please remember your confirmation code after placing the order",
+  "Save your pickup code": {
+    en: "Save your pickup code",
     "zh-Hant": "下單後請記得自己的取餐代碼",
     "zh-Hans": "下单後请记得自己的取餐代码",
   },
-  "3. Pick up on time": {
+  "Cancellation help": {
     en: "Cancel order",
     "zh-Hant": "取消訂單",
     "zh-Hans": "取消订单",
@@ -111,10 +111,10 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "新增菜品",
     "zh-Hans": "新增菜品",
   },
-  "Add everything you need to the cart, adjust quantities, and include notes so the kitchen can get it right.": {
-    en: "After ordering, you'll receive a confirmation code. Please remember your confirmation code after placing the order. We recommend taking a screenshot. If you forget your pickup code, please click the 'Find my order' button below.",
-    "zh-Hant": "下單後會有一個號碼出現，請記下來以便取餐。建議自己截圖留底。如忘記自己的訂單，請點下面的 \"查詢我的訂單\"",
-    "zh-Hans": "下单后会有一个号码出现，请记下来以便取餐。建议自己截图留底。如忘记自己的订单，请点下面的 \"查询我的订单\"",
+  "Pickup code instructions": {
+    en: "After ordering, you'll receive a confirmation code. Please remember your confirmation code after placing the order. We recommend taking a screenshot. If you forget your pickup code, please click the 'Find my order' button above.",
+    "zh-Hant": "下單後會有一個號碼出現，請記下來以便取餐。建議自己截圖留底。如忘記自己的訂單，請點上面的 \"查詢我的訂單\"",
+    "zh-Hans": "下单后会有一个号码出现，请记下来以便取餐。建议自己截图留底。如忘记自己的订单，请点上面的 \"查询我的订单\"",
   },
   "Admin access": {
     en: "Admin access",
@@ -177,9 +177,9 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "下單",
   },
   "Build this order": {
-    en: "Build this order",
+    en: "Build an order",
     "zh-Hant": "下單",
-    "zh-Hans": "下單",
+    "zh-Hans": "下单",
   },
   "Build your group order in three easy steps": {
     en: "Build your group order in three easy steps",
@@ -206,13 +206,14 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Category name": { en: "Category name", "zh-Hant": "分類名稱", "zh-Hans": "分类名称" },
   "Check the": { en: "Check the", "zh-Hant": "查看", "zh-Hans": "查看" },
   "Checkout": { en: "Checkout", "zh-Hant": "結帳", "zh-Hans": "结账" },
+  "Contact details": { en: "Contact details", "zh-Hant": "聯絡資料", "zh-Hans": "联系信息" },
   "Checkout before the window closes and we'll confirm your pickup time.": {
     en: "Checkout before the window closes and we'll confirm your pickup time.",
     "zh-Hant": "請在時段結束前結帳，我們會確認你的取餐時間。",
     "zh-Hans": "请在时段结束前结账，我们会确认你的取餐时间。",
   },
   "Checkout closed": { en: "Checkout closed", "zh-Hant": "結帳已關閉", "zh-Hans": "结账已关闭" },
-  "Choose an open window, place your order, and we'll have everything ready when you arrive. No apps to download and no hidden steps. Enjoy quick checkout and clear pickup times.": {
+  "Pickup payment methods": {
     en: "Payment via Zelle or cash upon pickup",
     "zh-Hant": "匯款方式 Zelle 或付現",
     "zh-Hans": "汇款方式 Zelle 或付现",
@@ -386,7 +387,7 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "隱藏季節性餐點而不刪除其設定。",
     "zh-Hans": "隐藏季节性菜品而不删除其设置。",
   },
-  "How group ordering works": {
+  "Pickup phone reminder": {
     en: "Please fill out your phone number for order pickup contact",
     "zh-Hant": "手機必填，以供緊急聯繫取餐使用，不會洩漏個資",
     "zh-Hans": "手机必填，以供紧急联系取餐使用，不会泄漏个人资料",
@@ -457,7 +458,7 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "地點：{{location}}",
     "zh-Hans": "地点：{{location}}",
   },
-  "Look for an open ordering window above. Each one tells you exactly when orders close and when pickup begins.": {
+  "How to view dishes": {
     en: "Please click \"Build an order\" to see all dishes and prices.",
     "zh-Hant": "請點擊\"下單\"，即可看到所有菜品與價格。",
     "zh-Hans": "请点下\"下单\"，即可看到所有菜品与价格。",
@@ -550,10 +551,16 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "目前沒有開放下單的時段。下方列出即將到來的時間。",
     "zh-Hans": "目前没有开放下单的时段。下方列出即将到来的时间。",
   },
-  "No ordering windows are open right now. Check the calendar for the next pickup.": {
-    en: "No ordering windows are open right now. Saturday pickups\nNorth (North Community Center): 12:45 AM - 2:00 PM\nSouth (South Community Center): 2:30 PM - 3:00 PM\nWhen it's your turn to pick up, just provide your pickup code",
-    "zh-Hant": "目前還沒有開放的下單時段。\n週六取貨\nNorth (North Community Center): 12:45 AM - 2:00 PM\nSouth (South Community Center): 2:30 PM - 3:00 PM\n取貨的朋友報出你的取貨碼即可。",
-    "zh-Hans": "目前还没有开放的下单时段。\n周六取货\nNorth (North Community Center): 12:45 AM - 2:00 PM\nSouth (South Community Center): 2:30 PM - 3:00 PM\n取货的朋友报出你的取货码即可。",
+  "No ordering windows are open right now.": {
+    en: "No ordering windows are open right now.",
+    "zh-Hant": "目前還沒有開放的下單時段。",
+    "zh-Hans": "目前还没有开放的下单时段。",
+  },
+  "Saturday pickups": { en: "Saturday pickups", "zh-Hant": "週六取貨", "zh-Hans": "周六取货" },
+  "Provide your pickup code": {
+    en: "When it's your turn to pick up, just provide your pickup code.",
+    "zh-Hant": "取貨的朋友報出你的取貨碼即可。",
+    "zh-Hans": "取货的朋友报出你的取货码即可。",
   },
   "No orders in this column.": {
     en: "No orders in this column.",
@@ -812,8 +819,11 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Show": { en: "Show", "zh-Hant": "顯示", "zh-Hans": "显示" },
   "Sign out": { en: "Sign out", "zh-Hant": "登出", "zh-Hans": "退出登录" },
   "Signing in...": { en: "Signing in...", "zh-Hant": "正在登入...", "zh-Hans": "正在登录..." },
-  "Simple pickup windows for every team.": {
-    en: "Simple pickup windows for every team.",
+  "Handmade": { en: "Handmade", "zh-Hant": "山東手工", "zh-Hans": "山东手工" },
+  "Dumplings": { en: "dumplings", "zh-Hant": "水餃", "zh-Hans": "水饺" },
+  "Calendar": { en: "Calendar", "zh-Hant": "行事曆", "zh-Hans": "日历" },
+  "Pickup ordering": {
+    en: "Choose a pickup window to place your order.",
     "zh-Hant": "感謝您支持社區廚房",
     "zh-Hans": "感谢您支持社區廚房",
   },
@@ -998,7 +1008,7 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hant": "我們很快會發布下一個下單時段。今天稍晚再回來看看。",
     "zh-Hans": "我们很快会发布下一个下单时段。今天稍晚再回来看看。",
   },
-  "We'll send a confirmation with your pickup details. Arrive during the window and skip the line.": {
+  "Cancellation instructions": {
     en: "Please contact me to cancel the order.",
     "zh-Hant": "請與我聯絡以取消訂單。",
     "zh-Hans": "请与我联络以取消订单。",
@@ -1069,11 +1079,6 @@ export const dictionary: Record<string, TranslationEntry> = {
     "zh-Hans": "开始添加餐点以便结账。",
   },
   "Cart total": { en: "Cart total", "zh-Hant": "購物車總計", "zh-Hans": "购物车总计" },
-  "Cart total {{total}}": {
-    en: "Cart total {{total}}",
-    "zh-Hant": "購物車總計 {{total}}",
-    "zh-Hans": "购物车总计 {{total}}",
-  },
   "Cart updated. {{count}} {{itemsLabel}}, subtotal {{total}}.": {
     en: "Cart updated. {{count}} {{itemsLabel}}, subtotal {{total}}.",
     "zh-Hant": "購物車已更新。{{count}} {{itemsLabel}}，小計 {{total}}。",
@@ -1175,11 +1180,6 @@ export const dictionary: Record<string, TranslationEntry> = {
     en: "{{count}} modifiers available",
     "zh-Hant": "有 {{count}} 個可選加價項",
     "zh-Hans": "有 {{count}} 个可选加价项",
-  },
-  "{{item}} added to cart": {
-    en: "{{item}} added to cart",
-    "zh-Hant": "已將 {{item}} 加入購物車",
-    "zh-Hans": "已将 {{item}} 加入购物车",
   },
 
 
@@ -1634,9 +1634,14 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Edit cart": { en: "Edit cart", "zh-Hant": "編輯購物車", "zh-Hans": "编辑购物车" },
   "Search": { en: "Search", "zh-Hant": "搜尋", "zh-Hans": "搜索" },
   "Search my own order": {
-    en: "Search my own order",
+    en: "Find my order",
     "zh-Hant": "查詢我的訂單",
     "zh-Hans": "查询我的订单",
+  },
+  "Pickup payment instructions": {
+    en: "For Zelle payments, include your pickup location and order number, for example North 013.",
+    "zh-Hant": "如要 Zelle 付款，請註明地點 + 訂單號碼。例如：North 013",
+    "zh-Hans": "如要 Zelle 付款，请注明地点 + 订单号码。例如：North 013",
   },
   "Order lookup": {
     en: "Order lookup",
@@ -1701,4 +1706,147 @@ export const dictionary: Record<string, TranslationEntry> = {
   "Shown in admin kitchen only": { en: "Shown in admin kitchen only", "zh-Hant": "\u50c5\u5728\u5f8c\u53f0\u5eda\u623f\u986f\u793a", "zh-Hans": "\u4ec5\u5728\u540e\u53f0\u53a8\u623f\u663e\u793a" },
   "Kitchen nickname: {{nickname}}": { en: "Kitchen nickname: {{nickname}}", "zh-Hant": "\u5eda\u623f\u66b1\u7a31\uff1a{{nickname}}", "zh-Hans": "\u53a8\u623f\u6635\u79f0\uff1a{{nickname}}" },
   "Clear search": { en: "Clear search", "zh-Hant": "清除搜尋", "zh-Hans": "清除搜索" },
+  "Copy menu link": {
+    en: "Copy menu link",
+    "zh-Hant": "複製菜單連結",
+    "zh-Hans": "复制菜单链接",
+  },
+  "Copying...": {
+    en: "Copying...",
+    "zh-Hant": "正在複製…",
+    "zh-Hans": "正在复制…",
+  },
+  "Copy failed. Try again.": {
+    en: "Copy failed. Try again.",
+    "zh-Hant": "複製失敗，請再試一次。",
+    "zh-Hans": "复制失败，请再试一次。",
+  },
+  "Quantity limit per event (optional)": {
+    en: "Quantity limit per event (optional)",
+    "zh-Hant": "每個訂餐時段的數量上限（選填）",
+    "zh-Hans": "每个订餐时段的数量上限（选填）",
+  },
+  "Unlimited": { en: "Unlimited", "zh-Hant": "不限數量", "zh-Hans": "不限数量" },
+  "Leave blank for unlimited. Set 0 to mark sold out. Each event has its own limit, counting all units ordered.": {
+    en: "Leave blank for unlimited. Set 0 to mark sold out. Each event has its own limit, counting all units ordered.",
+    "zh-Hant": "留空表示不限數量，設為 0 表示售完。每個訂餐時段分別計算，所有訂單的餐點份數合計不得超過上限。",
+    "zh-Hans": "留空表示不限数量，设为 0 表示售完。每个订餐时段分别计算，所有订单的餐点份数合计不得超过上限。",
+  },
+  "Limit per event: {{limit}}": {
+    en: "Limit per event: {{limit}}",
+    "zh-Hant": "每個訂餐時段上限：{{limit}}",
+    "zh-Hans": "每个订餐时段上限：{{limit}}",
+  },
+  "Enter a whole-number quantity limit from 0 to 2147483647, or leave it blank for unlimited.": {
+    en: "Enter a whole-number quantity limit from 0 to 2147483647, or leave it blank for unlimited.",
+    "zh-Hant": "請輸入 0 至 2147483647 的整數上限，或留空表示不限數量。",
+    "zh-Hans": "请输入 0 至 2147483647 的整数上限，或留空表示不限数量。",
+  },
+  "Quantity limits are not set up yet. Run the latest database migration before editing the menu.": {
+    en: "Quantity limits are not set up yet. Run the latest database migration before editing the menu.",
+    "zh-Hant": "數量上限功能尚未設定。請先執行最新的資料庫遷移，再編輯菜單。",
+    "zh-Hans": "数量上限功能尚未设置。请先执行最新的数据库迁移，再编辑菜单。",
+  },
+  "Choose {{item}}": { en: "Choose {{item}}", "zh-Hant": "選擇 {{item}}", "zh-Hans": "选择 {{item}}" },
+  "Sold out": { en: "Sold out", "zh-Hant": "已售完", "zh-Hans": "已售完" },
+  "In your cart": { en: "In your cart", "zh-Hant": "已加入購物車", "zh-Hans": "已加入购物车" },
+  "Checking availability…": { en: "Checking availability…", "zh-Hant": "正在確認供應狀態…", "zh-Hans": "正在确认供应状态…" },
+  "Checking availability": { en: "Checking availability", "zh-Hant": "正在確認供應狀態", "zh-Hans": "正在确认供应状态" },
+  "Availability unavailable": { en: "Availability unavailable", "zh-Hant": "暫時無法確認供應狀態", "zh-Hans": "暂时无法确认供应状态" },
+  "Try again": { en: "Try again", "zh-Hant": "重試", "zh-Hans": "重试" },
+  "Item unavailable": { en: "Item unavailable", "zh-Hant": "餐點無法供應", "zh-Hans": "餐点无法供应" },
+  "The available quantity for {{item}} is already in your cart.": {
+    en: "The available quantity for {{item}} is already in your cart.",
+    "zh-Hant": "您的購物車已達到 {{item}} 的可訂購數量。",
+    "zh-Hans": "您的购物车已达到 {{item}} 的可订购数量。",
+  },
+  "{{item}} is no longer available in the quantity selected. Please update your cart.": {
+    en: "{{item}} is no longer available in the quantity selected. Please update your cart.",
+    "zh-Hant": "{{item}} 的供應量不足，請調整購物車中的數量。",
+    "zh-Hans": "{{item}} 的供应量不足，请调整购物车中的数量。",
+  },
+  "We could not check item availability. Please try again.": {
+    en: "We could not check item availability. Please try again.",
+    "zh-Hant": "目前無法確認餐點的供應狀態，請再試一次。",
+    "zh-Hans": "目前无法确认餐点的供应状态，请再试一次。",
+  },
+  "One or more items are sold out or no longer available in the quantity selected. Please update your cart.": {
+    en: "One or more items are sold out or no longer available in the quantity selected. Please update your cart.",
+    "zh-Hant": "部分餐點已售完或供應量不足，請調整購物車。",
+    "zh-Hans": "部分餐点已售完或供应量不足，请调整购物车。",
+  },
+  "One or more selected options are unavailable. Please update your cart.": {
+    en: "One or more selected options are unavailable. Please update your cart.",
+    "zh-Hant": "部分已選選項無法提供，請調整購物車。",
+    "zh-Hans": "部分已选选项无法提供，请调整购物车。",
+  },
+  "Item limits": { en: "Item limits", "zh-Hant": "餐點數量上限", "zh-Hans": "餐点数量上限" },
+  "Custom limit": { en: "Custom limit", "zh-Hant": "自訂上限", "zh-Hans": "自定义上限" },
+  "Menu default ({{limit}})": { en: "Menu default ({{limit}})", "zh-Hant": "菜單預設（{{limit}}）", "zh-Hans": "菜单默认（{{limit}}）" },
+  "Limit setting for {{item}}": { en: "Limit setting for {{item}}", "zh-Hant": "{{item}} 的上限設定", "zh-Hans": "{{item}} 的上限设置" },
+  "Quantity limit for {{item}}": { en: "Quantity limit for {{item}}", "zh-Hant": "{{item}} 的數量上限", "zh-Hans": "{{item}} 的数量上限" },
+  "Save item limits": { en: "Save item limits", "zh-Hant": "儲存餐點上限", "zh-Hans": "保存餐点上限" },
+  "Item limits saved.": { en: "Item limits saved.", "zh-Hant": "已儲存餐點上限。", "zh-Hans": "已保存餐点上限。" },
+  "Unsaved changes": { en: "Unsaved changes", "zh-Hant": "尚未儲存的變更", "zh-Hans": "尚未保存的更改" },
+  "Set total item quantities for this window. Existing orders count toward each limit. Set 0 for sold out, or choose Unlimited.": {
+    en: "Set total item quantities for this window. Existing orders count toward each limit. Set 0 for sold out, or choose Unlimited.",
+    "zh-Hant": "設定本訂餐時段各餐點的總數量上限，已提交的訂單會計入上限。設為 0 表示售完，或選擇不限數量。",
+    "zh-Hans": "设置本订餐时段各餐点的总数量上限，已提交的订单会计入上限。设为 0 表示售完，或选择不限数量。",
+  },
+  "Choose Menu default to follow the limit in the menu editor. Custom limits apply only to this ordering window.": {
+    en: "Choose Menu default to follow the limit in the menu editor. Custom limits apply only to this ordering window.",
+    "zh-Hant": "選擇菜單預設可沿用菜單編輯器的上限。自訂上限僅適用於本訂餐時段。",
+    "zh-Hans": "选择菜单默认可沿用菜单编辑器的上限。自定义上限仅适用于本订餐时段。",
+  },
+  "Window item limits are not set up yet. Apply database migration 0012 before using these controls.": {
+    en: "Window item limits are not set up yet. Apply database migration 0012 before using these controls.",
+    "zh-Hant": "各時段餐點上限功能尚未設定，請先套用資料庫遷移 0012，再使用此功能。",
+    "zh-Hans": "各时段餐点上限功能尚未设置，请先应用数据库迁移 0012，再使用此功能。",
+  },
+  "Choose a valid limit setting for every item. Custom limits must be whole numbers from 0 to 2147483647.": {
+    en: "Choose a valid limit setting for every item. Custom limits must be whole numbers from 0 to 2147483647.",
+    "zh-Hant": "請為每個餐點選擇有效的上限設定。自訂上限須為 0 至 2147483647 的整數。",
+    "zh-Hans": "请为每个餐点选择有效的上限设置。自定义上限须为 0 至 2147483647 的整数。",
+  },
+  "This ordering window is no longer available. Refresh the page.": {
+    en: "This ordering window is no longer available. Refresh the page.",
+    "zh-Hant": "此訂餐時段已無法使用，請重新整理頁面。",
+    "zh-Hans": "此订餐时段已无法使用，请刷新页面。",
+  },
+  "Unable to load item limits. Refresh the page to try again.": {
+    en: "Unable to load item limits. Refresh the page to try again.",
+    "zh-Hant": "無法載入餐點上限，請重新整理頁面再試一次。",
+    "zh-Hans": "无法加载餐点上限，请刷新页面再试一次。",
+  },
+  "Unable to save item limits. Please try again.": {
+    en: "Unable to save item limits. Please try again.",
+    "zh-Hant": "無法儲存餐點上限，請再試一次。",
+    "zh-Hans": "无法保存餐点上限，请再试一次。",
+  },
+  "Add active menu items before setting window limits.": {
+    en: "Add active menu items before setting window limits.",
+    "zh-Hant": "請先新增上架餐點，再設定各時段上限。",
+    "zh-Hans": "请先新增上架餐点，再设置各时段上限。",
+  },
+  "Default quantity limit per window (optional)": {
+    en: "Default quantity limit per window (optional)",
+    "zh-Hant": "各訂餐時段的預設數量上限（選填）",
+    "zh-Hans": "各订餐时段的默认数量上限（选填）",
+  },
+  "Leave blank for unlimited. Set 0 for sold out by default. Set different window limits under Events → Item limits.": {
+    en: "Leave blank for unlimited. Set 0 for sold out by default. Set different window limits under Events → Item limits.",
+    "zh-Hant": "留空表示不限數量，設為 0 表示預設售完。可於「訂餐時段 → 餐點數量上限」設定各時段的不同上限。",
+    "zh-Hans": "留空表示不限数量，设为 0 表示默认售完。可于“订餐时段 → 餐点数量上限”设置各时段的不同上限。",
+  },
+  "Default per window: {{limit}}": { en: "Default per window: {{limit}}", "zh-Hant": "各時段預設上限：{{limit}}", "zh-Hans": "各时段默认上限：{{limit}}" },
+  "Manage item limits for each ordering window": {
+    en: "Manage item limits for each ordering window",
+    "zh-Hant": "管理各訂餐時段的餐點上限",
+    "zh-Hans": "管理各订餐时段的餐点上限",
+  },
+  "Unable to check item availability. Please try again.": {
+    en: "Unable to check item availability. Please try again.",
+    "zh-Hant": "無法確認餐點的供應狀態，請再試一次。",
+    "zh-Hans": "无法确认餐点的供应状态，请再试一次。",
+  },
 };

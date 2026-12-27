@@ -9,6 +9,7 @@ import { formatWindowRange } from './time';
 import { syncOrderEventStatuses } from './events';
 import { formatPhoneNumber, normalizePhoneNumber } from './phone';
 import { isMissingColumnError } from './supabase/utils';
+import { inventoryErrorFromDatabase, ItemQuantityUnavailableError } from './inventory-errors';
 
 type MenuItemRow =
   Database['public']['Tables']['menu_items']['Row'] & {
@@ -21,7 +22,7 @@ type OrderEventRow = Database['public']['Tables']['order_events']['Row'];
 
 const orderItemSchema = z.object({
   item_id: z.string().uuid(),
-  qty: z.number().int().positive(),
+  qty: z.number().int().positive().max(2_147_483_647),
   selected_option_value_ids: z.array(z.string().uuid()).default([]),
   notes: z.string().max(280).optional(),
 });
@@ -64,7 +65,7 @@ export class DuplicateOrderError extends Error {
 }
 
 const withinWindow = (event: OrderEventRow, timestamp = new Date()) =>
-  new Date(event.start_at) <= timestamp && new Date(event.end_at) >= timestamp;
+  new Date(event.start_at) <= timestamp && new Date(event.end_at) > timestamp;
 
 const formatValidationError = (issues: z.ZodIssue[]) => {
   const seen = new Set<string>();
@@ -100,33 +101,14 @@ const raiseSupabaseError = (error: unknown, fallback: string) => {
   throw new Error(fallback);
 };
 
-const PICKUP_CODE_LENGTH = 3;
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const getNextPickupCodeForEvent = async (supabase: any, eventId: string) => {
-  const { data, error } = await supabase
-    .from('orders')
-    .select('pickup_code')
-    .not('pickup_code', 'is', null)
-    .eq('event_id', eventId)
-    .order('created_at', { ascending: false })
-    .limit(50);
-
-  if (error) {
-    raiseSupabaseError(error, 'Unable to generate pickup code.');
+const raiseOrderWriteError = (error: unknown, fallback: string): never => {
+  const inventoryError = inventoryErrorFromDatabase(error);
+  if (inventoryError) throw inventoryError;
+  if (error && typeof error === 'object' && 'message' in error && error.message === 'DUPLICATE_ORDER') {
+    throw new DuplicateOrderError();
   }
-
-  const highest = (data ?? []).reduce((max: number, record: { pickup_code: string | null }) => {
-    if (!record?.pickup_code) return max;
-    const parsed = Number.parseInt(record.pickup_code, 10);
-    if (Number.isFinite(parsed) && parsed > max) {
-      return parsed;
-    }
-    return max;
-  }, 0);
-
-  const nextNumber = highest + 1;
-  return String(nextNumber).padStart(PICKUP_CODE_LENGTH, '0');
+  console.error('[orders] transactional order write failed', error);
+  throw new Error(fallback);
 };
 
 export const createOrder = async (input: CreateOrderInput) => {
@@ -203,7 +185,12 @@ export const createOrder = async (input: CreateOrderInput) => {
   payload.items.forEach((line) => {
     const item = itemsById.get(line.item_id);
     if (!item || !item.active) {
-      throw new Error('Menu item unavailable.');
+      throw new ItemQuantityUnavailableError(line.item_id);
+    }
+    if (new Set(line.selected_option_value_ids).size !== line.selected_option_value_ids.length ||
+      line.selected_option_value_ids.some((valueId) => !item.item_options?.some((option) =>
+        option.item_option_values?.some((value) => value.id === valueId)))) {
+      throw new Error('One or more selected options are unavailable. Please update your cart.');
     }
     item.item_options?.forEach((option) => {
       const selections = line.selected_option_value_ids.filter((valueId) =>
@@ -271,90 +258,35 @@ export const createOrder = async (input: CreateOrderInput) => {
   const orderNote = payload.notes ?? null;
   const orderId = randomUUID();
   const cancelToken = randomUUID();
-  let pickupCode = '';
-  let orderInserted = false;
-
-  for (let attempt = 0; attempt < 10 && !orderInserted; attempt += 1) {
-    pickupCode = await getNextPickupCodeForEvent(supabase, payload.event_id);
-    const orderInsert: Database['public']['Tables']['orders']['Insert'] = {
-      id: orderId,
-      event_id: payload.event_id,
-      customer_name: payload.customer_name,
-      customer_email: payload.customer_email ?? '',
-      customer_phone: payload.customer_phone,
-      notes: orderNote,
-      status: 'PENDING',
-      subtotal_cents: subtotal,
-      fee_cents: fee,
-      total_cents: total,
-      pickup_eta: null,
-      pickup_code: pickupCode,
-      cancel_token: cancelToken,
-    };
-
-    const { error: insertOrderError } = await supabase
-      .from('orders')
-      .insert(orderInsert);
-    if (!insertOrderError) {
-      orderInserted = true;
-    } else if (
-      insertOrderError.message?.toLowerCase().includes('duplicate') ||
-      insertOrderError.message?.toLowerCase().includes('unique')
-    ) {
-      continue;
-    } else {
-      raiseSupabaseError(insertOrderError, 'Unable to save your order.');
-    }
-  }
-
-  if (!orderInserted) {
-    throw new Error('Unable to save your order. Please try again.');
-  }
-
   const orderItemsWithId = orderItemInserts.map((item) => ({
     ...item,
     order_id: orderId,
   }));
-
-  const cleanupOrder = async () => {
-    try {
-      const orderItemIds = orderItemsWithId.map((item) => item.id);
-      if (orderItemIds.length) {
-        await supabase
-          .from('order_item_options')
-          .delete()
-          .in('order_item_id', orderItemIds);
-      }
-      await supabase.from('order_items').delete().eq('order_id', orderId);
-      await supabase.from('orders').delete().eq('id', orderId);
-    } catch (cleanupError) {
-      console.error('Failed to rollback order after partial insert', cleanupError);
-    }
+  const orderInsert: Database['public']['Tables']['orders']['Insert'] = {
+    id: orderId,
+    event_id: payload.event_id,
+    customer_name: payload.customer_name,
+    customer_email: payload.customer_email ?? '',
+    customer_phone: payload.customer_phone,
+    notes: orderNote,
+    subtotal_cents: subtotal,
+    fee_cents: fee,
+    total_cents: total,
+    cancel_token: cancelToken,
   };
-
-  const { error: orderItemError } = await supabase
-    .from('order_items')
-    .insert(orderItemsWithId);
-  if (orderItemError) {
-    await cleanupOrder();
-    raiseSupabaseError(orderItemError, 'Unable to save your order items.');
+  const { data: savedOrder, error: saveError } = await supabase.rpc('create_order_with_inventory', {
+    p_order: orderInsert,
+    p_items: orderItemsWithId,
+    p_options: orderItemOptionInserts,
+    p_allow_duplicate_order: payload.allow_duplicate_order,
+  });
+  if (saveError) {
+    raiseOrderWriteError(saveError, 'Unable to save your order. Please try again.');
   }
-
-  if (orderItemOptionInserts.length) {
-    const optionsPayload = orderItemOptionInserts.map((option) => ({
-      ...option,
-      order_item_id: orderItemsWithId.find(
-        (line) => line.id === option.order_item_id,
-      )?.id,
-    }));
-    const { error: optionsError } = await supabase
-      .from('order_item_options')
-      .insert(optionsPayload);
-    if (optionsError) {
-      await cleanupOrder();
-      raiseSupabaseError(optionsError, 'Unable to save your order modifiers.');
-    }
+  if (savedOrder?.order_id !== orderId || typeof savedOrder?.pickup_code !== 'string') {
+    throw new Error('Unable to save your order. Please try again.');
   }
+  const pickupCode = savedOrder.pickup_code;
 
   try {
     await broadcastKitchenEvent(payload.event_id, {
@@ -370,26 +302,31 @@ export const createOrder = async (input: CreateOrderInput) => {
     eventRecord.pickup_end,
   );
 
-  await sendOrderConfirmationEmail({
-    customerName: payload.customer_name,
-    customerEmail: payload.customer_email ?? '',
-    pickupNote: orderNote,
-    eventTitle: eventRecord.name,
-    eventPickupWindow: orderPickupWindow,
-    pickupLocation: eventRecord.pickup_location ?? null,
-    subtotalCents: subtotal,
-    totalCents: total,
-    pickupCode,
-    cancelToken,
-    lines: orderItemsWithId.map((line) => ({
-      name: line.item_name_snapshot,
-      quantity: line.qty ?? 0,
-      totalCents: line.unit_price_cents * (line.qty ?? 0),
-      modifiers: orderItemOptionInserts
-        .filter((option) => option.order_item_id === line.id)
-        .map((option) => option.label_snapshot),
-    })),
-  });
+  try {
+    await sendOrderConfirmationEmail({
+      customerName: payload.customer_name,
+      customerEmail: payload.customer_email ?? '',
+      pickupNote: orderNote,
+      eventTitle: eventRecord.name,
+      eventPickupWindow: orderPickupWindow,
+      pickupLocation: eventRecord.pickup_location ?? null,
+      subtotalCents: subtotal,
+      totalCents: total,
+      pickupCode,
+      cancelToken,
+      lines: orderItemsWithId.map((line) => ({
+        name: line.item_name_snapshot,
+        quantity: line.qty ?? 0,
+        totalCents: line.unit_price_cents * (line.qty ?? 0),
+        modifiers: orderItemOptionInserts
+          .filter((option) => option.order_item_id === line.id)
+          .map((option) => option.label_snapshot),
+      })),
+    });
+  } catch (error) {
+    // The transaction has committed. Retrying checkout would create another order.
+    console.error('[orders] confirmation email failed', error);
+  }
 
   return {
     orderId,
@@ -505,29 +442,25 @@ export const updateOrderStatus = async (
 ) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const supabase = getSupabaseServiceClient() as any;
-  const payload: { status?: string; paid_at?: string | null } = {};
-  if (updates.status) {
-    payload.status = updates.status;
-  }
-  if (typeof updates.paid === 'boolean') {
-    payload.paid_at = updates.paid ? new Date().toISOString() : null;
-  }
-  if (!Object.keys(payload).length) {
+  if (!updates.status && typeof updates.paid !== 'boolean') {
     return;
   }
-  const { data, error } = await supabase
-    .from('orders')
-    .update(payload)
-    .eq('id', orderId)
-    .select('event_id')
-    .single();
-  if (error) throw error;
-
-  await broadcastKitchenEvent(data?.event_id ?? '', {
-    orderId,
-    status: updates.status,
-    paid: updates.paid,
+  const { data, error } = await supabase.rpc('update_order_with_inventory', {
+    p_order_id: orderId,
+    p_status: updates.status ?? null,
+    p_paid: updates.paid ?? null,
   });
+  if (error) raiseOrderWriteError(error, 'Unable to update status.');
+
+  try {
+    await broadcastKitchenEvent(data?.event_id ?? '', {
+      orderId,
+      status: updates.status,
+      paid: updates.paid,
+    });
+  } catch (error) {
+    console.error('[orders] broadcast order update failed', error);
+  }
 };
 
 

@@ -4,12 +4,14 @@ import {
   FormEvent,
   useActionState,
   useEffect,
-  useMemo,
   useState,
 } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { OrderEvent } from '@/lib/events';
-import { formatForDateTimeInput, formatWindowRange } from '@/lib/time';
+import { buildPortableMenuUrl } from '@/lib/public-url';
+import { formatWindowRange } from '@/lib/time';
+import { Check, Link2, MapPin } from 'lucide-react';
+import { EventFields } from './event-form';
 import {
   deleteEventFormAction,
   setEventStatusAction,
@@ -17,9 +19,14 @@ import {
   type EventUpdateState,
 } from './actions';
 import { useLanguage, useTranslations } from '@/components/language-provider';
+import { EventItemLimits } from './item-limits';
+import type { WindowLimitItem, WindowItemLimitOverride } from '@/lib/window-item-limits';
 
 type EventRowProps = {
   event: OrderEvent;
+  limitItems: WindowLimitItem[];
+  itemLimits: WindowItemLimitOverride[];
+  limitsError: string | null;
 };
 
 const updateInitialState: EventUpdateState = {};
@@ -30,8 +37,42 @@ const statusStyles: Record<OrderEvent['status'], string> = {
   CLOSED: 'bg-slate-200 text-slate-600',
 };
 
-const toLocalInputValue = (iso: string) =>
-  iso ? formatForDateTimeInput(iso) : '';
+type CopyState = 'idle' | 'loading' | 'copied' | 'error';
+
+const copyText = async (value: string) => {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // Some embedded browsers expose Clipboard API but block it.
+    }
+  }
+
+  const textarea = document.createElement('textarea');
+  const previouslyFocused = document.activeElement;
+  textarea.value = value;
+  textarea.readOnly = true;
+  textarea.setAttribute('aria-hidden', 'true');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-9999px';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+
+  try {
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, value.length);
+    if (!document.execCommand('copy')) {
+      throw new Error('Copy command failed');
+    }
+  } finally {
+    textarea.remove();
+    if (previouslyFocused instanceof HTMLElement) {
+      previouslyFocused.focus();
+    }
+  }
+};
 
 const SaveButton = ({
   idleLabel,
@@ -45,7 +86,7 @@ const SaveButton = ({
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex items-center justify-center rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-50"
+      className="btn btn-primary w-full sm:w-auto"
     >
       {pending ? pendingLabel : idleLabel}
     </button>
@@ -64,7 +105,7 @@ const StatusButton = ({
     <button
       type="submit"
       disabled={pending}
-      className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+      className="btn btn-ghost shrink-0 px-3 py-2 text-sm"
     >
       {pending ? pendingLabel : idleLabel}
     </button>
@@ -86,14 +127,14 @@ const DeleteButton = ({
       type="submit"
       disabled={pending}
       aria-label={ariaLabel}
-      className="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-red-600 hover:bg-red-50 disabled:opacity-50"
+      className="btn px-3 py-2 text-sm text-red-700 hover:bg-red-50"
     >
       {pending ? pendingLabel : idleLabel}
     </button>
   );
 };
 
-export default function EventRow({ event }: EventRowProps) {
+export default function EventRow({ event, limitItems, itemLimits, limitsError }: EventRowProps) {
   const { locale } = useLanguage();
   const t = useTranslations();
   const [rawState, dispatch] = useActionState(
@@ -102,29 +143,14 @@ export default function EventRow({ event }: EventRowProps) {
   );
   const [feedback, setFeedback] = useState<EventUpdateState>({});
   const [editing, setEditing] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>('idle');
   const statusLabel =
     event.status === 'OPEN'
       ? t('Open')
       : event.status === 'CLOSED'
       ? t('Closed')
       : t('Upcoming');
-
-  const defaultValues = useMemo(
-    () => ({
-      start: toLocalInputValue(event.start_at),
-      end: toLocalInputValue(event.end_at),
-      pickupStart: toLocalInputValue(event.pickup_start),
-      pickupEnd: toLocalInputValue(event.pickup_end),
-      pickupLocation: event.pickup_location ?? '',
-    }),
-    [
-      event.start_at,
-      event.end_at,
-      event.pickup_start,
-      event.pickup_end,
-      event.pickup_location,
-    ],
-  );
+  const fieldId = (name: string) => `event-${event.id}-${name}`;
 
   useEffect(() => {
     setFeedback(rawState ? { ...rawState } : {});
@@ -157,37 +183,61 @@ export default function EventRow({ event }: EventRowProps) {
     }
   };
 
+  const copyMenuLink = async () => {
+    setCopyState('loading');
+
+    try {
+      await copyText(buildPortableMenuUrl(event.id, window.location.origin));
+      setCopyState('copied');
+    } catch {
+      setCopyState('error');
+    }
+  };
+
+  const copyButtonLabel =
+    copyState === 'loading'
+      ? t('Copying...')
+      : copyState === 'copied'
+        ? t('Copied')
+        : t('Copy menu link');
+
+  const copyFeedback =
+    copyState === 'copied'
+      ? t('Copied')
+      : copyState === 'error'
+        ? t('Copy failed. Try again.')
+        : '';
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+    <div className="card rounded-2xl p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <span
-            className={`inline-flex rounded-full px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.22em] ${statusStyles[event.status]}`}
-          >
-            {statusLabel}
-          </span>
-          <h3 className="text-lg font-semibold text-slate-900">
-            {event.name}
-          </h3>
+        <div className="min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-semibold text-slate-900">{event.name}</h3>
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[event.status]}`}>
+              {statusLabel}
+            </span>
+          </div>
           {event.pickup_location && (
-            <p className="text-xs text-slate-500">
-              {t('Pickup location:')}{' '}
-              <span className="font-semibold text-slate-700">{event.pickup_location}</span>
+            <p className="flex items-start gap-1.5 text-sm text-slate-600">
+              <MapPin className="mt-0.5 shrink-0" size={15} aria-hidden />
+              <span className="sr-only">{t('Pickup location:')}</span>
+              {event.pickup_location}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <form
             action={setEventStatusAction}
-            className="flex items-center gap-2 rounded-full border border-slate-200 px-2 py-1"
+            className="flex min-w-0 items-center gap-1 rounded-full bg-slate-100 p-1"
           >
             <input type="hidden" name="event_id" value={event.id} />
             <select
               name="status"
               defaultValue={event.status}
               aria-label={t('Event status')}
-              className="rounded-full border border-transparent px-2 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700 focus:border-slate-300 focus:outline-none"
+              className="min-h-11 min-w-0 rounded-full px-2 text-base font-medium text-slate-700 sm:text-sm"
             >
               <option value="UPCOMING">{t('Upcoming')}</option>
               <option value="OPEN">{t('Open')}</option>
@@ -199,7 +249,7 @@ export default function EventRow({ event }: EventRowProps) {
           <button
             type="button"
             onClick={() => setEditing((prev) => !prev)}
-            className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700 hover:bg-slate-100"
+            className="btn btn-ghost px-4 py-2 text-sm"
           >
             {editing ? t('Cancel') : t('Edit')}
           </button>
@@ -219,128 +269,61 @@ export default function EventRow({ event }: EventRowProps) {
         </div>
       </div>
 
-      <div className="mt-3 grid gap-3 text-xs uppercase tracking-wide text-slate-500 md:grid-cols-2">
+      <dl className="mt-4 grid gap-3 border-t border-slate-200 pt-4 text-sm md:grid-cols-2">
         <div>
-          <span className="font-semibold">{t('Order')}</span>{' '}
-          <span className="text-slate-700">
-            {formatWindowRange(event.start_at, event.end_at, locale)}
-          </span>
+          <dt className="mb-1 font-semibold text-slate-600">{t('Order window')}</dt>
+          <dd>{formatWindowRange(event.start_at, event.end_at, locale)}</dd>
         </div>
         <div>
-          <span className="font-semibold">{t('Pickup')}</span>{' '}
-          <span className="text-slate-700">
-            {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
-          </span>
+          <dt className="mb-1 font-semibold text-slate-600">{t('Pickup window')}</dt>
+          <dd>{formatWindowRange(event.pickup_start, event.pickup_end, locale)}</dd>
         </div>
-      </div>
-      <p className="mt-3 text-xs text-slate-500">
-        {t(
-          'Status changes move automatically when the order or pickup window begins and ends. Use the controls above for special cases.',
-        )}
-      </p>
+      </dl>
+
+      {event.status === 'OPEN' && (
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={copyMenuLink}
+            disabled={copyState === 'loading'}
+            aria-busy={copyState === 'loading'}
+            aria-describedby={fieldId('copy-feedback')}
+            className="btn w-full bg-[var(--tint)] text-sm text-[var(--primary)] hover:bg-[#ffe4d8] sm:w-auto"
+          >
+            {copyState === 'copied' ? <Check size={17} aria-hidden /> : <Link2 size={17} aria-hidden />}
+            {copyButtonLabel}
+          </button>
+          <p
+            id={fieldId('copy-feedback')}
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className={copyState === 'error' ? 'mt-2 text-sm font-medium text-red-700' : 'sr-only'}
+          >
+            {copyFeedback}
+          </p>
+        </div>
+      )}
+
+      <EventItemLimits eventId={event.id} items={limitItems} overrides={itemLimits} error={limitsError} />
 
       {feedback?.error && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-red-600">
+        <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
           {feedback.error}
         </p>
       )}
 
       {feedback?.success && !editing && (
-        <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-600">
+        <p role="status" className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
           {t('Event updated')}
         </p>
       )}
 
       {editing && (
-        <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-4">
+        <div className="mt-4 border-t border-slate-200 pt-4">
           <form className="space-y-4" action={dispatch}>
             <input type="hidden" name="id" value={event.id} />
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                {t('Name *')}
-              </label>
-              <input
-                name="name"
-                required
-                defaultValue={event.name}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                  {t('Order window start *')}
-                </label>
-                <input
-                  type="datetime-local"
-                  name="start_at"
-                  required
-                  defaultValue={defaultValues.start}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                  {t('Order window end *')}
-                </label>
-                <input
-                  type="datetime-local"
-                  name="end_at"
-                  required
-                  defaultValue={defaultValues.end}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                  {t('Pickup start *')}
-                </label>
-                <input
-                  type="datetime-local"
-                  name="pickup_start"
-                  required
-                  defaultValue={defaultValues.pickupStart}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                  {t('Pickup end *')}
-                </label>
-                <input
-                  type="datetime-local"
-                  name="pickup_end"
-                  required
-                  defaultValue={defaultValues.pickupEnd}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                {t('Pickup location *')}
-              </label>
-              <input
-                name="pickup_location"
-                required
-                defaultValue={defaultValues.pickupLocation}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                {t('Status')}
-              </label>
-              <select
-                name="status"
-                defaultValue={event.status}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              >
-                <option value="UPCOMING">{t('Upcoming')}</option>
-                <option value="OPEN">{t('Open')}</option>
-                <option value="CLOSED">{t('Closed')}</option>
-              </select>
-            </div>
+            <EventFields event={event} />
             <SaveButton
               idleLabel={t('Save changes')}
               pendingLabel={t('Saving...')}

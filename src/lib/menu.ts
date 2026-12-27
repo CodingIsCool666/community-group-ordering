@@ -14,7 +14,7 @@ export type MenuOption =
     values?: MenuOptionValue[];
   };
 export type MenuItem =
-  Database['public']['Tables']['menu_items']['Row'] & {
+  Omit<Database['public']['Tables']['menu_items']['Row'], 'event_quantity_limit'> & {
     item_options?: MenuOption[];
     options?: MenuOption[];
   };

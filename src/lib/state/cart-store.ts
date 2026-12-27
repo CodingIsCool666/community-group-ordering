@@ -2,6 +2,9 @@ import { create } from 'zustand';
 import { CartLine, CartSelection, CartState, buildLineId } from '../cart';
 
 type CartActions = {
+  eventId: string | null;
+  hydrated: boolean;
+  scopeEvent: (eventId: string | null | undefined) => void;
   addLine: (payload: {
     itemId: string;
     quantity: number;
@@ -14,9 +17,18 @@ type CartActions = {
 };
 
 export const useCartStore = create<CartState & CartActions>((set) => ({
+  eventId: null,
+  hydrated: false,
   lines: [],
+  scopeEvent: (eventId) =>
+    set((state) => {
+      const nextEventId = eventId ?? null;
+      if (state.hydrated && state.eventId === nextEventId) return state;
+      return { eventId: nextEventId, hydrated: true, lines: [] };
+    }),
   addLine: ({ itemId, quantity, note, selections }) =>
     set((state) => {
+      if (!state.eventId || !state.hydrated) return state;
       const baseLine: Omit<CartLine, 'lineId'> = {
         itemId,
         quantity,

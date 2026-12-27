@@ -1,6 +1,7 @@
 export const revalidate = 5;
 
 import Link from 'next/link';
+import { ChevronLeft, Clock3, MapPin } from 'lucide-react';
 import {
   fetchOpenEventOrNullCached,
   fetchUpcomingEventsCached,
@@ -12,6 +13,7 @@ import { formatWindowRange } from '@/lib/time';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 import { buttonClasses } from '@/components/ui';
+import { fetchItemAvailabilityForEvent } from '@/lib/item-availability-service';
 
 export default async function CheckoutPage({
   searchParams,
@@ -30,14 +32,14 @@ export default async function CheckoutPage({
   const [menu, candidate] = await Promise.all([menuPromise, candidatePromise]);
 
   let event = candidate && candidate.status === 'OPEN' ? candidate : null;
-  if (!event) {
+  if (!event && !requestedEventId) {
     event = await fetchOpenEventOrNullCached();
   }
 
   if (!event) {
     const upcoming = await fetchUpcomingEventsCached(3);
     return (
-      <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
+      <main className="page-shell space-y-8 py-8">
         <section className="card border border-dashed border-slate-300 bg-white text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
             {t('Checkout closed')}
@@ -101,48 +103,46 @@ export default async function CheckoutPage({
   }
 
   const activeMenu = getActiveMenu(menu);
+  let initialAvailability: Record<string, number | null> | null = null;
+  try {
+    initialAvailability = await fetchItemAvailabilityForEvent(event.id);
+  } catch (error) {
+    console.error('[checkout] Unable to load item availability.', error);
+  }
 
   return (
-    <main className="container mx-auto flex w-full max-w-screen-lg flex-col gap-8 px-4 pb-[calc(var(--footer-h,64px)+env(safe-area-inset-bottom))] pt-12 pt-[env(safe-area-inset-top)] sm:px-6 lg:px-8 lg:pb-12">
-      <section className="card border border-slate-200 bg-white">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
-          {t('Pickup window')}
-        </p>
-        <h1 className="mt-3 text-2xl font-semibold text-slate-900 sm:text-3xl">
-          {event.name}
-        </h1>
-        <p className="mt-3 text-base text-slate-600">
-          {t('Pickup')}{' '}
-          <span className="font-semibold text-slate-900">
-            {formatWindowRange(event.pickup_start, event.pickup_end, locale)}
-          </span>
-        </p>
-        {event.pickup_location && (
-          <p className="mt-1 text-base text-slate-600">
-            {t('Location')}{' '}
-            <span className="font-semibold text-slate-900">
-              {event.pickup_location}
-            </span>
+    <main className="page-shell space-y-6 pt-4 pb-8 sm:pt-8 lg:pb-12">
+      <header className="space-y-4">
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/menu?event=${encodeURIComponent(event.id)}`}
+            aria-label={t('Back to menu')}
+            className="glass grid size-11 shrink-0 place-items-center rounded-full hover:bg-white"
+          >
+            <ChevronLeft size={22} aria-hidden="true" />
+          </Link>
+          <h1 className="display-type text-3xl sm:text-4xl">{t('Checkout')}</h1>
+        </div>
+        <div className="space-y-2 text-[.9375rem] text-slate-700 sm:pl-14">
+          <p className="text-lg font-semibold text-slate-900">{event.name}</p>
+          <p className="flex items-start gap-2">
+            <Clock3 size={17} className="mt-1 shrink-0" aria-hidden="true" />
+            {t('Pickup window: {{window}}', { window: formatWindowRange(event.pickup_start, event.pickup_end, locale) })}
           </p>
-        )}
-      </section>
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          href={`/menu?event=${encodeURIComponent(event.id)}`}
-          className={buttonClasses({
-            variant: 'ghost',
-            size: 'md',
-            className:
-              'w-full justify-center rounded-full border-slate-300 bg-white text-slate-700 hover:border-slate-400 sm:w-auto',
-          })}
-        >
-          {t('Back to menu')}
-        </Link>
-      </div>
-      <div className="mx-auto w-full max-w-screen-lg">
+          {event.pickup_location && (
+            <p className="flex items-start gap-2">
+              <MapPin size={17} className="mt-1 shrink-0" aria-hidden="true" />
+              {event.pickup_location}
+            </p>
+          )}
+        </div>
+      </header>
+      <div>
         <CheckoutClient
+          key={event.id}
           menu={activeMenu}
           eventId={event.id}
+          initialAvailability={initialAvailability}
           eventName={event.name}
           eventPickupWindow={formatWindowRange(event.pickup_start, event.pickup_end, locale)}
           eventPickupStart={event.pickup_start}

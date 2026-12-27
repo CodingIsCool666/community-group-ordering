@@ -18,7 +18,7 @@ const SubmitButton = ({
   return (
     <button
       type="submit"
-      className="inline-flex h-11 items-center justify-center rounded-md bg-slate-900 px-6 font-medium text-white shadow hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:cursor-not-allowed disabled:opacity-60"
+      className="btn btn-primary min-h-12 w-full"
       disabled={pending}
     >
       {pending ? pendingLabel : idleLabel}
@@ -40,7 +40,7 @@ export default function LoginForm({ nextPath = '/admin' }: Props) {
       <div className="space-y-2">
         <label
           htmlFor="passcode"
-          className="text-sm font-semibold uppercase tracking-wide text-slate-600"
+          className="block text-sm font-semibold text-slate-700"
         >
           {t('Admin passcode')}
         </label>
@@ -49,12 +49,15 @@ export default function LoginForm({ nextPath = '/admin' }: Props) {
           name="passcode"
           type="password"
           required
-          className="w-full rounded-md border border-slate-200 bg-white px-4 py-3 text-base shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
+          className="input"
+          autoComplete="current-password"
+          aria-invalid={Boolean(state.error)}
+          aria-describedby={state.error ? 'passcode-error' : undefined}
           placeholder={t('Enter passcode')}
         />
       </div>
       {state?.error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+        <p id="passcode-error" role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
           {state.error}
         </p>
       )}

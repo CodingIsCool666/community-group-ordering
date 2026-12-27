@@ -10,7 +10,6 @@ import { cn, formatCurrency } from '@/lib/utils';
 import { formatWindowRange } from '@/lib/time';
 import { useLanguage, useTranslations } from '@/components/language-provider';
 import Button from '@/components/ui/button';
-import { buttonClasses } from '@/components/ui/button-classes';
 import { PrintOrderButton } from '@/components/kitchen/PrintOrderButton';
 import { Input, Label } from '@/components/ui/input';
 import { formatPhoneNumber, normalizePhoneNumber } from '@/lib/phone';
@@ -44,32 +43,32 @@ const statusStyles: Record<
 > = {
   PENDING: {
     panel: 'border-amber-200 bg-amber-50/70',
-    badge: 'bg-amber-600 text-white',
+    badge: 'bg-amber-100 text-amber-900',
     highlight: 'ring-amber-300',
   },
   PREPARING: {
     panel: 'border-sky-200 bg-sky-50/70',
-    badge: 'bg-sky-600 text-white',
+    badge: 'bg-sky-100 text-sky-900',
     highlight: 'ring-sky-300',
   },
   READY: {
     panel: 'border-emerald-200 bg-emerald-50/70',
-    badge: 'bg-emerald-600 text-white',
+    badge: 'bg-emerald-100 text-emerald-900',
     highlight: 'ring-emerald-300',
   },
   PICKED_UP: {
     panel: 'border-slate-200 bg-slate-50',
-    badge: 'bg-slate-600 text-white',
+    badge: 'bg-slate-100 text-slate-900',
     highlight: 'ring-slate-300',
   },
   PAID: {
     panel: 'border-cyan-200 bg-cyan-50/70',
-    badge: 'bg-cyan-600 text-white',
+    badge: 'bg-cyan-100 text-cyan-900',
     highlight: 'ring-cyan-300',
   },
   CANCELLED: {
     panel: 'border-rose-200 bg-rose-50/70',
-    badge: 'bg-rose-600 text-white',
+    badge: 'bg-rose-100 text-rose-900',
     highlight: 'ring-rose-300',
   },
 };
@@ -560,124 +559,122 @@ export default function KitchenClient({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-white px-6 py-6 shadow-[var(--shadow-soft)]">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              {t('Kitchen dashboard')}
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-[var(--primary)]">
+            {t('Kitchen dashboard')}
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {t('Live orders')}
+          </h1>
+          {activeEvent && (
+            <p className="text-sm text-slate-600">
+              {formatWindowRange(activeEvent.start_at, activeEvent.end_at, locale)}
+              {activeEvent.pickup_location
+                ? ` · ${activeEvent.pickup_location}`
+                : ''}
             </p>
-            <h1 className="text-3xl font-semibold text-slate-900 leading-snug">
-              {t('Live orders')}
-            </h1>
-            {activeEvent && (
-              <p className="text-sm text-slate-600">
-                {formatWindowRange(activeEvent.start_at, activeEvent.end_at, locale)}
-                {activeEvent.pickup_location
-                  ? ` Â· ${activeEvent.pickup_location}`
-                  : ''}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Label
-                htmlFor="event-select"
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
-              >
-                {t('Event')}
-              </Label>
-              <select
-                id="event-select"
-                value={eventId}
-                onChange={(event) => setEventId(event.target.value)}
-                className="select max-w-xs text-sm font-semibold text-slate-700"
-              >
-                {events.map((event) => (
-                  <option key={event.id} value={event.id}>
-                    {event.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Label
-                htmlFor="order-search"
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
-              >
-                {t('Search')}
-              </Label>
-              <div className="relative w-full sm:w-64">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                  aria-hidden
-                />
-                <Input
-                  id="order-search"
-                  value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder={t('Search by name, phone, or order number')}
-                  className="!pl-10 !pr-10 text-sm font-semibold text-slate-700"
-                />
-                {searchTerm ? (
-                  <button
-                    type="button"
-                    onClick={() => setSearchTerm('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
-                  >
-                    <X className="h-4 w-4" aria-hidden />
-                    <span className="sr-only">{t('Clear search')}</span>
-                  </button>
-                ) : null}
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handlePrintAll}
-              disabled={!hasOrders}
-              className="no-print inline-flex w-full items-center justify-center gap-2 sm:w-auto"
+          )}
+        </div>
+        <div className="card grid gap-3 p-4 sm:grid-cols-2 sm:items-end sm:gap-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]">
+          <div className="flex min-w-0 flex-col gap-2">
+            <Label
+              htmlFor="event-select"
+              className="text-sm font-semibold text-slate-700"
             >
-              <Printer className="h-4 w-4" aria-hidden />
-              {t('Print all receipts')}
-            </Button>
+              {t('Event')}
+            </Label>
+            <select
+              id="event-select"
+              value={eventId}
+              onChange={(event) => setEventId(event.target.value)}
+              className="select min-w-0"
+            >
+              {events.map((event) => (
+                <option key={event.id} value={event.id}>
+                  {event.name}
+                </option>
+              ))}
+            </select>
           </div>
+          <div className="flex min-w-0 flex-col gap-2">
+            <Label
+              htmlFor="order-search"
+              className="text-sm font-semibold text-slate-700"
+            >
+              {t('Search')}
+            </Label>
+            <div className="relative w-full">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden
+              />
+              <Input
+                id="order-search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder={t('Search by name, phone, or order number')}
+                className="pr-11 pl-10"
+              />
+              {searchTerm ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute top-1/2 right-0 grid size-11 -translate-y-1/2 place-items-center rounded-full text-slate-500 transition-colors hover:text-slate-900"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                  <span className="sr-only">{t('Clear search')}</span>
+                </button>
+              ) : null}
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePrintAll}
+            disabled={!hasOrders}
+            className="no-print min-h-12 w-full sm:col-span-2 sm:w-auto lg:col-span-1"
+          >
+            <Printer className="h-4 w-4" aria-hidden />
+            {t('Print all receipts')}
+          </Button>
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="card grid grid-cols-2 divide-x divide-slate-200 px-4 py-4 text-center lg:grid-cols-5">
         <SummaryCard label={t('Total orders')} value={pinnedCounts.total} />
         <SummaryCard
           label={translateStatus('PENDING')}
           value={pinnedCounts.pending}
-          accent="border-amber-200 bg-amber-50 text-amber-700"
+          accent="hidden text-amber-800 lg:flex"
         />
         <SummaryCard
           label={translateStatus('PAID')}
           value={pinnedCounts.paid}
-          accent="border-cyan-200 bg-cyan-50 text-cyan-700"
+          accent="hidden text-cyan-800 lg:flex"
         />
         <SummaryCard
           label={translateStatus('PICKED_UP')}
           value={pinnedCounts.pickedUp}
-          accent="border-slate-200 bg-slate-50 text-slate-700"
+          accent="hidden text-slate-700 lg:flex"
         />
         <SummaryCard
           label={translateStatus('CANCELLED')}
           value={pinnedCounts.cancelled}
-          accent="border-rose-200 bg-rose-50 text-rose-700"
+          accent="text-rose-700"
         />
       </div>
 
       {loading && (
         <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">
-          <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          <span className="inline-flex h-2 w-2 motion-safe:animate-pulse rounded-full bg-emerald-500" />
           {t('Syncing latest orders...')}
         </div>
       )}
 
       {!isDesktop && (
-        <div className="sticky top-[72px] z-30 -mx-4 border-y border-slate-200 bg-[var(--bg)] px-4 py-3">
-          <div className="flex gap-2 overflow-x-auto rounded-full border border-slate-200 bg-white p-1">
+        <div className="sticky top-[var(--header-height)] z-30">
+          <div className="glass grid grid-cols-3 gap-1 rounded-[28px] p-1">
             {mobileStatusTabs.map((tab) => {
               const active = tab.value === activeStatus;
               return (
@@ -685,18 +682,14 @@ export default function KitchenClient({
                   key={tab.value}
                   type="button"
                   onClick={() => setActiveStatus(tab.value)}
+                  aria-pressed={active}
                   className={cn(
-                    buttonClasses({
-                      variant: active ? 'primary' : 'ghost',
-                      size: 'sm',
-                      className:
-                        'min-w-[120px] justify-center rounded-full px-3 text-xs font-semibold',
-                    }),
-                    active ? 'shadow-[var(--shadow-soft)]' : 'bg-transparent',
+                    'btn flex-col gap-1 px-1 py-2 text-xs sm:flex-row sm:gap-2 sm:text-sm',
+                    active ? 'btn-primary' : 'hover:bg-slate-100',
                   )}
                 >
                   <span>{tab.label}</span>
-                  <span className="ml-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white/20 px-1 text-[10px] font-bold">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-black/5 px-1 text-xs tabular-nums">
                     {tab.count}
                   </span>
                 </button>
@@ -706,7 +699,7 @@ export default function KitchenClient({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           {isDesktop
             ? DESKTOP_STATUSES.map((status) => (
@@ -741,7 +734,7 @@ export default function KitchenClient({
 
           {archivedOrders.length > 0 && (
             <details className="rounded-3xl border border-rose-200 bg-rose-50/70 px-5 py-4 shadow-sm">
-              <summary className="cursor-pointer text-sm font-semibold uppercase tracking-[0.2em] text-rose-700">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-rose-700">
                 {t('Cancelled orders')} ({archivedOrders.length})
               </summary>
               <div className="mt-3 space-y-3">
@@ -763,7 +756,7 @@ export default function KitchenClient({
           )}
           {!isDesktop && (
             <details className="rounded-3xl border border-slate-200 bg-slate-50/60 px-5 py-4 shadow-sm">
-              <summary className="cursor-pointer text-sm font-semibold uppercase tracking-[0.2em] text-slate-600">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-slate-600">
                 {t('Aggregates')}
               </summary>
               <div className="mt-3">
@@ -778,8 +771,8 @@ export default function KitchenClient({
           )}
         </div>
         {isDesktop && (
-          <div className="space-y-4 lg:sticky lg:top-32">
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/60 p-4 shadow-sm">
+          <div className="space-y-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:max-h-[calc(100dvh-var(--header-height)-2rem)] lg:overflow-y-auto">
+            <div className="card p-4">
               <AggregatesPanel
                 itemCounts={aggregates.itemCounts}
                 optionCounts={aggregates.optionCounts}
@@ -825,14 +818,14 @@ const StatusColumn = ({
 }) => {
   const styles = statusStyles[status];
   return (
-    <section className={cn('rounded-3xl px-5 py-5 shadow-sm', styles.panel)}>
+    <section className={cn('rounded-3xl border p-3 sm:p-5', styles.panel)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-700">
+        <h2 className="text-lg font-semibold text-slate-900">
           {translateStatus(status)}
         </h2>
         <span
           className={cn(
-            'rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]',
+            'rounded-full px-3 py-1 text-sm font-semibold',
             styles.badge,
           )}
         >
@@ -841,7 +834,7 @@ const StatusColumn = ({
       </div>
       <div className="mt-4 space-y-3">
         {orders.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-200 bg-white/70 px-4 py-4 text-xs text-slate-500">
+          <p className="text-sm text-slate-600">
             {t('No orders in this column.')}
           </p>
         ) : (
@@ -912,7 +905,7 @@ const OrderCard = ({
   return (
     <article
       className={cn(
-        'space-y-4 rounded-3xl border border-white/60 bg-white/90 px-4 py-4 shadow-sm transition',
+        'space-y-3 rounded-2xl bg-white p-3 shadow-sm transition-shadow sm:p-4',
         highlighted && `ring-2 ring-offset-2 ${styles.highlight}`,
       )}
     >
@@ -921,14 +914,14 @@ const OrderCard = ({
           <p className="text-lg font-semibold text-slate-900">{order.customer_name}</p>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             {order.pickup_code && (
-              <span className="font-mono font-semibold uppercase tracking-[0.2em] text-slate-700">
+              <span className="text-base font-bold text-slate-900 tabular-nums">
                 {t('Code {{code}}', { code: order.pickup_code })}
               </span>
             )}
             {relativeTime && <span>{relativeTime}</span>}
           </div>
           {order.notes && (
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">
+            <span className="inline-block rounded-xl bg-amber-100 px-3 py-2 text-sm font-medium text-amber-900">
               {t('Note: {{note}}', { note: order.notes })}
             </span>
           )}
@@ -944,25 +937,25 @@ const OrderCard = ({
         <div className="flex flex-wrap items-center justify-end gap-2">
           <span
             className={cn(
-              'rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]',
+              'rounded-full px-3 py-1 text-sm font-semibold',
               styles.badge,
             )}
           >
             {translateStatus(status)}
           </span>
           {paid && status !== 'PAID' && (
-            <span className="rounded-full bg-cyan-600 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
+            <span className="rounded-full bg-cyan-100 px-3 py-1 text-sm font-semibold text-cyan-900">
               {t('Paid')}
             </span>
           )}
           <PrintOrderButton orderId={order.id} />
         </div>
       </div>
-      <div className="space-y-2 text-sm text-slate-700">
+      <div className="divide-y divide-slate-200 border-y border-slate-200 text-sm text-slate-700">
         {order.order_items.map((item) => (
           <div
             key={item.id}
-            className="rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm"
+            className="py-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
@@ -982,7 +975,7 @@ const OrderCard = ({
                   </ul>
                 )}
               </div>
-              <span className="text-sm font-semibold text-slate-800">
+              <span className="shrink-0 text-sm font-semibold text-slate-800 tabular-nums">
                 {formatCurrency(item.unit_price_cents * item.qty)}
               </span>
             </div>
@@ -997,7 +990,7 @@ const OrderCard = ({
         <span>{t('Total')}</span>
         <span>{formatCurrency(order.total_cents)}</span>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="flex flex-wrap gap-2">
         {actionList.map((action) => (
           <Button
             key={`${order.id}-${action.target}`}
@@ -1010,7 +1003,10 @@ const OrderCard = ({
                 paid: action.paid,
               })
             }
-            className="h-11 justify-center text-xs font-semibold uppercase tracking-[0.2em]"
+            className={cn(
+              'min-h-11 grow basis-auto justify-center px-3 py-2 text-sm',
+              action.variant === 'danger' && 'border-red-200 bg-white text-red-700 shadow-none hover:bg-red-50',
+            )}
           >
             {action.label}
           </Button>
@@ -1036,7 +1032,7 @@ const AggregatesPanel = ({
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+        <p className="text-sm font-semibold text-slate-700">
           {t('Item counts')}
         </p>
         <div className="mt-2 space-y-2">
@@ -1044,23 +1040,23 @@ const AggregatesPanel = ({
             Object.entries(itemCounts).map(([key, value]) => (
               <div
                 key={key}
-                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="flex items-center justify-between gap-3 border-b border-slate-200 py-2 text-sm last:border-b-0"
               >
                 <span>{itemNicknames[key] ?? value.name ?? key}</span>
-                <span className="font-mono font-semibold text-slate-700">
+                <span className="font-semibold text-slate-700 tabular-nums">
                   {value.count}
                 </span>
               </div>
             ))
           ) : (
-            <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
+            <p className="text-sm text-slate-600">
               {t('Waiting for items...')}
             </p>
           )}
         </div>
       </div>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+        <p className="text-sm font-semibold text-slate-700">
           {t('Modifier counts')}
         </p>
         <div className="mt-2 space-y-2">
@@ -1068,16 +1064,16 @@ const AggregatesPanel = ({
             Object.entries(optionCounts).map(([key, value]) => (
               <div
                 key={key}
-                className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="flex items-center justify-between gap-3 border-b border-slate-200 py-2 text-sm last:border-b-0"
               >
                 <span>{value.label ?? key}</span>
-                <span className="font-mono font-semibold text-slate-700">
+                <span className="font-semibold text-slate-700 tabular-nums">
                   {value.count}
                 </span>
               </div>
             ))
           ) : (
-            <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
+            <p className="text-sm text-slate-600">
               {t('Option totals will appear here.')}
             </p>
           )}
@@ -1090,16 +1086,16 @@ const AggregatesPanel = ({
 const SummaryCard = ({
   label,
   value,
-  accent = 'border-slate-200 bg-white text-slate-900',
+  accent = 'text-slate-900',
 }: {
   label: string;
   value: number;
   accent?: string;
 }) => (
-  <div className={cn('rounded-2xl border px-4 py-4 shadow-sm', accent)}>
-    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+  <div className={cn('flex flex-col-reverse justify-end gap-1 px-0.5', accent)}>
+    <p className="text-xs font-medium text-slate-600 sm:text-sm">
       {label}
     </p>
-    <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+    <p className="text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
   </div>
 );

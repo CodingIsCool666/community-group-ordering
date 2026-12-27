@@ -20,14 +20,15 @@ const makeInvalidRequest = () =>
     headers: new Headers(),
   }) as unknown as Request;
 
-type VerifyDeps = Parameters<typeof createVerifyHandler>[0];
-type ConfirmDeps = Parameters<typeof createConfirmHandler>[0];
+type VerifyDeps = NonNullable<Parameters<typeof createVerifyHandler>[0]>;
+type ConfirmDeps = NonNullable<Parameters<typeof createConfirmHandler>[0]>;
 
 const baseOrder = {
   id: 'order-1',
   status: 'PENDING' as const,
   pickup_code: '123',
   customer_name: 'Test User',
+  customer_email: '',
   total_cents: 2500,
   event_id: 'event-1',
   cancel_requested_at: null,
@@ -35,6 +36,7 @@ const baseOrder = {
   order_items: [],
   event: {
     id: 'event-1',
+    name: 'Test Event',
     status: 'OPEN' as const,
     pickup_start: new Date().toISOString(),
     pickup_end: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
@@ -74,6 +76,8 @@ const createConfirmDeps = (overrides: Partial<ConfirmDeps> = {}): ConfirmDeps =>
     cancelledAt: new Date().toISOString(),
   }),
   broadcastKitchenEvent: async () => {},
+  buildCancelSummary: () => baseSummary,
+  sendOrderCancellationEmail: async () => {},
   checkRateLimit: () => ({ ok: true }),
   getClientIp: () => 'test-ip',
   ...overrides,

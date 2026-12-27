@@ -9,6 +9,7 @@ import {
   summarizeOrders,
 } from '@/lib/orders-service';
 import KitchenClient from './kitchen-client';
+import { StaffNavigation } from '../admin/admin/staff-navigation';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { createTranslator } from '@/lib/i18n';
 
@@ -24,9 +25,10 @@ export default async function KitchenPage({ searchParams }: Props) {
   const events = await fetchAllEventsService();
   if (!events.length) {
     return (
-      <main className="mx-auto w-full max-w-screen-lg px-4 pb-24 pt-10">
-        <div className="card border border-dashed border-slate-300 bg-white/80 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+      <main className="page-shell pt-4 pb-10 [overflow-wrap:anywhere] sm:pt-6">
+        <StaffNavigation />
+        <div className="card text-center">
+          <p className="text-sm font-semibold text-[var(--primary)]">
             {t('Kitchen dashboard')}
           </p>
           <h1 className="mt-3 text-3xl font-bold text-slate-900">
@@ -49,9 +51,10 @@ export default async function KitchenPage({ searchParams }: Props) {
   const event = await fetchEventByIdService(derivedEventId);
   if (!event) {
     return (
-      <main className="mx-auto w-full max-w-screen-lg px-4 pb-24 pt-10">
-        <div className="card border border-dashed border-slate-300 bg-white/80 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+      <main className="page-shell pt-4 pb-10 [overflow-wrap:anywhere] sm:pt-6">
+        <StaffNavigation />
+        <div className="card text-center">
+          <p className="text-sm font-semibold text-[var(--primary)]">
             {t('Kitchen dashboard')}
           </p>
           <h1 className="mt-3 text-3xl font-bold text-slate-900">
@@ -69,7 +72,8 @@ export default async function KitchenPage({ searchParams }: Props) {
   const itemNicknames = await fetchMenuItemNicknamesForOrders(orders);
 
   return (
-    <main className="mx-auto w-full max-w-screen-lg px-4 pb-24 pt-10">
+    <main className="page-shell pt-4 pb-10 [overflow-wrap:anywhere] sm:pt-6">
+      <StaffNavigation />
       <KitchenClient
         events={events}
         initialEventId={event.id}

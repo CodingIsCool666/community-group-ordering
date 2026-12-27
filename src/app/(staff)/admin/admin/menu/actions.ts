@@ -8,9 +8,29 @@ import { assertAdminSession } from '@/lib/auth';
 import { getSupabaseServiceClient } from '@/lib/supabaseClient';
 import { translateServer } from '@/lib/i18n/server';
 import { isMissingColumnError } from '@/lib/supabase/utils';
+import { parseEventQuantityLimit } from '@/lib/event-quantity-limit';
 
 const MENU_IMAGE_BUCKET =
   process.env.NEXT_PUBLIC_SUPABASE_MENU_IMAGE_BUCKET ?? 'menu-images';
+const MENU_IMAGE_MAX_WIDTH = 1200;
+const MENU_IMAGE_MAX_HEIGHT = 900;
+const MENU_IMAGE_QUALITY = 78;
+const QUANTITY_LIMIT_MIGRATION_ERROR =
+  'Quantity limits are not set up yet. Run the latest database migration before editing the menu.';
+
+const isMissingMenuItemColumn = (
+  error: { code?: string; message?: string },
+  column: string,
+) =>
+  isMissingColumnError(error, column) ||
+  (error.code === 'PGRST204' && Boolean(error.message?.includes(column)));
+
+type UploadImagePayload = {
+  buffer: Buffer;
+  extension: string;
+  contentType: string;
+  cacheControl: string;
+};
 
 export type MenuActionState = {
   error?: string;
@@ -70,6 +90,53 @@ const ensureBucketExists = async () => {
   bucketEnsured = true;
 };
 
+const getSafeExtension = (file: File) => {
+  const extension =
+    file.name?.split('.').pop()?.toLowerCase() ??
+    file.type?.split('/').pop()?.toLowerCase() ??
+    'jpg';
+
+  return extension.replace(/[^a-z0-9]/g, '') || 'jpg';
+};
+
+const getUploadPayload = async (
+  file: File,
+  buffer: Buffer,
+): Promise<UploadImagePayload> => {
+  try {
+    const sharp = (await import('sharp')).default;
+    const optimizedBuffer = await sharp(buffer)
+      .rotate()
+      .resize({
+        width: MENU_IMAGE_MAX_WIDTH,
+        height: MENU_IMAGE_MAX_HEIGHT,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .webp({ quality: MENU_IMAGE_QUALITY })
+      .toBuffer();
+
+    return {
+      buffer: optimizedBuffer,
+      extension: 'webp',
+      contentType: 'image/webp',
+      cacheControl: '31536000',
+    };
+  } catch (error) {
+    console.error(
+      '[admin-menu] Sharp image optimization failed; uploading original image.',
+      error,
+    );
+
+    return {
+      buffer,
+      extension: getSafeExtension(file),
+      contentType: file.type || 'application/octet-stream',
+      cacheControl: '31536000',
+    };
+  }
+};
+
 const uploadImage = async (file: File | null) => {
   if (!file || file.size === 0) {
     return null;
@@ -80,16 +147,14 @@ const uploadImage = async (file: File | null) => {
   const client = getSupabaseServiceClient();
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  const ext =
-    file.name?.split('.').pop()?.toLowerCase() ??
-    file.type?.split('/').pop() ??
-    'jpg';
-  const objectPath = `menu/${randomUUID()}.${ext}`;
+  const uploadPayload = await getUploadPayload(file, buffer);
+  const objectPath = `menu/${randomUUID()}.${uploadPayload.extension}`;
 
   const { error: uploadError } = await client.storage
     .from(MENU_IMAGE_BUCKET)
-    .upload(objectPath, buffer, {
-      contentType: file.type || undefined,
+    .upload(objectPath, uploadPayload.buffer, {
+      contentType: uploadPayload.contentType,
+      cacheControl: uploadPayload.cacheControl,
       upsert: true,
     });
 
@@ -234,6 +299,15 @@ export const createMenuItemAction = async (
 ): Promise<MenuActionState> => {
   await assertAdminSession();
 
+  const quantityLimit = parseEventQuantityLimit(formData.get('event_quantity_limit'));
+  if (!quantityLimit.success) {
+    return {
+      error: await translateServer(
+        'Enter a whole-number quantity limit from 0 to 2147483647, or leave it blank for unlimited.',
+      ),
+    };
+  }
+
   const imageUrlInput = formData.get('image_url');
   const imageFile = formData.get('image_file');
 
@@ -293,10 +367,11 @@ export const createMenuItemAction = async (
     image_url,
     active: true,
     sort_order,
+    event_quantity_limit: quantityLimit.value,
   };
 
   let { error } = await client.from('menu_items').insert(insertPayload as never);
-  if (error && isMissingColumnError(error, 'nickname')) {
+  if (error && isMissingMenuItemColumn(error, 'nickname')) {
     const fallbackPayload = { ...insertPayload };
     delete (fallbackPayload as { nickname?: string | null }).nickname;
     const fallbackInsert = await client
@@ -306,6 +381,9 @@ export const createMenuItemAction = async (
   }
 
   if (error) {
+    if (isMissingMenuItemColumn(error, 'event_quantity_limit')) {
+      return { error: await translateServer(QUANTITY_LIMIT_MIGRATION_ERROR) };
+    }
     return { error: error.message ?? (await translateServer('Unable to save menu item.')) };
   }
 
@@ -318,6 +396,15 @@ export const updateMenuItemAction = async (
   formData: FormData,
 ): Promise<MenuActionState> => {
   await assertAdminSession();
+
+  const quantityLimit = parseEventQuantityLimit(formData.get('event_quantity_limit'));
+  if (!quantityLimit.success) {
+    return {
+      error: await translateServer(
+        'Enter a whole-number quantity limit from 0 to 2147483647, or leave it blank for unlimited.',
+      ),
+    };
+  }
 
   const imageFile = formData.get('image_file');
   const payload = updateMenuItemSchema.safeParse({
@@ -370,13 +457,14 @@ export const updateMenuItemAction = async (
     price_cents,
     sku: payload.data.sku?.trim() || null,
     image_url,
+    event_quantity_limit: quantityLimit.value,
   };
 
   let { error } = await client
     .from('menu_items')
     .update(updatePayload as never)
     .eq('id', payload.data.id);
-  if (error && isMissingColumnError(error, 'nickname')) {
+  if (error && isMissingMenuItemColumn(error, 'nickname')) {
     const fallbackPayload = { ...updatePayload };
     delete (fallbackPayload as { nickname?: string | null }).nickname;
     const fallbackUpdate = await client
@@ -387,6 +475,9 @@ export const updateMenuItemAction = async (
   }
 
   if (error) {
+    if (isMissingMenuItemColumn(error, 'event_quantity_limit')) {
+      return { error: await translateServer(QUANTITY_LIMIT_MIGRATION_ERROR) };
+    }
     return { error: error.message ?? (await translateServer('Unable to update menu item.')) };
   }
 

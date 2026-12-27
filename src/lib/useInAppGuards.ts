@@ -8,8 +8,15 @@ export const useInAppGuards = () => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
     const ua = navigator.userAgent || '';
-    const { isInApp, isLine, isInstagram, isFacebook, isTikTok } =
-      detectInAppBrowser(ua);
+    const {
+      isInApp,
+      isLine,
+      isInstagram,
+      isFacebook,
+      isTikTok,
+      isWeChat,
+      isWhatsApp,
+    } = detectInAppBrowser(ua);
 
     if (isInApp) {
       root.classList.add('inapp');
@@ -25,6 +32,12 @@ export const useInAppGuards = () => {
     }
     if (isTikTok) {
       root.classList.add('tiktok-inapp');
+    }
+    if (isWeChat) {
+      root.classList.add('wechat-inapp');
+    }
+    if (isWhatsApp) {
+      root.classList.add('whatsapp-inapp');
     }
     root.classList.add('no-transform-parent');
 
@@ -43,6 +56,12 @@ export const useInAppGuards = () => {
       }
       if (isTikTok) {
         root.classList.remove('tiktok-inapp');
+      }
+      if (isWeChat) {
+        root.classList.remove('wechat-inapp');
+      }
+      if (isWhatsApp) {
+        root.classList.remove('whatsapp-inapp');
       }
       root.classList.remove('no-transform-parent');
     };
