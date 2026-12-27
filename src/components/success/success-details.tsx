@@ -1,11 +1,12 @@
 ﻿'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { ClipboardCheck, ClipboardCopy } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from '@/components/language-provider';
 import { formatCurrency } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
 import { HelperText } from '@/components/ui/input';
+
+const SUCCESS_BANNER_TEXT =
+  '如要 Zelle 付款，請註明地點 + 訂單號碼。例如：North 013';
 
 type StoredOrderSummary = {
   eventName: string;
@@ -31,47 +32,6 @@ type SuccessDetailsProps = {
   orderId?: string;
   fallbackEventName?: string;
   fallbackPickupWindow?: string;
-  fallbackPickupStart?: string;
-  fallbackPickupEnd?: string;
-};
-
-const toICSDate = (iso?: string) => {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-};
-
-const buildCalendarDataUri = (
-  summary: StoredOrderSummary | null,
-  fallbackName: string,
-  fallbackStart?: string,
-  fallbackEnd?: string,
-  pickupCode?: string,
-) => {
-  const start = summary?.eventPickupStart ?? fallbackStart;
-  const end = summary?.eventPickupEnd ?? fallbackEnd;
-  const icsStart = toICSDate(start);
-  const icsEnd = toICSDate(end);
-  if (!icsStart || !icsEnd) return null;
-  const title = `Pickup - ${summary?.eventName ?? fallbackName}`;
-  const description = pickupCode
-    ? `Show pickup code ${pickupCode} when you arrive.`
-    : 'Pickup confirmed.';
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Gather Kitchen//Order Confirmation//EN',
-    'BEGIN:VEVENT',
-    `DTSTAMP:${icsStart}`,
-    `DTSTART:${icsStart}`,
-    `DTEND:${icsEnd}`,
-    `SUMMARY:${title}`,
-    `DESCRIPTION:${description}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\n');
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
 };
 
 const truncateId = (value?: string) => {
@@ -84,12 +44,9 @@ const SuccessDetails = ({
   orderId,
   fallbackEventName,
   fallbackPickupWindow,
-  fallbackPickupStart,
-  fallbackPickupEnd,
 }: SuccessDetailsProps) => {
   const t = useTranslations();
   const [summary, setSummary] = useState<StoredOrderSummary | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     try {
@@ -107,29 +64,6 @@ const SuccessDetails = ({
   const pickupWindow =
     summary?.eventPickupWindow ?? fallbackPickupWindow ?? t('See confirmation email for details.');
 
-  const calendarHref = useMemo(
-    () =>
-      buildCalendarDataUri(
-        summary,
-        eventName,
-        fallbackPickupStart,
-        fallbackPickupEnd,
-        pickupCode,
-      ),
-    [eventName, summary, fallbackPickupStart, fallbackPickupEnd, pickupCode],
-  );
-
-  const handleCopy = async () => {
-    if (!pickupCode) return;
-    try {
-      await navigator.clipboard.writeText(pickupCode);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error('Clipboard copy failed', error);
-    }
-  };
-
   return (
     <div className="mx-auto flex w-full max-w-screen-sm flex-col space-y-8">
       <section className="card border border-emerald-200 bg-emerald-50/80 text-center">
@@ -139,28 +73,14 @@ const SuccessDetails = ({
         <div className="mt-4 flex flex-col items-center gap-3">
           {pickupCode ? (
             <>
+              {SUCCESS_BANNER_TEXT && (
+                <div className="w-full rounded-[calc(var(--radius)/1.5)] border border-rose-200 bg-rose-50 px-4 py-3 text-left text-[1.75rem] font-semibold leading-tight text-rose-700">
+                  {SUCCESS_BANNER_TEXT}
+                </div>
+              )}
               <span className="rounded-[var(--radius)] bg-white px-6 py-3 font-mono text-3xl font-bold tracking-[0.3em] text-slate-900 shadow-[var(--shadow-soft)]">
                 {pickupCode}
               </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="md"
-                onClick={handleCopy}
-                className="w-full max-w-xs items-center gap-2 rounded-full justify-center sm:w-auto"
-              >
-                {copied ? (
-                  <>
-                    <ClipboardCheck className="h-4 w-4" />
-                    {t('Copied')}
-                  </>
-                ) : (
-                  <>
-                    <ClipboardCopy className="h-4 w-4" />
-                    {t('Copy pickup code')}
-                  </>
-                )}
-              </Button>
             </>
           ) : (
             <p className="text-base text-slate-600">
@@ -186,15 +106,6 @@ const SuccessDetails = ({
           <h2 className="text-xl font-semibold text-slate-900 break-words">{eventName}</h2>
           <p className="text-base text-slate-600">{pickupWindow}</p>
         </header>
-        {calendarHref && (
-          <a
-            href={calendarHref}
-            download="gather-pickup.ics"
-            className="btn btn-ghost inline-flex w-full justify-center rounded-full border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-          >
-            {t('Add to calendar')}
-          </a>
-        )}
         <HelperText className="text-sm text-slate-500">
           {t('Bring this code with a photo ID or confirmation email when you arrive.')}
         </HelperText>

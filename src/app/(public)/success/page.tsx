@@ -19,10 +19,6 @@ export default async function SuccessPage({ searchParams }: Props) {
     typeof params?.eventName === 'string' ? params.eventName : undefined;
   const fallbackPickupWindow =
     typeof params?.pickupWindow === 'string' ? params.pickupWindow : undefined;
-  const fallbackPickupStart =
-    typeof params?.pickupStart === 'string' ? params.pickupStart : undefined;
-  const fallbackPickupEnd =
-    typeof params?.pickupEnd === 'string' ? params.pickupEnd : undefined;
 
   return (
     <main className="container mx-auto w-full max-w-screen-md px-4 pb-24 pt-12 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:px-6 lg:px-8">
@@ -31,8 +27,6 @@ export default async function SuccessPage({ searchParams }: Props) {
         orderId={orderId}
         fallbackEventName={fallbackEventName}
         fallbackPickupWindow={fallbackPickupWindow}
-        fallbackPickupStart={fallbackPickupStart}
-        fallbackPickupEnd={fallbackPickupEnd}
       />
     </main>
   );
